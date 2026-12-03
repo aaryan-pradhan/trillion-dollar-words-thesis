@@ -7,7 +7,8 @@ Needs only the standard library. Prints:
   3. a permutation test: keep the 16 shorts but place them on random
      periods, and count how often the result is at least the strategy's;
   4. trading costs: the position changes only a few times, so charge
-     10 basis points per unit of value traded (in, each flip twice, out).
+     10 basis points per unit of value traded (in, each flip twice, out);
+  5. writes out/equity_curve.csv, the two value paths by date, for the report.
 """
 import csv
 import random
@@ -73,3 +74,13 @@ print(f"position changes {flips}; at 10 bp per unit traded ({units} units): "
       f"strategy {strat[-1] * cost:.2f}, buy and hold {hold[-1] * 0.999 ** 2:.2f}")
 
 assert abs(strat[-1] - 673.29) < 0.01 and abs(hold[-1] - 509.89) < 0.01
+
+# Equity curve for the report's figure. Each value is dated at the end of its
+# holding period, which is the next conference; the last ends on 21 Sep 2022.
+dates = [r["EndDate"] for r in rows] + ["2022-09-21"]
+with open(Path(__file__).parent / "out" / "equity_curve.csv", "w", newline="") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["date", "strategy", "buyhold"])
+    w.writerow([dates[0], 100, 100])
+    for d, r in zip(dates[1:], rows):
+        w.writerow([d, f"{float(r['V_strategy']):.2f}", f"{float(r['V_buyhold']):.2f}"])
