@@ -508,7 +508,7 @@ What we add:
 
 1. **Units.** The paper's "673.29%" is the value of $100, a 573.29% return.
 2. **The edge is concentrated.** On 15 December 2021 the strategy stood at
-   $509.59 against $709.57. Six consecutive hawkish shorts during the 2022
+   $509.60 against $709.53. Six consecutive hawkish shorts during the 2022
    tightening turned this into $673.29 against $509.89.
 3. **Hit rate.** Longs were right 38 of 44 times (QQQ rose in a bull market);
    shorts 7 of 16.

@@ -210,7 +210,7 @@ The 1-year yield is the most sensitive to the score.
   29 April 2020 (the COVID crash and rebound).
 - 44 periods long (38 of them QQQ rose), 16 short (7 of them QQQ fell).
 - The edge comes from 2022. At the press conference of 15 Dec 2021 the
-  strategy stood at $509.59 and buy and hold at $709.57 (the strategy was
+  strategy stood at $509.60 and buy and hold at $709.53 (the strategy was
   behind). The six hawkish shorts from Dec 2021 to Jul 2022 turned that
   into $673.29 vs $509.89.
 - Value at the last conference of each year (strategy / buy and hold):
