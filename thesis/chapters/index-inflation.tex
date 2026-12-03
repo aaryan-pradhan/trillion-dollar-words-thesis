@@ -1,0 +1,183 @@
+\chapter{A hawkishness index and inflation}\label{ch:inflation}
+
+The classifier of Chapter~\ref{ch:results} labels single sentences. To relate
+FOMC communication to the economy and to markets, the labels must be
+aggregated into one number per document. This chapter defines that number,
+describes its properties, and tests it against inflation, the variable that
+monetary policy is ultimately meant to control (RQ3).
+
+\section{From sentence labels to a document score}
+
+RoBERTa-large, fine-tuned on the Combined dataset, is applied to all 38,169
+filtered sentences. For each document $i$, let $H_i$, $D_i$ and $N_i$ be the
+numbers of sentences labelled hawkish, dovish and neutral, and let
+$T_i=H_i+D_i+N_i$. The hawkishness score of the document is
+\[
+M_i=\frac{H_i-D_i}{T_i}.
+\]
+Because $|H_i-D_i|\le H_i+D_i\le T_i$, the score always lies in $[-1,1]$
+(Section~\ref{sec:score}). It equals $+1$ when every sentence is hawkish, $-1$
+when every sentence is dovish, and $0$ when hawkish and dovish sentences
+balance. Neutral sentences enter only the denominator, so they pull the score
+towards zero: a document that says little about the direction of policy
+receives a score close to zero whatever the balance of its few directional
+sentences. The press conference of 15 June 2022, at which the FOMC raised its
+target range by 75 basis points, the largest single increase since 1994,
+scores $+0.49$.
+
+The score has two attractive properties. It is \emph{interpretable}: $M_i=0.2$
+means that hawkish sentences outnumber dovish ones by one fifth of the
+document. And it is \emph{comparable across documents of different length},
+since it is a share rather than a count. Its main limitation is that it
+weights every sentence equally, so a passing hawkish remark counts as much
+as the decisive sentence of a statement; we return to alternatives in
+Chapter~\ref{ch:plan}.
+
+\section{The index and inflation}
+
+If the classifier captures stance, the score of the minutes should rise when
+inflation is high and fall when it is low, because a central bank with a price
+stability mandate talks about tightening when prices are rising. \citet{shah2023}
+test this by pairing each set of minutes with the \emph{next} release of the
+consumer price index (CPI) and the producer price index (PPI), measured as the
+percentage change from the same month a year earlier, and computing the
+Pearson correlation
+\[
+r=\frac{\sum_i (M_i-\bar M)(\pi_i-\bar\pi)}
+{\sqrt{\sum_i (M_i-\bar M)^2}\sqrt{\sum_i (\pi_i-\bar\pi)^2}},
+\]
+where $\pi_i$ is the inflation reading paired with document $i$. Under the
+null hypothesis of no correlation and joint normality, the statistic
+\[
+t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}
+\]
+follows a $t$ distribution with $n-2$ degrees of freedom
+(Section~\ref{sec:corr}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.8\textwidth, height=7.4cm,
+  xlabel={Hawkishness score of the minutes, $M_i$},
+  ylabel={Next CPI, year-on-year (\%)},
+  xmin=-0.7, xmax=0.7, ymin=-2.5, ymax=10,
+  tick label style={font=\small}, label style={font=\small},
+  axis x line*=bottom, axis y line*=left]
+\addplot[only marks, mark=*, mark size=1.5pt, color=lavink, fill opacity=0.6, draw opacity=0.8]
+  table[col sep=comma, x=our_measure, y=next_cpi] {../analysis/out/minutes_score_vs_inflation.csv};
+\end{axis}
+\end{tikzpicture}
+\caption[Minutes score against the next CPI reading]{The hawkishness score of
+each of the 214 sets of minutes, 1996--2022, against the next year-on-year CPI
+reading. Pearson $r=0.54$. Source: our recomputation from the scores released
+by \citet{shah2023} and CPI data from the Federal Reserve Economic Data
+service.}
+\label{fig:scatter}
+\end{figure}
+
+Figure~\ref{fig:scatter} shows the relationship for the full sample of 214
+sets of minutes, and Table~\ref{tab:inflation} reports the correlations for
+the full sample, for each Chair, and for the other two sources.
+
+\begin{table}[ht]
+\centering
+\caption[Correlation of the score with inflation]{Pearson correlation of the
+hawkishness score with the next CPI and PPI release (year-on-year), with
+$p$-values. ``Delay'' is the average number of days between a meeting and the
+release of its minutes. Source: \citet{shah2023}, Table~6; all rows for the
+minutes recomputed by us and found to match.}
+\label{tab:inflation}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Sample & CPI $r$ & $p$-value & PPI $r$ & $p$-value & Delay (days) \\
+\midrule
+Minutes, full sample 1996--2022 & 0.54 & $1.2\times10^{-17}$ & 0.45 & $4.1\times10^{-12}$ & 29.78 \\
+\quad Greenspan, 1996--2006 & 0.46 & $2.0\times10^{-5}$ & 0.42 & $8.4\times10^{-5}$ & 44.15 \\
+\quad Bernanke, 2006--2014 & 0.51 & $1.9\times10^{-5}$ & 0.40 & $1.0\times10^{-3}$ & 20.97 \\
+\quad Yellen, 2014--2018 & 0.55 & $1.2\times10^{-3}$ & 0.57 & $6.2\times10^{-4}$ & 21.00 \\
+\quad Powell, 2018--2022 & \textbf{0.81} & $8.4\times10^{-10}$ & 0.71 & $9.9\times10^{-7}$ & 21.13 \\
+Speeches, 1996--2022 & 0.58 & $2.6\times10^{-19}$ & 0.39 & $1.2\times10^{-8}$ & 0 \\
+Press conferences, 2011--2022 & 0.78 & $6.3\times10^{-14}$ & 0.68 & $8.6\times10^{-10}$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Findings}
+
+\paragraph{The index tracks inflation.} Every correlation in
+Table~\ref{tab:inflation} is positive and significant at any conventional
+level. Over the full sample the correlation with CPI is 0.54, with a 95\%
+confidence interval of $[0.44,\,0.63]$ from the Fisher transformation; the
+$t$ statistic is 9.4 on 212 degrees of freedom.
+
+\paragraph{The link strengthens under each Chair.} The correlation rises from
+0.46 under Greenspan to 0.51 under Bernanke, 0.55 under Yellen and 0.81 under
+Powell. For Powell, with $n=37$ meetings and $r=0.8147$,
+\[
+t=\frac{0.8147\sqrt{35}}{\sqrt{1-0.8147^2}}\approx 8.3,
+\]
+and the 95\% confidence interval is $[0.67,\,0.90]$, which lies entirely above
+the point estimates for the three earlier Chairs. \citet{shah2023} read the
+rising correlation as evidence that the Federal Reserve has communicated more
+clearly over time, through press conferences from 2011 and through explicit
+forward guidance about the path of rates.
+
+\paragraph{Live communication tracks inflation too.} Speeches (0.58) and press
+conferences (0.78) also track CPI, and since they are public on the day they
+are given, their delay is zero. The press-conference correlation is close to
+that of the Powell-era minutes, which is expected, since about half of all
+press conferences fall in the Powell era.
+
+\paragraph{CPI more than PPI.} The correlation with consumer prices is
+higher than with producer prices in every sample except the Yellen era. This
+is consistent with the Federal Reserve's focus on consumer price measures in
+setting policy.
+
+\section{Our recomputation}
+
+We rebuilt every minutes row of Table~\ref{tab:inflation} from the scores
+released by the authors and the CPI and PPI series from the Federal Reserve
+Economic Data service. For each set of minutes we take the first monthly
+observation dated on or after its release date, compute its year-on-year
+change, and correlate. This reproduces the authors' code and matches every
+correlation, every $p$-value and every average delay in the table; for the
+full sample we obtain $r=0.5408$ on 214 documents. The script is
+\texttt{analysis/recompute.py} (Appendix~\ref{app:reproduce}).
+
+\section{Interpretation and caveats}
+
+The correlation is strong, but three cautions limit what it shows.
+
+\paragraph{It is not a forecast.} The minutes are paired with the
+\emph{next} CPI release, which might suggest that the score predicts
+inflation. But inflation is highly persistent: next month's year-on-year rate
+is close to this month's, which the Committee already observes when it meets.
+A hawkish tone may therefore simply \emph{describe} inflation the Fed can
+already see. A forecasting test would need to control for the inflation rate
+known at the time of the meeting and ask whether the score adds information
+beyond it. We plan this test for the next semester (Chapter~\ref{ch:plan}).
+
+\paragraph{The causal direction runs the other way.} The natural reading is
+that high inflation makes the Fed hawkish, not that a hawkish Fed raises
+inflation. The correlation validates the score as a measure of stance; it
+says nothing about the effect of communication on prices.
+
+\paragraph{The Powell era contains one large swing.} The Powell sample
+includes both the very low inflation of 2020 and the surge of 2021--2022,
+when CPI inflation rose to about 9\%, the highest in four decades, and the Fed
+turned sharply hawkish. A single large movement in both series can produce a
+high correlation, and with 37 observations the estimate rests on this one
+episode. The rising correlation may reflect clearer communication, as the
+authors argue, or simply that the Powell era contains the largest
+inflation movement in the sample.
+
+\section{Answer to RQ3}
+
+The document-level score built from sentence labels behaves as a measure of
+stance should: it rises and falls with inflation, in every sample and every
+source, with correlations from 0.46 to 0.81. This validates the classifier's
+output in economic terms, independently of the F1 scores of
+Chapter~\ref{ch:results}. It does not show that the score forecasts inflation,
+which remains to be tested.

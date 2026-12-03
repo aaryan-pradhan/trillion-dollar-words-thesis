@@ -1,0 +1,141 @@
+\chapter{The index and Treasury yields}\label{ch:yields}
+
+Chapter~\ref{ch:inflation} showed that the hawkishness score moves with the
+economic variable the Federal Reserve responds to. This chapter asks whether
+it also moves with the market variable the Federal Reserve most directly
+affects: the yield on US Treasury securities (RQ4). If markets read FOMC
+communication as the classifier does, then on days when the Fed sounds more
+hawkish, investors should expect a higher path of short-term rates, and
+Treasury yields, which reflect that expected path, should be higher.
+
+\section{The regression}
+
+\citet{shah2023} estimate, separately for each source and each maturity
+$T\in\{3\text{ months},1\text{ year},10\text{ years}\}$, the regression
+\begin{equation}\label{eq:yield}
+\text{Yield}_{t,T}=\alpha_T+\beta_T\,M_t+\varepsilon_{t,T},
+\end{equation}
+where $t$ is the release date of a document, $M_t$ its hawkishness score, and
+$\text{Yield}_{t,T}$ the Treasury yield of maturity $T$ on that day, in
+percentage points. The coefficients are estimated by ordinary least squares,
+which chooses $\alpha_T$ and $\beta_T$ to minimise the sum of squared
+residuals and gives
+\[
+\hat\beta_T=\frac{\sum_t (M_t-\bar M)(\text{Yield}_{t,T}-\overline{\text{Yield}}_T)}{\sum_t (M_t-\bar M)^2},
+\qquad
+\hat\alpha_T=\overline{\text{Yield}}_T-\hat\beta_T\bar M
+\]
+(Section~\ref{sec:ols}). The intercept $\alpha_T$ is the predicted yield for a
+document whose hawkish and dovish sentences balance, $M_t=0$. The slope
+$\beta_T$ is the change in the yield, in percentage points, associated with an
+increase of one unit in the score; since the score lies in $[-1,1]$, a more
+useful unit is a change of $0.1$, which corresponds to a tenth of the
+document's sentences moving from dovish to neutral or from neutral to
+hawkish.
+
+\section{Results}
+
+Table~\ref{tab:yields} reproduces the estimates.
+
+\begin{table}[ht]
+\centering
+\caption[Regression of Treasury yields on the score]{Regression of Treasury
+yields on the hawkishness score, Equation~\eqref{eq:yield}. Yields in
+percentage points. $^{**}$ significant at 5\%, $^{***}$ at 1\%. Source:
+\citet{shah2023}, Table~7.}
+\label{tab:yields}
+\begin{tabular}{llrr}
+\toprule
+Source & Maturity & $\hat\alpha_T$ & $\hat\beta_T$ \\
+\midrule
+Meeting minutes, 1996--2022 & 3 months & 1.94$^{***}$ & 4.91$^{***}$ \\
+ & 1 year & 2.17$^{***}$ & \textbf{5.23}$^{***}$ \\
+ & 10 years & 3.54$^{***}$ & 3.12$^{***}$ \\
+\midrule
+Speeches, 1996--2022 & 3 months & 2.64$^{***}$ & 1.69$^{**}$ \\
+ & 1 year & 2.82$^{***}$ & 2.21$^{***}$ \\
+ & 10 years & 3.81$^{***}$ & 1.79$^{***}$ \\
+\midrule
+Press conferences, 2011--2022 & 3 months & 0.76$^{***}$ & 1.27$^{**}$ \\
+ & 1 year & 0.98$^{***}$ & 1.97$^{***}$ \\
+ & 10 years & 2.10$^{***}$ & 1.10$^{**}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Every slope is positive and significant.} In all nine
+regressions a more hawkish document is associated with higher yields, at the
+5\% level or better. The sign is exactly what the reading of hawkishness as
+``tighter policy ahead'' predicts.
+
+\paragraph{The size of the effect.} The largest slope is for the one-year
+yield on the minutes, $\hat\beta=5.23$. A rise of $0.1$ in the score of the
+minutes is therefore associated with a one-year yield higher by
+$0.1\times5.23\approx0.52$ percentage points, or about 52 basis points. For
+comparison, the FOMC usually changes its target range in steps of 25 basis
+points, so a tenth of a unit of the score corresponds to roughly two typical
+rate moves.
+
+\paragraph{The one-year yield reacts most.} Within each source, the slope is
+largest at one year. This shape has a natural economic reading. The
+three-month yield is tied closely to the current federal funds rate, which the
+Committee changes only at meetings, so it responds mainly to decisions already
+taken. The ten-year yield depends on the policy rate over a decade and on a
+large term premium, so the stance of a single document is a small part of it.
+The one-year horizon is where forward guidance has most weight: it covers the
+next eight meetings, which is the horizon over which the Committee's words
+about future policy are most informative. This matches the finding of
+\citet{gurkaynak2005} that the ``path'' factor in FOMC announcements moves
+yields at horizons of one to two years most strongly.
+
+\paragraph{The minutes have the largest slopes.} The slopes for minutes are
+two to three times those for speeches and press conferences. Two reasons are
+plausible. The minutes reflect the whole Committee rather than one speaker,
+and so carry more information about the policy path. And the scores of the
+minutes are averages over many more sentences, so they contain less noise,
+and estimated slopes are attenuated less by measurement error in the
+regressor.
+
+\paragraph{The press-conference intercepts are low.} The intercepts for
+press conferences, $0.76$ to $2.10$, are far below those for the other
+sources. This reflects the sample period rather than anything about the
+text: press conferences begin in 2011, and most of the period 2011--2021 had
+rates near zero, so the average yield in the sample is low.
+
+\section{Caveats}
+
+The regression shows a robust association. Three features of its design limit
+the conclusions that can be drawn from it.
+
+\paragraph{Levels, not changes.} Equation~\eqref{eq:yield} relates the
+\emph{level} of yields to the \emph{level} of the score. Both are dominated by
+slow movements over the 26-year sample: yields fall from around 5\% in the
+late 1990s to near zero after 2008 and rise again in 2022, and the Fed's tone
+follows the same cycle. A regression of one trending series on another can
+show a strong association even if neither responds to the other on the day.
+A sharper test of whether markets react to communication would relate the
+\emph{change} in yields on the release day to the score, or to the change in
+the score since the previous document.
+
+\paragraph{Serial correlation.} The residuals of the regression are almost
+certainly correlated over time, because yields are persistent. Ordinary
+least squares standard errors then understate the true uncertainty, and
+stars of significance overstate it. Standard errors that are robust to
+autocorrelation and heteroskedasticity, such as those of \citet{newey1987},
+would give a more reliable test. Since the reported $t$ statistics are
+large, we expect the main conclusions to survive, but the margin is unknown.
+
+\paragraph{Association, not effect.} A high score and a high yield may both
+reflect the same economic news, such as strong inflation data, rather than
+the score causing the yield. The regression does not separate these.
+
+We plan both corrections, changes on release days and Newey--West standard
+errors, for the next semester (Chapter~\ref{ch:plan}).
+
+\section{Answer to RQ4}
+
+The hawkishness score is associated with Treasury yields in the direction
+economic reasoning predicts, at every maturity and for every source, with the
+strongest association at the one-year horizon where forward guidance matters
+most. Whether the association reflects a market reaction to communication or a
+shared response to economic conditions is not yet established.
