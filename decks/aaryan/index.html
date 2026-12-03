@@ -251,7 +251,7 @@
     <p class="small" style="margin-top:56px">Where the 38,169 sentences come from</p>
     <div class="stackbar">
       <div style="flex:20618;background:var(--ink)"></div>
-      <div style="flex:12465;background:#8f8f96"></div>
+      <div style="flex:12465;background:var(--lav-ink)"></div>
       <div style="flex:5086;background:var(--lav)"></div>
     </div>
     <div class="stacklegend">
@@ -260,6 +260,13 @@
       <div style="flex:5086"><b class="tab">5,086</b> press conf.</div>
     </div>
     <p class="src">Source: Shah et al. (2023), Tables 2–4. Keyword dictionary from Gorodnichenko et al. (2021)</p>
+    <aside class="script">
+      Here is how the paper builds its data. It starts with 1,303 Fed documents from 1996 to 2022: 214 meeting minutes, 63 press conferences and 1,026 speeches.
+      Most speeches are not about policy, so it keeps only 201 of them, picked by title. That leaves 478 documents.
+      Next it keeps a sentence only if it has a policy keyword from the 2021 word list. That gives 38,169 sentences, more than half of them from the minutes.
+      From each document it samples five sentences at random, 2,379 in all. Long sentences are split into parts, which gives 2,480.
+      Two people then label each one hawkish, dovish or neutral, and they agree on 90.68 percent.
+    </aside>
   </section>
 
   <!-- 5. Splitting -->
