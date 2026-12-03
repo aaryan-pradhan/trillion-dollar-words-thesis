@@ -1,0 +1,142 @@
+\chapter{Introduction}\label{ch:intro}
+
+\section{Motivation}
+
+On 26 August 2022 the Chair of the Federal Reserve, Jerome Powell, spoke for
+about eight minutes at the Jackson Hole Economic Policy Symposium. He announced
+no change in interest rates; the policy rate had been set a month earlier and
+would not be set again for another four weeks. Yet United States equities lost
+almost \$3 trillion of market value that day, and more than \$6 trillion over
+the following three days \citep{shah2023}. Nothing about the economy had
+changed between the morning and the evening. What had changed was the market's
+reading of what the Federal Reserve was \emph{likely to do next}, and that
+reading was formed entirely from words.
+
+The episode is extreme, but the mechanism behind it is general. Modern central
+banks influence the economy less through the level of the overnight rate on
+any given day than through expectations of its future path
+\citep{blinder2008}. Long-term interest rates, mortgage rates, exchange rates
+and equity valuations all depend on where investors believe policy will be
+months and years ahead, and central banks shape those beliefs deliberately,
+through statements, minutes, speeches and press conferences. A large empirical
+literature shows that this communication moves asset prices independently of
+the policy decision itself
+\citep{gurkaynak2005,bernanke2005,lucca2015,cieslak2019}. If words carry this
+much information, measuring them well is a problem of first-order importance
+for investors, for researchers studying the transmission of monetary policy,
+and for central banks themselves, which need to know how their language is
+heard.
+
+Measuring the stance of policy communication has traditionally meant one of
+two things: careful reading by economists, which is accurate but slow and
+hard to scale, or dictionaries of keywords, which scale easily but miss the
+context that gives a policy sentence its meaning
+\citep{loughran2011,gorodnichenko2023}. The phrase ``inflation is rising''
+points towards tighter policy; ``employment is rising'' may point the other
+way; ``inflation is not expected to rise further'' reverses the first. Recent
+advances in natural language processing, in particular transformer language
+models pre-trained on very large corpora and then fine-tuned on a small number
+of labelled examples \citep{vaswani2017,devlin2019,liu2019}, promise to
+capture exactly this kind of context.
+
+\citet{shah2023} bring these strands together. They build the largest
+publicly available corpus of tokenised and labelled Federal Open Market
+Committee (FOMC) text, define the task of classifying each sentence as
+\emph{hawkish}, \emph{dovish} or \emph{neutral}, benchmark a wide range of
+models on it, and use the best model to construct a measure of policy stance
+that they relate to inflation, Treasury yields and equity returns. This
+report studies that work in depth, reproduces its market analyses
+independently, examines how robust its headline results are, and sets out the
+research we will carry out in the second semester.
+
+\section{Research questions}
+
+The report is organised around five questions.
+
+\begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=3.2em]
+\item \emph{Task.} Can the monetary policy stance of an individual sentence of
+FOMC communication be classified reliably, and how hard is the task for human
+annotators?
+\item \emph{Models.} How much better do pre-trained and fine-tuned
+transformers perform than keyword dictionaries, recurrent networks and a
+zero-shot large language model, and why?
+\item \emph{Measurement.} Does a document-level index built from the sentence
+labels track the macroeconomic variable that monetary policy targets, namely
+inflation?
+\item \emph{Markets.} Is the index associated with the level of Treasury
+yields, and can it be used to time an equity position?
+\item \emph{Robustness.} Do the paper's market results survive an
+independent recomputation, and how sensitive are they to the choices made in
+constructing them?
+\end{enumerate}
+
+\section{Contributions of this report}
+
+The classification results in Chapters~\ref{ch:models}
+and~\ref{ch:results} are those reported by \citet{shah2023}; retraining
+eleven model families with forty-eight runs per dataset was, by agreement
+with our supervisor, outside the scope of the first semester. Our own work in
+this semester is the following.
+
+\begin{enumerate}
+\item \emph{A complete account of the method.} We give a self-contained
+description of the data pipeline, the models and the evaluation protocol,
+and in Appendix~\ref{app:derivations} we derive every equation that the
+method rests on, from token embeddings and scaled dot-product attention to
+the cross-entropy gradient, weighted F1, the Pearson $t$-test and ordinary
+least squares.
+\item \emph{An independent recomputation of the market analyses.} Starting
+from the hawkishness scores released by the authors and from public price
+data (the Federal Reserve Economic Data service for inflation and Yahoo
+Finance for QQQ), we rebuild the inflation correlations of the paper's
+Table~6 and the trading result of its Figure~2. Every value matches.
+\item \emph{A correction of units.} The paper reports the trading result as
+``673.29\%''. Our recomputation shows that this is the terminal value of
+\$100, that is, a cumulative return of 573.29\% (18.2\% a year against 15.4\%
+for buy and hold).
+\item \emph{Four robustness findings on the trading result.} The strategy is
+behind buy and hold until December 2021 and earns its entire margin in 2022;
+its short positions are right 7 times in 16 and its long positions 38 times
+in 44, so its overall sign is right in fewer periods than buy and hold; an
+eight-week window covering the 2020 crash is silently dropped by the original
+code, and filling it changes the result from \$673.29 to \$1,040.21; and a
+permutation test shows that random placement of the same number of shorts
+matches the strategy in only 0.25\% of draws.
+\item \emph{A research plan.} We identify the weaknesses of the current
+evidence and propose concrete tests to address them in the second semester
+(Chapter~\ref{ch:plan}).
+\end{enumerate}
+
+\section{Division of work}
+
+The thesis is joint work. Aaryan Pradhan is responsible for the data
+pipeline (Chapter~\ref{ch:data}), the transformer models and their
+fine-tuning and evaluation (Chapter~\ref{ch:models}), the hawkishness index
+and the trading analysis with its robustness checks
+(Chapter~\ref{ch:trading}). Suhani Singh is responsible for the baseline
+models and RoBERTa-base (Chapters~\ref{ch:models} and~\ref{ch:results}), the
+inflation analysis (Chapter~\ref{ch:inflation}) and the Treasury yield
+analysis (Chapter~\ref{ch:yields}). The introduction, discussion, research
+plan and appendices are shared.
+
+\section{Structure of the report}
+
+Chapter~\ref{ch:background} explains how the Federal Reserve communicates and
+reviews the literature on central bank communication and on text as data in
+finance. Chapter~\ref{ch:data} describes the corpus and the annotation.
+Chapter~\ref{ch:models} describes the models and the training and evaluation
+protocol, and Chapter~\ref{ch:results} presents and interprets the
+classification results. Chapter~\ref{ch:inflation} defines the hawkishness
+index and relates it to inflation, Chapter~\ref{ch:yields} relates it to
+Treasury yields, and Chapter~\ref{ch:trading} studies the trading strategy and
+its robustness. Chapter~\ref{ch:discussion} discusses limitations and threats
+to validity, Chapter~\ref{ch:plan} sets out the research plan for the next
+semester, and Chapter~\ref{ch:conclusion} concludes. The appendices give the
+keyword dictionary and annotation guide, the full results tables, the steps to
+reproduce our numbers, and the mathematical derivations.
+
+A note on notation. Throughout, $M_i$ denotes the hawkishness score of
+document $i$; F1 always means weighted F1 on the held-out test set, averaged
+over three random seeds; yields are in percentage points; and sentences marked
+\emph{our example} were written by us to illustrate a rule and are not
+quotations from the Federal Reserve.

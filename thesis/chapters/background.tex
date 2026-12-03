@@ -1,0 +1,168 @@
+\chapter{Background and related literature}\label{ch:background}
+
+\section{The Federal Reserve and the FOMC}
+
+The Federal Reserve System is the central bank of the United States. Its
+monetary policy is set by the Federal Open Market Committee, which has twelve
+voting members: the seven governors of the Board, the president of the Federal
+Reserve Bank of New York, and four of the remaining eleven Reserve Bank
+presidents, who vote in rotation. Congress has given the Federal Reserve a
+dual mandate, maximum employment and stable prices, and the FOMC pursues it
+mainly by setting a target range for the federal funds rate, the rate at
+which banks lend reserves to one another overnight. The Committee meets
+eight times a year in scheduled meetings and occasionally between them.
+
+A change in the federal funds rate passes to the wider economy through
+expectations. Yields on Treasury bills and notes, which in turn anchor
+mortgage, corporate and consumer borrowing rates, reflect the expected
+\emph{path} of the policy rate over their life plus a term premium. Equity
+prices reflect the discounted value of future cash flows, and the discount
+rate depends on the same expected path. For this reason the FOMC's statements
+about the future can matter as much as its decisions about the present, and
+since the 1990s the Committee has steadily widened the channels through which
+it speaks.
+
+\section{How the Fed communicates}
+
+Three channels make up the corpus studied in this report.
+
+\paragraph{Meeting minutes.} The minutes give a detailed, edited account of
+each FOMC meeting: the staff's economic outlook, the participants' views and
+the reasoning behind the decision. Before December 2004 the minutes of a
+meeting were released only after the following meeting, roughly six to eight
+weeks later; since then they have been released three weeks after the meeting.
+This change explains why the average delay between a meeting and the release
+of its minutes falls from 44 days under Chair Greenspan to about 21 days under
+his successors (Table~\ref{tab:inflation}). The minutes are the longest and
+most carefully drafted of the three sources.
+
+\paragraph{Press conferences.} Chair Bernanke held the first post-meeting
+press conference on 27 April 2011. From then until 2018 a press conference
+followed every other meeting; from January 2019 it has followed every
+meeting. The Chair reads a prepared opening statement and then answers
+questions from journalists. Press-conference text is spoken rather than
+written, it is shorter, and it is public on the day of the decision, which is
+why it is the only source suitable for a same-day trading rule
+(Chapter~\ref{ch:trading}).
+
+\paragraph{Speeches.} Governors and Reserve Bank presidents give many
+speeches each year. Most are about topics other than monetary policy, such as
+financial regulation, payments or community development, so speeches need to
+be filtered before they can be used to measure policy stance
+(Section~\ref{sec:speechfilter}).
+
+\section{Hawkish, dovish and neutral}
+
+Market commentary describes a policymaker or a statement as \emph{hawkish}
+when it signals a preference for tighter policy, meaning higher interest rates
+or a smaller balance sheet, usually in response to inflation risks; and as
+\emph{dovish} when it signals a preference for easier policy, usually in
+response to weakness in employment or growth. \citet{shah2023} turn this
+informal vocabulary into a classification task with three labels:
+
+\begin{description}[leftmargin=2em]
+\item[Dovish] the sentence points to future monetary policy \emph{easing};
+\item[Hawkish] the sentence points to future monetary policy
+\emph{tightening};
+\item[Neutral] the sentence has a mixed tone, points to no change in policy,
+or is not about policy.
+\end{description}
+
+\noindent Two features of the task make it harder than it first appears.
+First, stance depends on the economic \emph{subject} of a sentence as well
+as its direction. Rising inflation is hawkish, rising unemployment is dovish,
+and a sentiment model, which judges whether news is good or bad, gets one of
+the two wrong. Second, policy sentences are long and often balanced:
+``\emph{Inflation has come down, but the labour market remains very tight}''
+(our example) contains a dovish clause and a hawkish clause in one sentence.
+Section~\ref{sec:split} describes how the corpus deals with such sentences.
+
+\section{Central bank communication and asset prices}
+
+A large literature documents that central bank words move markets.
+\citet{kuttner2001} separates the surprise component of federal funds rate
+changes, measured from futures prices, and shows that only the surprise moves
+Treasury yields. \citet{gurkaynak2005} go further and show that two factors
+are needed to explain the response of asset prices to FOMC announcements: a
+\emph{target} factor, the surprise in the current rate decision, and a
+\emph{path} factor, the news about future policy contained in the statement.
+The path factor explains most of the response of longer-term yields, which is
+direct evidence that words matter beyond actions. \citet{bernanke2005} show
+that an unexpected 25 basis point cut in the federal funds rate is associated
+with a rise of about one per cent in broad stock indices. \citet{lucca2015}
+document large excess equity returns in the twenty-four hours before
+scheduled FOMC announcements, and \citet{cieslak2019} show that equity returns
+follow a regular pattern over the whole FOMC meeting cycle. \citet{blinder2008}
+survey both the theory and the evidence and conclude that communication has
+become a powerful and important part of the central bank's toolkit.
+
+\section{Text as data in economics and finance}
+
+Treating text as quantitative data has become a standard method in economics
+\citep{gentzkow2019}. In finance, \citet{tetlock2007} shows that the
+pessimism of a widely read \emph{Wall Street Journal} column predicts
+downward pressure on market prices, and \citet{loughran2011} show that
+general-purpose sentiment dictionaries misclassify financial text, since
+words such as \emph{liability}, \emph{tax} or \emph{cost} are not negative in
+a 10-K filing, and build a finance-specific dictionary in response. The
+lesson for this report is that word meaning depends on domain, and a
+dictionary built for one purpose transfers poorly to another.
+
+For central bank text specifically, \citet{lucca2009} score FOMC statements
+with automated semantic measures and relate them to Treasury yields.
+\citet{hansen2018} apply topic models to FOMC transcripts to study how a 1993
+change in transparency altered deliberation inside the Committee.
+\citet{gorodnichenko2023} measure the tone of FOMC press conferences from both
+the words and the voice of the Chair, and build the keyword dictionary
+(Appendix~\ref{app:data}) that \citet{shah2023} use both to filter sentences
+and as their rule-based baseline. Each of these approaches either relies on a
+fixed vocabulary or works at the level of whole documents.
+
+\section{From word lists to pre-trained transformers}
+
+The models compared in Chapter~\ref{ch:models} trace the history of natural
+language processing in a few steps.
+
+\paragraph{Dictionaries.} A dictionary assigns meaning to individual words
+and combines them by a rule. It needs no training data and its decisions are
+easy to inspect, but it cannot see grammar: it does not know which verb
+belongs to which noun, nor whether a negation applies to the clause it
+appears in.
+
+\paragraph{Recurrent networks.} A long short-term memory network
+\citep{hochreiter1997} reads a sentence one word at a time and carries a
+memory vector whose contents are controlled by learned gates. It can in
+principle learn order and context, but it learns everything, including the
+meaning of English words, from the labelled examples it is given. With a few
+thousand sentences that is very little to learn from.
+
+\paragraph{Transformers and pre-training.} The transformer
+\citep{vaswani2017} replaces recurrence with \emph{attention}: every word
+builds its representation as a weighted average over all the other words in
+the sentence, with weights learned from the data. BERT \citep{devlin2019}
+pre-trains a transformer encoder on unlabelled text by asking it to recover
+words that have been hidden, and then \emph{fine-tunes} the whole network on
+a small labelled dataset for the task at hand. RoBERTa \citep{liu2019} keeps
+BERT's architecture but changes how it is pre-trained: on about ten times more
+text (roughly 160 GB), for longer and with larger batches, with the masked
+positions drawn afresh each time a sentence is seen (dynamic masking), and
+without BERT's next-sentence objective. These changes alone produce
+consistently better downstream results. Domain-specific variants continue
+pre-training on financial text: FinBERT \citep{yang2020} on corporate reports,
+earnings call transcripts and analyst reports, and FLANG \citep{shah2022} on
+financial text with masking that favours financial words and phrases.
+
+\paragraph{Large language models.} Generative models such as GPT-3
+\citep{brown2020} and its instruction-tuned successors \citep{ouyang2022} can
+classify text \emph{zero-shot}, from an instruction alone with no labelled
+examples. This makes them cheap to deploy, but they have no access to the
+precise boundary between categories that a particular group of annotators
+has drawn, which is learned only from the labels themselves.
+
+\section{Position of this report}
+
+\citet{shah2023} contribute the dataset, the task, the benchmark and the
+market analysis. This report contributes an independent check of the market
+analysis, a quantification of how fragile its trading result is, and a plan
+to extend the evidence in time, in model choice and in econometric method.
+The emphasis throughout is on what the evidence does and does not show.
