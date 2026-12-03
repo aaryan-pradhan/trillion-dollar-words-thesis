@@ -1,0 +1,183 @@
+\chapter{Data}\label{ch:data}
+
+This chapter describes how the corpus of \citet{shah2023} is built, from the
+raw documents to the 2,480 labelled sentences used to train and evaluate every
+model. Figure~\ref{fig:pipeline} summarises the pipeline.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=ink,thick,align=center,minimum width=2.35cm,minimum height=1.55cm,font=\small},
+  arr/.style={-{Stealth[length=2.2mm]},thick,draw=ink}]
+\node[box] (a) {\textbf{1,303}\\documents};
+\node[box,right=0.45cm of a] (b) {\textbf{478}\\documents};
+\node[box,right=0.45cm of b] (c) {\textbf{38,169}\\sentences};
+\node[box,right=0.45cm of c] (d) {\textbf{2,379}\\sentences};
+\node[box,right=0.45cm of d,fill=lav] (e) {\textbf{2,480}\\labelled};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+\node[below=0.15cm of a,font=\scriptsize,align=center,text width=2.4cm] {collect\\1996--2022};
+\node[below=0.15cm of b,font=\scriptsize,align=center,text width=2.4cm] {keep 201 of\\1,026 speeches};
+\node[below=0.15cm of c,font=\scriptsize,align=center,text width=2.4cm] {keep sentences\\with a keyword};
+\node[below=0.15cm of d,font=\scriptsize,align=center,text width=2.4cm] {5 random\\per document};
+\node[below=0.15cm of e,font=\scriptsize,align=center,text width=2.4cm] {split, then\\annotate};
+\end{tikzpicture}
+\caption[The data pipeline]{The data pipeline of \citet{shah2023}, from raw
+FOMC documents to the labelled sentences.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Collection}
+
+The corpus covers documents released between 1 January 1996 and 15 October
+2022. It contains three sources: 214 sets of meeting minutes, 63 press
+conference transcripts (from 27 April 2011, when press conferences began) and
+1,026 speeches by FOMC members, 1,303 documents in all. For press conferences,
+only sentences spoken by the Chair are kept, and questions are removed, so
+that the text reflects the Committee's voice rather than that of the
+journalists.
+
+\section{Filtering speeches by title}\label{sec:speechfilter}
+
+Most speeches by Federal Reserve officials are not about monetary policy. To
+remove them, \citet{shah2023} keep a speech only if its title contains a
+policy-related term. Table~\ref{tab:speechfilter} shows the effect. The 201
+speeches that pass the filter have on average 62.0 policy sentences each
+(defined as in the next section), against 17.9 for the 825 that fail it, so
+the filter more than triples the density of relevant text while keeping
+almost half of all policy sentences in the speech corpus. After this step the
+corpus has $214+63+201=478$ documents.
+
+\begin{table}[ht]
+\centering
+\caption[Effect of the speech title filter]{Effect of the speech title
+filter. ``Target sentences'' are sentences that pass the keyword filter of
+Section~\ref{sec:keywordfilter}. Source: \citet{shah2023}, Table~2.}
+\label{tab:speechfilter}
+\begin{tabular}{lrrrr}
+\toprule
+Speech group & Files & Sentences & Target sentences & Per file \\
+\midrule
+All speech titles & 1,026 & 108,463 & 27,221 & 26.53 \\
+Titles that fail the filter & 825 & 84,833 & 14,756 & 17.89 \\
+Titles that pass the filter & 201 & 23,630 & 12,465 & 62.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Filtering sentences by keyword}\label{sec:keywordfilter}
+
+Within each remaining document, a sentence is kept only if it contains at
+least one word from panel A1 or panel B1 of the dictionary of
+\citet{gorodnichenko2023} (Appendix~\ref{app:data}, Table~\ref{tab:dictionary}).
+Panel A1 lists price-related terms (\emph{inflation}, \emph{interest rate},
+\emph{price}, \emph{employment}, \dots) and panel B1 activity-related terms
+(\emph{unemployment}, \emph{growth}, \emph{demand}, \emph{monetary policy},
+\dots). The filter removes sentences about procedure, attendance,
+regulation and other topics, and keeps 38,169 sentences in all
+(Table~\ref{tab:corpus}).
+
+\begin{table}[ht]
+\centering
+\caption[Corpus before and after the keyword filter]{Corpus before and after
+the keyword filter. Speeches are counted after the title filter for the
+``after'' columns. Source: \citet{shah2023}, Table~3.}
+\label{tab:corpus}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+& & & \multicolumn{2}{c}{Before filter} & \multicolumn{2}{c}{After filter} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Source & Years & Files & Sentences & Words/sent. & Sentences & Words/sent. \\
+\midrule
+Meeting minutes & 1996--2022 & 214 & 44,923 & 29.98 & 20,618 & 33.60 \\
+Press conferences & 2011--2022 & 63 & 19,068 & 24.59 & 5,086 & 31.57 \\
+Speeches & 1996--2022 & 1,026$\to$201 & 108,463 & 29.71 & 12,465 & 37.62 \\
+\midrule
+Total & & 478 & & & 38,169 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two features of Table~\ref{tab:corpus} matter later. First, the minutes
+supply more than half of all filtered sentences, so any index built from the
+whole corpus is dominated by them. Second, Fed sentences are long: 31.6 to
+37.6 words on average after filtering, against 15 to 20 words for a typical
+English sentence \citep{cutts2020}. Long sentences are more likely to contain
+more than one clause with more than one stance, which motivates the splitting
+step below. Filtering also selects longer sentences, since a long sentence is
+more likely to contain a keyword.
+
+\section{Sampling}
+
+Labelling all 38,169 sentences by hand is not feasible. \citet{shah2023}
+therefore draw five filtered sentences at random from each of the 478
+documents, or all of them if a document has fewer than five. This gives
+$214\times5=1{,}070$ sentences from the minutes and $63\times5=315$ from press
+conferences, exactly as reported; for speeches $201\times5=1{,}005$, but some
+speeches have fewer than five filtered sentences, which gives 994. The total
+is 2,379 sentences. Sampling a fixed number per document, rather than in
+proportion to document length, prevents the long minutes from dominating the
+training set and gives every period and every speaker some weight.
+
+\section{Sentence splitting}\label{sec:split}
+
+As noted in Chapter~\ref{ch:background}, a single policy sentence often
+carries two stances. Consider our example:
+
+\begin{quote}
+\emph{Inflation has come down, but the labour market remains very tight.}
+\end{quote}
+
+\noindent The first clause is dovish, since easing price pressure argues for
+lower rates; the second is hawkish, since a tight labour market can push wages
+and then prices up again. A single label for the whole sentence must discard
+one of the two signals. \citet{shah2023} therefore split a sentence at the
+contrastive markers \emph{but}, \emph{however}, \emph{even though},
+\emph{although}, \emph{while} and at the semicolon, and keep the split only if
+every resulting part still contains a keyword from the dictionary. This adds
+101 sentences, from 2,379 to 2,480. Every experiment is run twice, on the
+original sentences and on the split ones; datasets built from split sentences
+carry the suffix ``-S'' below.
+
+\section{Annotation}
+
+Each sentence is labelled by two annotators working independently, following
+an annotation guide (summarised in Appendix~\ref{app:data}) that sets out, for
+each economic subject such as prices, employment, growth or the policy rate,
+which direction of change counts as hawkish and which as dovish.
+Disagreements are resolved by reference to the guide. Table~\ref{tab:labels}
+reports the size of each labelled dataset and the agreement between the two
+annotators.
+
+\begin{table}[ht]
+\centering
+\caption[Labelled data and annotator agreement]{Labelled sentences and
+agreement between the two annotators (after splitting). Source:
+\citet{shah2023}, Tables~4 and~9.}
+\label{tab:labels}
+\begin{tabular}{lrrr}
+\toprule
+Source & Before split & After split & Agreement \\
+\midrule
+Meeting minutes & 1,070 & 1,132 & 89.04\% \\
+Press conferences & 315 & 322 & 95.03\% \\
+Speeches & 994 & 1,026 & 91.13\% \\
+\midrule
+Total & 2,379 & 2,480 & 90.68\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The agreement of 90.68\% gives a useful reference point for the model results
+in Chapter~\ref{ch:results}. Two trained people, reading the same guide,
+disagree on almost one sentence in ten. A model trained on their labels
+cannot be expected to agree with them much more often than they agree with
+each other, so the ceiling for any classifier on this task lies well below a
+perfect score.
+
+\section{Data release and licence}
+
+The labelled sentences, the filtered sentences and the document-level scores
+used in this report are released by the authors under the Creative Commons
+BY-NC 4.0 licence. All our recomputations start from these released files and
+from public market data (Appendix~\ref{app:reproduce}).

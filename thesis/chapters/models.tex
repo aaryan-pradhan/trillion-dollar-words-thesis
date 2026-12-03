@@ -1,0 +1,219 @@
+\chapter{Models and evaluation}\label{ch:models}
+
+\citet{shah2023} compare eleven classifiers that span the methods reviewed in
+Chapter~\ref{ch:background}: a keyword rule, two recurrent networks, eight
+pre-trained transformers fine-tuned on the labelled data, and a large language
+model used without any training. This chapter describes each family, the
+training protocol shared by all of them, and the evaluation metric. The
+mathematics is kept to what is needed to follow the argument; every equation
+is derived step by step in Appendix~\ref{app:derivations}.
+
+\section{Baseline 1: a rule-based dictionary}
+
+The simplest classifier uses the same dictionary of \citet{gorodnichenko2023}
+that filters the sentences (Table~\ref{tab:dictionary}). Panel A1 contains
+price-related terms and panel A2 words of decline (\emph{cut},
+\emph{decline}, \emph{low}, \emph{slow}, \emph{pause}, \dots); panel B1
+contains activity-related terms and panel B2 words of increase (\emph{rise},
+\emph{increase}, \emph{strong}, \emph{high}, \dots). A sentence is labelled
+
+\begin{itemize}
+\item \emph{dovish} if it contains a word from A1 together with a word from
+A2, or a word from B1 together with a word from B2;
+\item \emph{hawkish} if it contains a word from A1 together with a word from
+B2, or a word from A2 together with a word from B1;
+\item \emph{neutral} otherwise;
+\end{itemize}
+
+\noindent and a negation from panel C (\emph{did not}, \emph{won't}, \dots)
+reverses the label. In our example ``\emph{Inflation continues to rise}'',
+\emph{inflation} is in A1 and \emph{rise} in B2, so the rule returns hawkish,
+which is correct. The rule is transparent, cheap and needs no labelled data.
+Its weakness is that it treats a sentence as a bag of words: it cannot tell
+which direction word belongs to which subject when a sentence mentions
+several, and it never learns from the annotators' labels.
+
+\section{Baselines 2 and 3: LSTM and Bi-LSTM}
+
+A long short-term memory network \citep{hochreiter1997} reads the sentence
+from left to right and keeps a memory vector $c_t$. At each word, a
+\emph{forget gate} $f_t$ decides how much of the old memory to keep and an
+\emph{input gate} $i_t$ decides how much of the new candidate content
+$\tilde c_t$ to add:
+\[
+c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t,\qquad h_t=o_t\odot\tanh(c_t),
+\]
+where $\odot$ is element-wise multiplication and each gate is a vector of
+numbers between 0 and 1 computed from the current word and the previous
+hidden state $h_{t-1}$. Because the memory is updated by addition, information
+can survive across long sentences. The bidirectional variant (Bi-LSTM) runs a
+second network from right to left and combines the two.
+
+The networks used by \citet{shah2023} are deliberately small: a vocabulary of
+the 2,000 most frequent words (covering over 99\% of word occurrences in the
+minutes and press conferences and about 91\% in speeches), one layer, and
+32,379 parameters for the LSTM and 32,735 for the Bi-LSTM. They are trained
+for 10, 20 or 30 epochs with batch sizes of 4, 8, 16 or 32. Their limitation
+is fundamental rather than a matter of tuning: everything they know about
+English, including what the word \emph{inflation} means, has to be learned
+from roughly 2,500 sentences.
+
+\section{Pre-trained transformers}
+
+\subsection{Attention}
+
+A transformer encoder \citep{vaswani2017} first turns each word piece of the
+sentence into a vector by looking it up in a learned table and adding a
+learned vector for its position (Section~\ref{sec:embed}). It then applies a
+stack of identical layers. The core of each layer is \emph{scaled dot-product
+attention}:
+\[
+\operatorname{Attention}(Q,K,V)=\softmax\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V .
+\]
+Each word's vector is multiplied by three learned matrices to give a
+\emph{query} (what this word is looking for), a \emph{key} (what this word
+offers to others) and a \emph{value} (the content it passes on). The score
+between word $i$ and word $j$ is the dot product of $i$'s query with $j$'s
+key; a softmax turns each row of scores into weights that are positive and sum
+to one; and word $i$'s new vector is the weighted average of all the values.
+In the sentence ``\emph{Inflation remains high, so further increases may be
+appropriate}'' (our example), the word \emph{increases} can learn to place
+most of its weight on \emph{inflation} and \emph{high}, and so to represent
+an increase in the policy rate rather than, say, an increase in employment.
+This is precisely the context that the dictionary and the small recurrent
+networks lack.
+
+Dividing by $\sqrt{d_k}$ keeps the scores at a scale where the softmax still
+has useful gradients: with $d_k=64$ independent components of unit variance,
+a raw dot product has variance 64, and the division brings it back to one
+(Section~\ref{sec:attn}). Several attention \emph{heads} run in parallel, each
+with its own matrices, so that different heads can track different relations;
+their outputs are concatenated and passed through a small feed-forward network
+(Section~\ref{sec:layer}).
+
+\subsection{The models compared}
+
+Table~\ref{tab:sizes} lists the transformers in the comparison. BERT-base and
+BERT-large \citep{devlin2019} are pre-trained on about 16 GB of books and
+English Wikipedia. RoBERTa-base and RoBERTa-large \citep{liu2019} use the same
+architecture but are pre-trained on about 160 GB of text, for longer, with
+dynamic masking and without the next-sentence objective. FinBERT-base
+\citep{yang2020} continues pre-training on financial communications, and the
+two FLANG models \citep{shah2022} continue pre-training on financial text with
+a masking scheme that prefers financial words and phrases.
+
+\begin{table}[ht]
+\centering
+\caption[Transformer models compared]{Transformer models compared, with the
+number of layers, attention heads per layer, hidden width and parameters.}
+\label{tab:sizes}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Layers & Heads & Width $d$ & Parameters \\
+\midrule
+BERT-base, FinBERT-base, FLANG-BERT-base & 12 & 12 & 768 & $\approx$110M \\
+RoBERTa-base, FLANG-RoBERTa-base & 12 & 12 & 768 & $\approx$125M \\
+BERT-large & 24 & 16 & 1,024 & $\approx$340M \\
+RoBERTa-large & 24 & 16 & 1,024 & $\approx$355M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+RoBERTa-large is the model used for every downstream analysis, and its size
+can be checked from first principles. Each layer holds four $1024\times1024$
+attention matrices and a feed-forward network of width $4\times1024$, about
+12.6 million weights; 24 layers give about 302 million, and the embedding
+table of 50,265 word pieces adds about 51 million more, for roughly 355
+million in all (Section~\ref{sec:layer}).
+
+\subsection{Fine-tuning}
+
+Pre-training teaches a model English; fine-tuning teaches it the task. A new
+classification \emph{head} is placed on top of the encoder. It takes the
+final vector of the special start token \texttt{<s>}, which through attention
+has gathered information from the whole sentence, and maps it to three
+scores $z_D,z_H,z_N$, one per label. A softmax turns the scores into
+probabilities,
+\[
+p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}},
+\]
+and the loss for one sentence is the cross-entropy $\mathcal L=-\log
+p_{\text{true}}$, which is small when the model gives the correct label a high
+probability and large otherwise. Its gradient with respect to each score has
+a strikingly simple form,
+\[
+\frac{\partial\mathcal L}{\partial z_c}=p_c-y_c ,
+\]
+where $y_c$ is one for the true label and zero for the others
+(Section~\ref{sec:ce}). Each score is therefore pushed by the gap between what
+the model predicted and what was true. For a hawkish sentence to which the
+model assigns probabilities $0.18$, $0.66$ and $0.16$ (dovish, hawkish,
+neutral), the hawkish score is pushed up by $0.34$, the other two are pushed
+down by $0.18$ and $0.16$, and the loss is $-\log0.66\approx0.42$. This error
+is then propagated back through the head and through all 24 layers, and
+\emph{every} weight in the network, including the attention matrices, is
+updated with the Adam optimiser (Section~\ref{sec:backprop}).
+
+This is the key difference between fine-tuning and the older practice of
+reusing a sentiment model. A sentiment model such as FinBERT's tone
+classifier keeps its own output, positive, negative or neutral, which must
+then be mapped to stance by a fixed rule. A fine-tuned model learns a new
+output directly from sentences labelled by stance, so the distinction between
+``inflation increased'' and ``employment increased'' is learned rather than
+assumed.
+
+\section{Baseline 4: zero-shot ChatGPT}
+
+The last baseline is \texttt{gpt-3.5-turbo} \citep{ouyang2022}, queried on 3
+and 4 May 2023 with temperature 0 and at most 1,000 output tokens. It receives
+no labelled examples. The prompt instructs it to act as an expert classifier
+of sentences and to return \textsc{hawkish} for sentences that point to
+monetary tightening, \textsc{dovish} for those that point to easing, and
+\textsc{neutral} otherwise. Temperature 0 makes the output as close to
+deterministic as the service allows. The comparison tests how far general
+knowledge of economics, without any exposure to the annotators' labels, can
+go on this task.
+
+\section{Training protocol}\label{sec:protocol}
+
+The same protocol is applied to every trainable model, so that differences in
+results reflect the models rather than the tuning.
+
+\paragraph{Datasets.} There are eight datasets: the minutes (MM), press
+conferences (PC) and speeches (SP), their union (Combined), and the split
+version of each (-S).
+
+\paragraph{Splits.} Each dataset is divided at random into 80\% for
+training and 20\% for testing, and the training part is divided again 80/20
+into training and validation. The final shares are therefore 64\% training,
+16\% validation and 20\% test.
+
+\paragraph{Grid search.} For every transformer, four learning rates
+$\{10^{-4},10^{-5},10^{-6},10^{-7}\}$ are crossed with four batch sizes
+$\{32,16,8,4\}$, giving sixteen settings. Each setting is run with three
+random seeds (5768, 78516 and 944601), which change both the data split and
+the initial weights of the head, so there are $16\times3=48$ runs per model
+per dataset. The setting is chosen on validation performance, and the test
+set is used only once, to report the final number (Section~\ref{sec:grid}).
+
+\paragraph{Reported number.} Every result is the mean over the three seeds,
+with the standard deviation in brackets in the full tables
+(Appendix~\ref{app:tables}). Models are loaded from the Hugging Face hub with
+no further pre-training, and trained on an NVIDIA RTX A6000 GPU.
+
+\section{Evaluation metric: weighted F1}\label{sec:metric}
+
+Accuracy is a poor metric when the classes are unbalanced, because a model
+that leans towards the largest class, here neutral, is rewarded for doing so.
+\citet{shah2023} therefore report the \emph{weighted F1} score. For each label
+$c$, precision $P_c$ asks how often the model was right when it predicted $c$,
+and recall $R_c$ asks how many of the true $c$ sentences it found. Their
+harmonic mean is the F1 score of that label, and the weighted F1 averages the
+three, weighting each by its share $n_c/N$ of the test set:
+\[
+\mathrm{F1}_w=\sum_{c\in\{D,H,N\}}\frac{n_c}{N}\cdot\frac{2P_cR_c}{P_c+R_c}.
+\]
+The harmonic mean is low whenever either precision or recall is low, so a
+model cannot score well by predicting one label for everything
+(Section~\ref{sec:f1}). The score runs from 0 to 1.
