@@ -185,14 +185,58 @@ The 1-year yield is the most sensitive to the score.
 
 ## Trading test (Figure 2, Section 5.3)
 
-- Rule: score > 0 (hawkish) → short QQQ; score < 0 (dovish) → long QQQ.
+- Rule: score > 0 (hawkish) → short QQQ; score ≤ 0 → long QQQ
+  (the paper's notebook counts a score of exactly 0 as long).
   Benchmark: always long QQQ (buy and hold).
 - Score used: press conferences, because they are public the same day
   (minutes come out at least 21 days after the meeting).
+- Holding period: close on conference day k to close on conference day k+1.
+  Position set by the score of conference k.
 - Period: press-conference era (from 27 April 2011) to 21 September 2022.
-- Result: 673.29% for the strategy vs 509.89% for buy and hold, an excess return of 163.4 points.
+- Result, as **portfolio values of $100** (the paper's "673.29%" is the value
+  of $100, not a percentage return):
+  strategy **$100 → $673.29**, buy and hold **$100 → $509.89**,
+  gap **$163.40** on a $100 start.
 - No transaction costs (the paper argues it is low-frequency trading).
-- QQQ: adjusted close from Yahoo Finance, daily since 9 March 1999.
+- QQQ: dividend-adjusted close ("Adj Close") from Yahoo Finance. The plain
+  close, or yfinance's `auto_adjust=True`, does not reproduce the paper.
+
+### Our recompute (analysis/recompute.py)
+
+- Reproduces the paper to the cent: $673.29 and $509.89.
+- 60 holding periods, not 62. The emergency press conference on Sunday
+  15 March 2020 has no closing price. In the paper's code the gap spreads
+  to its neighbours, so both series sit in cash from 3 March to
+  29 April 2020 (the COVID crash and rebound).
+- 44 periods long (38 of them QQQ rose), 16 short (7 of them QQQ fell).
+- The edge comes from 2022. At the press conference of 15 Dec 2021 the
+  strategy stood at $509.59 and buy and hold at $709.57 (the strategy was
+  behind). The six hawkish shorts from Dec 2021 to Jul 2022 turned that
+  into $673.29 vs $509.89.
+- Value at the last conference of each year (strategy / buy and hold):
+  2011 $118.83 / $102.85 · 2013 $182.11 / $157.63 · 2016 $275.93 / $238.84 ·
+  2018 $301.10 / $304.83 · 2020 $561.85 / $568.81 · 2021 $576.40 / $616.54 ·
+  end $673.29 / $509.89.
+- Annualised over 11.4 years: strategy 18.2% a year, buy and hold 15.4%.
+- Corrected variant: take the close of the first trading day on or after
+  each conference. No window is skipped (62 periods).
+  Strategy **$1,040.21**, buy and hold **$534.20**. The gain comes from
+  short 3–16 Mar 2020 (score +0.21) and long 16 Mar–29 Apr 2020 (score −0.41).
+  Shows the result is sensitive to a handful of periods.
+
+Worked example, 2022 (QQQ return from that conference to the next):
+
+| Conference | Score | Position | QQQ return | Strategy after | Buy and hold after |
+|---|---|---|---|---|---|
+| 15 Dec 2021 | +0.3396 | short | −13.11% | $576.40 | $616.54 |
+| 26 Jan 2022 | +0.3981 | short | −1.23% | $583.51 | $608.93 |
+| 16 Mar 2022 | +0.5349 | short | −3.03% | $601.19 | $590.48 |
+| 4 May 2022 | +0.2821 | short | −14.20% | $686.55 | $506.64 |
+| 15 Jun 2022 | +0.4853 | short | +8.70% | $626.83 | $550.71 |
+| 27 Jul 2022 | +0.4464 | short | −7.41% | $673.29 | $509.89 |
+
+The last period (27 Jul → 21 Sep 2022) contains Powell's Jackson Hole
+speech of 26 Aug 2022, the paper's opening hook.
 
 ## Limits the paper states
 
