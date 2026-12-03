@@ -62,6 +62,8 @@
   .split .text { flex: 1; padding: 72px 72px 96px; display: flex; flex-direction: column; justify-content: center; position: relative; }
   .split .src { left: 72px; }
   .title .text { justify-content: space-between; }
+  .title .photo { position: relative; }
+  .title .cap { position: absolute; left: 0; bottom: 0; font-size: 18px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
   .title .meta { font-size: 24px; }
   .title .meta span { display: block; font-size: 18px; color: var(--lav-ink); }
 
@@ -156,14 +158,11 @@
   <!-- 1. Title -->
   <section class="slide lav split title">
     <div class="text">
-      <p class="small" style="color:var(--lav-ink)">Trillion Dollar Words · Shah, Paturi &amp; Chava, ACL 2023</p>
-      <div>
-        <p class="display">Reading the Fed</p>
-        <p class="gap-s" style="font-size:28px;max-width:560px">Hawkish, dovish, and what markets do next</p>
-      </div>
+      <p class="small" style="color:var(--lav-ink)">Based on <i>Trillion Dollar Words</i>, Shah, Paturi &amp; Chava, ACL 2023</p>
+      <p style="font-size:46px;line-height:1.15;font-weight:600;letter-spacing:-0.01em">Can a computer read the tone of the US central bank, and does that tone tell us anything about markets?</p>
       <p class="meta">Aaryan Pradhan · 22CH3FP25<span>Master's thesis · VGSOM, IIT Kharagpur</span></p>
     </div>
-    <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/January_2019_Federal_Open_Market_Committee_Press_Conference_DSC6174_(31999006877).jpg?width=1280')"></div>
+    <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/January_2019_Federal_Open_Market_Committee_Press_Conference_DSC6174_(31999006877).jpg?width=1280')"><span class="cap">Jerome Powell, Chair of the US Federal Reserve</span></div>
   </section>
 
   <!-- 2. Hook -->
