@@ -1,0 +1,142 @@
+\chapter{Classification results}\label{ch:results}
+
+This chapter presents the classification results of \citet{shah2023} and
+interprets them against the questions RQ1 and RQ2. The full table, with
+every dataset and standard deviations, is in Appendix~\ref{app:tables}
+(Table~\ref{tab:f1full}).
+
+\section{Overall comparison}
+
+Figure~\ref{fig:f1} ranks the models by weighted F1 on the Combined dataset.
+The ranking falls into three clear tiers.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.70\textwidth, height=8.6cm, bar width=9pt, bar shift=0pt,
+  xmin=0.4, xmax=0.76, enlarge y limits=0.06,
+  xlabel={Weighted F1, Combined dataset, mean of 3 seeds},
+  symbolic y coords={LSTM,Rule-based dictionary,Bi-LSTM,ChatGPT zero-shot,FLANG-BERT-base,BERT-base,FinBERT-base,BERT-large,FLANG-RoBERTa-base,RoBERTa-base,RoBERTa-large},
+  ytick={LSTM,Rule-based dictionary,Bi-LSTM,ChatGPT zero-shot,FLANG-BERT-base,BERT-base,FinBERT-base,BERT-large,FLANG-RoBERTa-base,RoBERTa-base,RoBERTa-large}, y tick label style={font=\small}, x tick label style={font=\small,/pgf/number format/fixed,/pgf/number format/precision=2},
+  nodes near coords, nodes near coords align={horizontal},
+  every node near coord/.append style={font=\scriptsize,/pgf/number format/fixed,/pgf/number format/fixed zerofill,/pgf/number format/precision=4},
+  axis x line*=bottom, axis y line*=left]
+\addplot[fill=lav,draw=lavink] coordinates {
+ (0.4917,LSTM) (0.4966,Rule-based dictionary) (0.5387,Bi-LSTM) (0.5872,ChatGPT zero-shot)
+ (0.6310,BERT-base) (0.6325,FinBERT-base) (0.6307,FLANG-BERT-base) (0.6579,BERT-large)
+ (0.6618,FLANG-RoBERTa-base) (0.6755,RoBERTa-base)};
+\addplot[fill=lavink,draw=lavink] coordinates {(0.7171,RoBERTa-large)};
+\end{axis}
+\end{tikzpicture}
+\caption[Weighted F1 by model]{Weighted F1 by model on the Combined dataset.
+Source: \citet{shah2023}, Table~5.}
+\label{fig:f1}
+\end{figure}
+
+\paragraph{Tier 1: no pre-training (0.49--0.54).} The dictionary (0.4966),
+the LSTM (0.4917) and the Bi-LSTM (0.5387) perform similarly. The recurrent
+networks can in principle learn context, but with roughly 1,600 training
+sentences they do not learn enough of it to beat a hand-built word list. On
+press conferences, the smallest dataset, the LSTM and Bi-LSTM collapse to
+0.3373 and 0.3321.
+
+\paragraph{Tier 2: general knowledge without the labels (0.59).} Zero-shot
+ChatGPT reaches 0.5872, clearly above the first tier. It understands what
+hawkish and dovish mean in general. What it does not know is where the
+annotators drew the line between hawkish and neutral, or between dovish and
+neutral, and that line can be learned only from the labelled examples.
+
+\paragraph{Tier 3: pre-trained and fine-tuned (0.63--0.72).} Every
+fine-tuned transformer beats every model in the first two tiers. The two
+ingredients, prior knowledge of English and exposure to the task's labels,
+are both necessary: the LSTMs have the labels without the knowledge, ChatGPT
+has the knowledge without the labels, and only the fine-tuned transformers
+have both. RoBERTa-large is best at 0.7171, and is best on
+every dataset except PC-S.
+
+\section{What drives the ranking}
+
+\paragraph{Pre-training data matters more than domain.} Within the third
+tier, the RoBERTa models lead: RoBERTa-base (0.6755) beats BERT-large
+(0.6579) despite having about a third of its parameters. The two share an
+architecture, so the difference comes from pre-training, ten times more text,
+longer training and dynamic masking. By contrast, the finance-specific models
+FinBERT-base (0.6325) and FLANG-BERT-base (0.6307) gain almost nothing over
+BERT-base (0.6310). Monetary policy language is closer to the language of
+economic journalism, which general corpora contain in quantity, than to that
+of corporate reports and earnings calls.
+
+\paragraph{Size helps, with diminishing returns.} RoBERTa-large improves on
+RoBERTa-base by about four points (0.7171 against 0.6755) with almost three
+times the parameters. RoBERTa-base reaches 94\% of the large model's score at
+a third of its size and cost, which is a relevant consideration for anyone
+who wants to apply the method to new text at scale.
+
+\paragraph{Sentiment is not stance.} The appendix of \citet{shah2023} reports
+an instructive negative result. When FinBERT's \emph{sentiment} classifier is
+used as a stance classifier, mapping positive to dovish and negative to
+hawkish, it scores 0.4254 on the Combined dataset (0.4304 after splitting),
+below even the dictionary. Sentiment measures whether news is good or bad;
+stance measures which way policy is likely to move. ``Employment increased''
+and ``inflation increased'' are both positive news to a sentiment model, but
+only one of them argues for lower rates.
+
+\section{Sentence splitting}
+
+Splitting at contrastive markers helps the smaller models more than the
+larger ones. RoBERTa-base rises from 0.6755 to 0.6981 on the Combined data
+after splitting, and the LSTM from 0.4917 to 0.5247, while RoBERTa-large
+moves from 0.7171 to 0.7113, a change well within one standard deviation.
+The natural reading is that a large model already attends to both clauses of
+a mixed sentence and weighs them, while a smaller model benefits from having
+the clauses separated for it. The rule is crude, however, and splitting
+helps the minutes and press conferences more than the speeches.
+
+\section{Difficulty by source}
+
+Press conferences are the hardest source for every model; the best score is
+0.5517 (RoBERTa-large on PC). Three reasons combine. The dataset is the
+smallest, with 322 sentences after splitting and therefore only about 206 for
+training. The text is spoken, less formal and less carefully balanced than
+the drafted minutes. And the Chair's answers often hedge deliberately. It is
+notable that the annotators agree \emph{most} on press conferences (95.03\%),
+so the difficulty lies in learning from too few examples rather than in the
+labels being ambiguous.
+
+\section{Stability and look-ahead}
+
+The results are stable across seeds. The standard deviation of RoBERTa-large
+on the Combined data is 0.0164, and that of RoBERTa-base on Combined-S is
+0.0097, so differences of several points between tiers are not artefacts of a
+lucky split.
+
+A more serious concern for the market analyses that follow is
+\emph{look-ahead bias}. The scores used in Chapters~\ref{ch:inflation}
+to~\ref{ch:trading} come from a model trained on sentences drawn from the
+whole period 1996--2022, so in principle the model could have learned
+something about later years that would not have been available in real time.
+\citet{shah2023} test this by training RoBERTa-large only on 1996--2019 and
+testing on 2020--2022. The score on Combined-S is 0.7114, the same as with
+random splits (0.7113). The classifier's quality does not depend on having
+seen the future. We note, however, that this tests the classifier, not the
+market analyses: an out-of-sample trading or regression test would also
+require that every \emph{decision} in the strategy, such as the threshold of
+zero, be fixed before the test period. We return to this in
+Chapter~\ref{ch:discussion}.
+
+\section{Transfer across sources}
+
+Finally, a model trained on the minutes and press conferences together and
+tested on speeches scores 0.6625, against 0.7169 for a model trained on
+speeches themselves. Stance is expressed similarly enough across the three
+sources for a model to transfer, but each source has its own conventions,
+and in-domain labels are worth about five points of F1.
+
+\section{Answer to RQ1 and RQ2}
+
+Sentence-level stance can be classified well above chance and well above
+dictionary methods, but not perfectly. The best model reaches a weighted F1
+of 0.72, against human agreement of about 91\% and a dictionary score of 0.50.
+The improvement comes from combining large-scale pre-training with
+fine-tuning on task labels; neither alone suffices.
