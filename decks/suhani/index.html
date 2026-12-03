@@ -185,8 +185,7 @@
     <p class="body gap-m" style="max-width:760px">Baselines, RoBERTa-base and the bond market.</p>
     <p class="meta">Suhani Singh<span>Master's thesis · VGSOM, IIT Kharagpur · with Aaryan Pradhan</span></p>
     <aside class="script">
-      Our thesis asks whether a machine can read the tone of the US Federal Reserve, and whether that tone lines up with markets.
-      I will show how simpler methods do, why a mid-sized transformer does well, and what the tone does to inflation and bond yields.
+      Thank you, Aaryan. Aaryan showed you how the data was built, and that RoBERTa-large reads the Fed best. I will answer two questions. First: how hard is this task? I will show you simpler methods, and why they fail. Second: does the tone matter? I will test it against inflation and bond yields.
     </aside>
   </section>
 
@@ -197,9 +196,7 @@
     <p class="body gap-s">US stocks lose almost <b>$3 trillion</b> that day, and more than <b>$6 trillion</b> over three days.</p>
     <p class="src">Source: Shah et al. (2023), Section 1</p>
     <aside class="script">
-      Powell's Jackson Hole speech lasted eight minutes and changed no rates.
-      Stocks lost three trillion dollars that day, and more than six trillion over three days.
-      The Fed moves markets with words, so it is worth measuring the words.
+      Remember why this matters. On 26 August 2022, Powell spoke for eight minutes at Jackson Hole. He did not change rates. But US stocks lost almost three trillion dollars that day. Markets react to what the Fed says, not only to what it does. So reading the words well is worth a lot.
     </aside>
   </section>
 
@@ -217,9 +214,7 @@
     </ul>
     <p class="src">Source: Shah et al. (2023), Sections 3–4</p>
     <aside class="script">
-      Each sentence gets one of three labels. Hawkish points to higher rates, dovish to lower rates, neutral to neither.
-      Aaryan built the dataset: about 2,500 sentences labelled by two people.
-      Every model I show is scored with weighted F1 on the same held-out test sentences, averaged over three random splits.
+      The task is easy to state. Each Fed sentence gets one label. Hawkish means it points to higher rates. Dovish means lower rates. Neutral means neither. We have 2,480 sentences labelled by hand. We grade every model with weighted F1. For each label it asks two things: when the model says hawkish, is it right? And does it find all the hawkish sentences? It runs from 0 to 1, and each score is the average of three random splits. So why not just use a sentiment model?
     </aside>
   </section>
 
@@ -235,9 +230,7 @@
     <p class="body gap-s">FinBERT's sentiment model, mapped positive → dovish and negative → hawkish: <b>0.43</b> weighted F1.</p>
     <p class="src">Source: Shah et al. (2023), Table 8</p>
     <aside class="script">
-      Why not use a sentiment model off the shelf? Because monetary tone is not positive versus negative.
-      The same word, increase, means different things next to employment and next to inflation.
-      When the authors used FinBERT's sentiment model as a hawk-dove classifier, it scored 0.43, below even the dictionary rules at 0.50.
+      Look at these two sentences. Employment increased is good news. Inflation increased is bad news. A sentiment model sees the same word, increased, and calls both positive. Sentiment tells us if news is good or bad. It does not tell us which way the Fed will move rates. When the paper used FinBERT's sentiment model as a hawk-dove label, it scored only 0.43. So we need tools built for stance. The first is a word list.
     </aside>
   </section>
 
@@ -256,9 +249,7 @@
     <p class="body gap-s"><i>Our example:</i> "<b>Inflation</b> continues to <b>rise</b>." A1 + B2: hawkish. F1 <b>0.50</b>.</p>
     <p class="src">Gorodnichenko et al. (2021), via Shah et al. (2023), Table 1. Full list: B3</p>
     <aside class="script">
-      The first baseline is the dictionary of Gorodnichenko and co-authors.
-      A sentence is dovish if it pairs a price word with a falling word, or a growth word with a rising word. Hawkish is the opposite pairing. A negation flips it.
-      Transparent and cheap, but it scores 0.50. It cannot tell which noun a verb belongs to, and when a sentence matches both patterns it has no way to choose.
+      Our first baseline is a word list from economists: Gorodnichenko and others, 2021. There are four lists. A1 has price words, like inflation. A2 has falling words, like decline. B1 has activity words, like unemployment. B2 has rising words, like increase. Price words with falling words are dovish. Price words with rising words are hawkish. So inflation continues to rise is A1 plus B2: hawkish. A word like not flips the label. It is clear and cheap, but it scores only 0.50. It sees words, not grammar, so it cannot tell which verb goes with which noun. And it never learns from the labels. So next, a model that learns.
     </aside>
   </section>
 
@@ -274,10 +265,7 @@
     </ul>
     <p class="src">Source: Shah et al. (2023), Section 4 and Table 5</p>
     <aside class="script">
-      The second baseline is a recurrent network that reads one word at a time and keeps a memory.
-      Gates in the 0-to-1 range decide what to forget and what to add.
-      It is small, about 32,000 parameters, and learns from our 2,500 sentences only. That is too little data to learn English from scratch.
-      It does no better than the dictionary, and on press conferences it falls to about 0.33.
+      The LSTM reads a sentence one word at a time and keeps a memory, c t. At each word, a forget gate decides what to drop from the memory, and an input gate decides what new information to add. Each gate is a number between 0 and 1, like a dimmer switch. The memory is updated by adding, so information can last across a long sentence. The Bi-LSTM reads the sentence in both directions. These models are small, about 32,000 parameters, and they learn English only from our 2,500 sentences. That is far too little. The LSTM scores 0.49, the Bi-LSTM 0.54, and on press conferences only about 0.33. So what about a model that already knows English very well?
     </aside>
   </section>
 
@@ -291,9 +279,7 @@
     </ul>
     <p class="src">Source: Shah et al. (2023), Section 4 and Table 5</p>
     <aside class="script">
-      Third, ChatGPT with no examples, just instructions. Temperature zero, so it is repeatable.
-      It reaches 0.59. It knows what hawkish means in general, but not where these annotators draw the line between hawkish and neutral.
-      Even the smallest fine-tuned transformer beats it.
+      Next, ChatGPT, gpt-3.5-turbo, with no examples at all. We only give it instructions: label each sentence hawkish, dovish or neutral. The temperature is zero, so it gives the same answer every time. It scores 0.59, better than the word list and the LSTMs. It knows what hawkish means in general. But it does not know where our labellers draw the line between hawkish and neutral. That line can only be learned from the labels. That brings me to my model.
     </aside>
   </section>
 
@@ -310,9 +296,7 @@
     </ul>
     <p class="src">Source: Shah et al. (2023), Table 5</p>
     <aside class="script">
-      My model is RoBERTa-base. It first learns English by filling in masked words in a huge general corpus, so it arrives already understanding grammar and context. Then it is fine-tuned on our labels.
-      With a third of the parameters of RoBERTa-large it gets 0.68, rising to 0.70 on the split data, and it is the best of the five base-size models almost everywhere.
-      On split press conferences it even beats RoBERTa-large, 0.55 against 0.53.
+      My model is RoBERTa-base. It is trained in two steps. First, pre-training: it reads a huge amount of general English with some words hidden, and learns to fill them in. That teaches it grammar and context. Second, fine-tuning: we train it on our 2,480 labelled Fed sentences. It has 12 layers and about 125 million parameters. That is about a third of RoBERTa-large, the model Aaryan used. It scores 0.68, and 0.70 after splitting sentences. It is the best of the five base-size models on 7 of 8 datasets. Now let us put all the models side by side.
     </aside>
   </section>
 
@@ -333,9 +317,7 @@
     </div>
     <p class="src">Weighted F1, all documents combined, mean of 3 seeds. Source: Shah et al. (2023), Table 5. Full table: B1</p>
     <aside class="script">
-      Put together: methods that look at words alone sit near 0.5. A large general model without training sits near 0.6.
-      Pre-trained and fine-tuned transformers reach 0.63 to 0.72.
-      RoBERTa-base gets 94 percent of RoBERTa-large's score, and RoBERTa-large is the best overall, as Aaryan showed.
+      Here is everything together. Methods that only look at words sit near 0.5. ChatGPT, with no training, reaches 0.59. Models that are pre-trained and then fine-tuned reach 0.63 to 0.72. So two things matter: knowing English, and learning from these labels. RoBERTa-base gets 94 percent of RoBERTa-large's score at a third of the size. RoBERTa-large is the best overall, so the rest of the work uses it.
     </aside>
   </section>
 
@@ -349,8 +331,7 @@
     </ul>
     <p class="src">Source: Shah et al. (2023), Table 5</p>
     <aside class="script">
-      Two patterns. Splitting long sentences helps the base model by about two points, but not the large one, which can already handle the mixed signal.
-      And press conferences are hardest for everyone: spoken language, and the smallest dataset.
+      Two more patterns. First, splitting long sentences at words like but helps the small model: 0.68 goes up to 0.70. It does not help the large model, which already handles mixed sentences. Second, press conferences are the hardest source for every model. People speak there, not write, and we have only 322 labelled sentences. The best score there is 0.55. The results are also stable: across three random splits, RoBERTa-base moves by less than 0.01. Now, how do we go from labels to markets?
     </aside>
   </section>
 
@@ -362,9 +343,7 @@
     <p class="body gap-s">RoBERTa-large labels every sentence.</p>
     <p class="src">Source: Shah et al. (2023), Section 5.2</p>
     <aside class="script">
-      To link text to markets, the best model labels every filtered sentence, and each document gets one score: hawkish minus dovish, over the total.
-      It runs from minus one, all dovish, to plus one, all hawkish.
-      I test this score against two things: inflation, then bond yields.
+      RoBERTa-large labels every sentence in every document. Then each document gets one number: hawkish sentences minus dovish sentences, divided by all sentences. It goes from minus one, all dovish, to plus one, all hawkish. Neutral sentences pull it toward zero. Aaryan used this score to trade. I test it against two things: inflation, and bond yields.
     </aside>
   </section>
 
@@ -395,10 +374,7 @@
     </div>
     <p class="src">Pearson r with year-on-year CPI. Source: Shah et al. (2023), Table 6; our analysis/recompute.py. Full table: B5</p>
     <aside class="script">
-      First, inflation. The paper correlates the score of each set of minutes with the next CPI reading.
-      Under Greenspan the correlation is 0.46, under Bernanke 0.51, under Yellen 0.55, and under Powell 0.81.
-      With 37 meetings, the t statistic for Powell is about 8.3, so the p value is tiny. It is not luck.
-      We recomputed every value from the paper's released scores and FRED data, and all of them match.
+      First, inflation. For each set of minutes, we take its score and the next inflation reading, CPI. Then we measure how closely the two move together: the correlation. Under Greenspan it is 0.46. Under Bernanke 0.51, under Yellen 0.55, and under Powell 0.81. Is 0.81 just luck? With 37 meetings the t statistic is about 8.3, so the chance is almost zero. One caution: this does not mean the Fed predicts inflation. More likely, the Fed sounds hawkish because inflation is already high. We recomputed every number from the paper's data, and all of them match.
     </aside>
   </section>
 
@@ -413,9 +389,7 @@
     </ul>
     <p class="src">Source: Shah et al. (2023), Equation 1. Derivation: Appendix D12</p>
     <aside class="script">
-      Second, bonds. The Fed sets short rates directly, and markets price longer rates from its expected path. So a hawkish tone should come with higher yields.
-      The test is ordinary least squares: the yield on the day of the release, explained by the score.
-      The estimate comes from the normal equations, which we derive in appendix D12.
+      Second, bonds. The Fed sets the short-term rate. Markets set longer rates from where they expect the Fed to go. So a hawkish tone should come with higher yields. We test this with a straight line. For each document, take the Treasury yield on the day it came out. Then fit: yield equals alpha plus beta times the score. Ordinary least squares picks the line with the smallest squared errors. Beta tells us how much higher the yield is when the score is one unit higher. We do this for 3-month, 1-year and 10-year yields, and for minutes, speeches and press conferences: nine regressions.
     </aside>
   </section>
 
@@ -432,9 +406,7 @@
     <p class="body gap-m">*** significant at 1%, ** at 5%.</p>
     <p class="src">Source: Shah et al. (2023), Table 7. With α: B2</p>
     <aside class="script">
-      Every coefficient is positive and significant, and in every source the one-year yield reacts most.
-      That fits the economics. Three-month yields are pinned to today's rate. Ten-year yields mix in long-run growth and inflation. The one-year yield is the market's bet on the Fed's next moves.
-      Minutes have the largest betas, which fits them being the most detailed account of policy.
+      Every beta is positive and significant. And in every row, the 1-year yield reacts most. That makes sense. The 3-month yield is tied to today's rate. The 10-year yield depends on long-run growth and inflation. The 1-year yield is the market's bet on the Fed's next few moves, and that is exactly what the tone tells us. Minutes have the largest betas, because they are the most detailed account of policy. So what does 5.23 actually mean?
     </aside>
   </section>
 
@@ -449,9 +421,7 @@
     </ul>
     <p class="src">Source: Shah et al. (2023), Table 7. Caveat: Appendix D12</p>
     <aside class="script">
-      To read the coefficient: a 0.1 rise in the minutes score goes with a one-year yield about 52 basis points higher. That is large.
-      Two cautions. This does not show the words cause the yields, since both respond to the economy.
-      And yields are persistent, which can overstate significance.
+      Scores move in small steps, so take a step of 0.1. Beta is 5.23, and 5.23 times 0.1 is 0.52 percentage points, or 52 basis points. So if the minutes become a little more hawkish, by 0.1, the 1-year yield is about half a point higher. Two cautions. First, this is a link, not a cause: the tone and the yields both follow the economy. Second, yields change slowly from day to day, so the test may look more certain than it is. Better standard errors, and yield changes on release days, would fix this.
     </aside>
   </section>
 
@@ -465,9 +435,7 @@
       <li>Limits: three text sources, text only, association not causation.</li>
     </ul>
     <aside class="script">
-      To close: reading the Fed needs context, which dictionaries, small recurrent nets and zero-shot ChatGPT lack.
-      A fine-tuned RoBERTa gets it, and even the base model is close to the best.
-      The tone it measures tracks inflation and lines up with bond yields, and Aaryan showed it can also drive a stock trade. Thank you.
+      To sum up. Word lists and ChatGPT without training are not enough. A fine-tuned RoBERTa reads Fed tone at 0.68 to 0.72, and even the small base model comes close to the best. The tone it measures tracks inflation, 0.81 under Powell, and moves with the 1-year yield. Our limits: three kinds of text, text only, and links, not causes. Thank you. We are happy to take questions.
     </aside>
   </section>
 
