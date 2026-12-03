@@ -72,6 +72,8 @@
   .prob .d { font-size: 22px; line-height: 1.45; margin-top: 14px; }
   .prob table { margin-top: 12px; width: auto; align-self: flex-start; } .split .num { color: #fff; bottom: 8px; right: 24px; font-size: 22px; } .prob td, .prob th { padding: 4px 16px; font-size: 22px; }
   .prob .katex { font-size: 1em; }
+  .dense .d { font-size: 22px; line-height: 1.45; margin-top: 14px; }
+  .dense .cols { flex: 0 1 auto; }
   .old .text { justify-content: center; }
   .old .new { width: 36%; background: var(--lav); padding: 64px 48px 72px; display: flex; flex-direction: column; justify-content: center; }
   .old .new h3 { font-size: 22px; margin: 0; }
@@ -114,12 +116,12 @@
 
   /* Horizontal bars */
   .hbars { margin-top: 36px; display: grid; grid-template-columns: 240px 1fr 64px; row-gap: 8px; column-gap: 16px; align-items: center; }
-  .hbars .lab { font-size: 20px; color: var(--soft); }
+  .hbars .lab { font-size: 20px; }
   .hbars .track { height: 26px; }
-  .hbars .fill { height: 100%; background: var(--bar); border-radius: 2px; }
-  .hbars .val { font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
+  .hbars .fill { height: 100%; background: var(--lav); border-radius: 2px; }
+  .hbars .val { font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
   .hbars .hi { color: var(--ink); font-weight: 600; }
-  .hbars .fill.hi { background: var(--ink); }
+  .hbars .fill.hi { background: var(--lav-ink); }
 
   /* Vertical bars */
   .vbars { display: flex; align-items: flex-end; gap: 36px; height: 330px; border-bottom: 1px solid var(--ink); }
@@ -217,7 +219,7 @@
   <section class="slide split prob old">
     <div class="text">
       <h2>The old way: sentiment</h2>
-      <p class="d"><b>Word list, 2021.</b>&nbsp;The first is a word list from 2021, by Gorodnichenko and others: inflation rising is hawkish, unemployment rising is dovish.<br>Now split the words, and then use these as an input to a training ML model</p>
+      <p class="d"><b>Word list, 2021.</b>&nbsp;The first is a word list from 2021, by Gorodnichenko and others: inflation rising is hawkish, unemployment rising is dovish.</p>
       <p class="d"><b>FinBERT.</b> \(g(s)\in\{+,0,-\}\): sentiment of sentence \(s\).<br>
       \(\hat y=D\) if \(g=+\);\(\quad\hat y=H\) if \(g=-\);\(\quad\hat y=N\) if \(g=0\).</p>
       <table>
@@ -238,238 +240,112 @@
     <aside class="script">Before this paper, people read the Fed in two ways. The first is a word list from 2021, by Gorodnichenko and others: inflation rising is hawkish, unemployment rising is dovish. The second is FinBERT, a model that tags each sentence as positive or negative, and we map negative to hawkish and positive to dovish. That breaks on stance: 'inflation is rising' and 'unemployment is rising' are both negative news, so FinBERT calls both hawkish, but the second one is dovish, because the Fed would cut. The word list scores 0.50 and FinBERT 0.43. Our plan builds on the paper in four steps: extend the human-labelled data with sentences from 2023 to 2026, fine-tune a model on stance, turn the labels into a running stance level, and test that level as a QQQ trade against the paper's 673 dollars.</aside>
   </section>
 
-  <!-- 4. Pipeline -->
-  <section class="slide">
-    <h2>From 1,303 documents to 2,480 labelled sentences</h2>
-    <div class="steps">
-      <div><b>1,303</b><p class="what">Collect</p><p class="how">214 meeting minutes, 63 press conferences, 1,026 speeches, 1996–2022</p></div>
-      <div><b>478</b><p class="what">Filter speeches</p><p class="how">Keep 201 of 1,026 speeches by title: 214 + 63 + 201</p></div>
-      <div><b>38,169</b><p class="what">Filter sentences</p><p class="how">Keep a sentence only if it has a policy keyword</p></div>
-      <div><b>2,379</b><p class="what">Sample</p><p class="how">5 random sentences per document</p></div>
-      <div class="last"><b>2,480</b><p class="what">Split and label</p><p class="how">Two annotators agree on 90.68%</p></div>
+  <!-- 5. Data -->
+  <section class="slide split prob dense">
+    <div class="text">
+      <h2>1,303 Fed documents, 2,480 labelled sentences</h2>
+      <p class="d"><b>Collect and filter.</b> Every FOMC minute, press conference and speech, 1996–2022. Keep the 201 of 1,026 speeches whose title is about policy, then only sentences with a policy keyword such as inflation or unemployment.</p>
+      <p class="d"><b>Sample and split.</b> Draw five sentences per document. Cut a two-signal sentence at “but”: “Inflation has come down, | but the labour market remains very tight” is dovish, then hawkish.</p>
+      <p class="d"><b>Label.</b> Two annotators mark each sentence hawkish, dovish or neutral with a written guide.</p>
+      <table>
+        <tbody><tr><th class="l">Source</th><th>Documents</th><th>After filter</th><th>Labelled</th><th>Agree</th></tr>
+        <tr><td>Meeting minutes</td><td>214</td><td>20,618</td><td>1,132</td><td>89.0%</td></tr>
+        <tr><td>Press conferences</td><td>63</td><td>5,086</td><td>322</td><td>95.0%</td></tr>
+        <tr><td>Speeches</td><td>201</td><td>12,465</td><td>1,026</td><td>91.1%</td></tr>
+        <tr class="hi"><td>All</td><td>478</td><td>38,169</td><td>2,480</td><td>90.7%</td></tr>
+      </tbody></table>
     </div>
-    <p class="small" style="margin-top:56px">Where the 38,169 sentences come from</p>
-    <div class="stackbar">
-      <div style="flex:20618;background:var(--ink)"></div>
-      <div style="flex:12465;background:var(--lav-ink)"></div>
-      <div style="flex:5086;background:var(--lav)"></div>
-    </div>
-    <div class="stacklegend">
-      <div style="flex:20618"><b class="tab">20,618</b> minutes</div>
-      <div style="flex:12465"><b class="tab">12,465</b> speeches</div>
-      <div style="flex:5086"><b class="tab">5,086</b> press conf.</div>
-    </div>
-    <p class="src">Source: Shah et al. (2023), Tables 2–4. Keyword dictionary from Gorodnichenko et al. (2021)</p>
+    <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Eccles%20Building%20(26088200676).jpg?width=900');background-position:center"><span class="cap">The Eccles Building, Washington, where the FOMC meets</span></div>
     <aside class="script">
-      Here is how the paper builds its data. It starts with 1,303 Fed documents from 1996 to 2022: 214 meeting minutes, 63 press conferences and 1,026 speeches.
-      Most speeches are not about policy, so it keeps only 201 of them, picked by title. That leaves 478 documents.
-      Next it keeps a sentence only if it has a policy keyword from the 2021 word list. That gives 38,169 sentences, more than half of them from the minutes.
-      From each document it samples five sentences at random, 2,379 in all. Long sentences are split into parts, which gives 2,480.
-      Two people then label each one hawkish, dovish or neutral, and they agree on 90.68 percent.
+      Here is how the paper builds its data. It collects every Fed meeting minute, press conference and speech from 1996 to 2022, 1,303 documents.
+      Most speeches are not about policy, so it keeps only the 201 whose title is. Then it keeps a sentence only if it has a policy keyword, like inflation or unemployment. That leaves 38,169 sentences, more than half from the minutes.
+      From each document it draws five sentences at random. Some sentences carry two signals, like this one: inflation has come down, but the labour market remains very tight. The first half is dovish, the second hawkish, so the paper cuts it at the word but.
+      That gives 2,480 sentences. Two people label each one, and they agree on 90.68 percent.
     </aside>
   </section>
 
-  <!-- 5. Splitting -->
-  <section class="slide">
-    <h2>One sentence can carry two signals</h2>
-    <p class="sent"><span class="dove">Inflation has come down,</span> <span class="cut">but</span> <span class="hawk">the labour market remains very tight.</span></p>
-    <div class="halves">
-      <p><b class="dove">Dovish half</b><br><span class="body">Pressure on prices is easing.</span></p>
-      <p><b class="hawk">Hawkish half</b><br><span class="body">Wages may push prices up again.</span></p>
-    </div>
-    <p class="body gap-m">Split at <i style="font-style:normal">but, however, even though, although, while</i> and “;”. Keep the split only if each part still has a policy keyword. This adds 101 sentences.</p>
-    <p class="src">Example sentence is ours. Rule: Shah et al. (2023), Section 3.2</p>
-    <aside class="script">
-      One sentence can say two things at once. Take this one: inflation has come down, but the labour market remains very tight.
-      The first half is dovish, because pressure on prices is easing. The second half is hawkish, because a tight labour market may push wages and prices up again.
-      So the paper splits a sentence at words like but, however, although and while, or at a semicolon. It keeps the split only if both parts still have a policy keyword.
-      That adds 101 sentences, which is how 2,379 becomes 2,480.
-    </aside>
-  </section>
-
-  <!-- 6. Attention -->
-  <section class="slide">
-    <h2>RoBERTa-large: every word looks at every other word</h2>
-    <div class="cols" style="grid-template-columns:1fr 1fr;gap:56px">
+  <!-- 6. Model and results -->
+  <section class="slide dense">
+    <h2>RoBERTa-large reads the Fed best, at a weighted F1 of 0.72</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr">
       <div>
-        <div class="eq">$$\text{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
-        <p class="body gap-m">Each word asks a question (query). Every word offers a label (key) and a content (value). A word's new meaning is the average of the contents, weighted by how well each label answers its question.</p>
-        <p class="small gap-m">24 layers × 16 heads, \(d_k=64\). Dividing by \(\sqrt{d_k}\) keeps the scores from saturating the softmax. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Derivation: Appendix D2</a></p>
+        <p class="d" style="margin-top:0"><b>The model.</b> RoBERTa-large is a language model pre-trained on 160 GB of English text. It reads a whole sentence at once: each word weighs every other word, so “increases” next to “inflation” reads as a rate rise.</p>
+        <p class="d"><b>Training.</b> Add a dovish, hawkish or neutral output and fine-tune on the labels: 64% to learn, 16% to tune, 20% to test.</p>
+        <p class="d"><b>A fair contest.</b> Every model gets the same 48 runs per dataset; the score is the mean of 3 random seeds.</p>
+        <p class="d"><b>No look-ahead.</b> Trained on 1996–2019 only and tested on 2020–2022, it still scores 0.71.</p>
       </div>
-      <div>
-        <table style="margin-top:40px">
-          <tbody><tr><th class="l">“increases” looks at</th><th>Weight</th></tr>
-          <tr><td>inflation</td><td>0.45</td></tr>
-          <tr><td>high</td><td>0.25</td></tr>
-          <tr><td>further</td><td>0.12</td></tr>
-          <tr><td>appropriate</td><td>0.10</td></tr>
-          <tr><td>all other words</td><td>0.08</td></tr>
-          <tr class="hi"><td>Total</td><td>1.00</td></tr>
-        </tbody></table>
-        <p class="small gap-s">Sentence: “Inflation remains high, so further increases may be appropriate.” Weights for illustration.</p>
+      <div class="hbars" style="margin-top:0;grid-template-columns:200px 1fr 56px;row-gap:4px">
+        <span class="lab">LSTM</span><div class="track"><div class="fill" style="width:49.17%"></div></div><span class="val">0.49</span>
+        <span class="lab">Word list</span><div class="track"><div class="fill" style="width:49.66%"></div></div><span class="val">0.50</span>
+        <span class="lab">Bi-LSTM</span><div class="track"><div class="fill" style="width:53.87%"></div></div><span class="val">0.54</span>
+        <span class="lab">ChatGPT, untrained</span><div class="track"><div class="fill" style="width:58.72%"></div></div><span class="val">0.59</span>
+        <span class="lab">FLANG-BERT</span><div class="track"><div class="fill" style="width:63.07%"></div></div><span class="val">0.63</span>
+        <span class="lab">BERT-base</span><div class="track"><div class="fill" style="width:63.10%"></div></div><span class="val">0.63</span>
+        <span class="lab">FinBERT</span><div class="track"><div class="fill" style="width:63.25%"></div></div><span class="val">0.63</span>
+        <span class="lab">BERT-large</span><div class="track"><div class="fill" style="width:65.79%"></div></div><span class="val">0.66</span>
+        <span class="lab">FLANG-RoBERTa</span><div class="track"><div class="fill" style="width:66.18%"></div></div><span class="val">0.66</span>
+        <span class="lab">RoBERTa-base</span><div class="track"><div class="fill" style="width:67.55%"></div></div><span class="val">0.68</span>
+        <span class="lab hi">RoBERTa-large</span><div class="track"><div class="fill hi" style="width:71.71%"></div></div><span class="val hi">0.72</span>
       </div>
     </div>
+    <p class="src">Weighted F1, all documents. Source: Shah et al. (2023), Table 5. Maths: backup B2–B4</p>
     <aside class="script">
-      The model is RoBERTa-large, and its key idea is attention: every word looks at every other word.
-      Each word asks a question, called the query. Every word offers a label, the key, and a content, the value.
-      A word's new meaning is an average of all the contents, weighted by how well each label answers its question.
-      Here the word increases looks mostly at inflation, then at high and further, so it learns these are rate increases.
-      Dividing by the square root of d k keeps the scores from getting too large. The model stacks 24 layers of this, with 16 heads in each.
+      The paper then trains a model to label new sentences. The best one is RoBERTa-large, a language model pre-trained on 160 gigabytes of English text. It reads a whole sentence at once, and each word weighs every other word, so increases next to inflation reads as a rate rise.
+      The paper adds a three-way output and fine-tunes it on the labelled sentences: 64 percent to learn, 16 to pick the setting, 20 to test once.
+      Every model gets the same 48 runs, so the contest is fair. Simple models score about 0.5, ChatGPT with no training 0.59, and RoBERTa-large 0.72.
+      And it is not looking ahead: trained only up to 2019, it still scores 0.71 on 2020 to 2022.
     </aside>
   </section>
 
-  <!-- 7. Learning -->
-  <section class="slide">
-    <h2>The model learns from “predicted minus true”</h2>
-    <div class="eq row">$$p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}}\qquad \mathcal{L}=-\log p_{\text{true}}\qquad \frac{\partial\mathcal{L}}{\partial z_c}=p_c-y_c$$</div>
-    <p class="body gap-m">Three scores become three probabilities. The loss is large when the true label gets a low probability. Each score is corrected by what was predicted minus what was true.</p>
-    <table class="gap-m" style="max-width:860px">
-      <tbody><tr><th class="l">A hawkish sentence</th><th>Score \(z\)</th><th>Probability \(p\)</th><th>True \(y\)</th><th>Correction \(p-y\)</th></tr>
-      <tr><td>Dovish</td><td>0.2</td><td>0.18</td><td>0</td><td>+0.18</td></tr>
-      <tr class="hi"><td>Hawkish</td><td>1.5</td><td>0.66</td><td>1</td><td>−0.34</td></tr>
-      <tr><td>Neutral</td><td>0.1</td><td>0.16</td><td>0</td><td>+0.16</td></tr>
-    </tbody></table>
-    <p class="src">Loss \(=-\log 0.66=0.42\). <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Derivation: Appendix D5</a></p>
-    <aside class="script">
-      How does the model learn? For each sentence it gives three scores, one per label, and softmax turns them into three probabilities.
-      The loss is minus the log of the probability of the true label, so it is large when the model gives the right answer a low probability.
-      The nice part is the gradient: each score is corrected by predicted minus true.
-      In this hawkish example, hawkish gets 0.66, so its score is pushed up by 0.34, and the other two scores are pushed down. The loss here is 0.42.
-    </aside>
-  </section>
-
-  <!-- 8. Testing -->
-  <section class="slide">
-    <h2>48 runs per dataset, one honest number</h2>
-    <div class="cols wide-left">
+  <!-- 7. Score and trade -->
+  <section class="slide dense">
+    <h2>One tone score per document, and a trade on it</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr">
       <div>
-        <div class="eq row" style="margin-top:0">$$\mathrm{F1}_w=\sum_{c}\frac{n_c}{N}\cdot\frac{2P_cR_c}{P_c+R_c}$$</div>
-        <p class="body gap-m">For each label, balance “when I said hawkish, was I right?” (precision) against “did I find all the hawkish ones?” (recall). Average over labels, weighted by how common each is.</p>
-        <p class="small gap-m">Data split 64% train, 16% validation, 20% test. The setting is chosen on validation; the test set is used once. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Appendix D7, D8</a></p>
-      </div>
-      <div>
-        <p class="small" style="margin-left:88px">Batch size</p>
-        <div class="grid4">
-          <span></span><span class="ax">32</span><span class="ax">16</span><span class="ax">8</span><span class="ax">4</span>
-          <span class="ax r">1e-4</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
-          <span class="ax r">1e-5</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
-          <span class="ax r">1e-6</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
-          <span class="ax r">1e-7</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+        <p class="d" style="margin-top:0"><b>Score.</b> RoBERTa-large labels all 38,169 sentences. Each document then gets one number: hawkish sentences minus dovish sentences, divided by all its sentences. It runs from −1, all dovish, to +1, all hawkish.</p>
+        <div class="nline" style="margin-top:8px;height:110px">
+          <div class="axis"></div>
+          <div class="tick" style="left:0"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:calc(100% - 2px)"></div>
+          <span class="tl" style="left:0;transform:none">−1 dovish</span>
+          <span class="tl" style="left:50%">0</span>
+          <span class="tl" style="left:auto;right:0;transform:none">+1 hawkish</span>
+          <span class="dot" style="left:74.27%"></span>
+          <span class="note" style="left:74.27%">15 June 2022: <b>+0.49</b></span>
         </div>
-        <p class="small gap-s">Rows: learning rate. Each dot is one seed: 5768, 78516, 944601.</p>
+        <p class="d"><b>Example.</b> On 15 June 2022 the Fed raised its rate by 0.75 points, its largest rise since 1994. The press conference scores +0.49.</p>
+        <p class="d"><b>Does it mean anything?</b> Suhani shows the score of the minutes rises and falls with the next inflation reading, most closely under Powell.</p>
+      </div>
+      <div>
+        <p class="d" style="margin-top:0"><b>Trade.</b> After each press conference, read its score. If it is zero or below, the Fed sounds dovish: buy QQQ, a fund of the 100 largest Nasdaq stocks. If it is above zero, sell QQQ short. Hold until the next press conference, then decide again.</p>
+        <p class="d"><b>Why press conferences.</b> Their words are public the same afternoon. Minutes appear three weeks later, so a trade on them would come late.</p>
+        <p class="d"><b>Benchmark.</b> Simply holding QQQ from 27 April 2011 to 21 September 2022. Both start with $100, use dividend-adjusted prices and pay no trading costs.</p>
+        <svg class="gap-s" width="100%" height="70" viewBox="0 0 520 70">
+          <line x1="10" y1="22" x2="510" y2="22" stroke="#1a1a1a" stroke-width="2"></line>
+          <circle cx="40" cy="22" r="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
+          <circle cx="260" cy="22" r="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
+          <circle cx="480" cy="22" r="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
+          <text x="10" y="56" font-size="18">conference k</text>
+          <text x="150" y="12" font-size="18" text-anchor="middle">long or short</text>
+          <text x="260" y="56" font-size="18" text-anchor="middle">conference k+1</text>
+          <text x="370" y="12" font-size="18" text-anchor="middle">decide again</text>
+          <text x="480" y="56" font-size="18" text-anchor="middle">k+2</text>
+        </svg>
       </div>
     </div>
+    <p class="src">Score and trade from the paper's released data; QQQ prices from Yahoo Finance. Formulas: backup B5–B6</p>
     <aside class="script">
-      To compare models fairly, the paper uses weighted F1. For each label it balances precision, when I said hawkish was I right, against recall, did I find all the hawkish ones.
-      Then it averages over the labels, weighted by how common each one is.
-      The data is split 64, 16 and 20 percent into training, validation and test.
-      Each model is trained with 4 learning rates, 4 batch sizes and 3 random seeds, so 48 runs per dataset.
-      The setting is picked on validation, and the test set is used only once. That gives one honest number.
+      With the model in hand, the paper labels all 38,169 sentences and gives each document one number: hawkish sentences minus dovish ones, divided by all its sentences. So it runs from minus one, all dovish, to plus one, all hawkish.
+      For example, on 15 June 2022 the Fed raised its rate by 0.75 points, and that press conference scores plus 0.49. Suhani will show that this score moves with inflation.
+      The paper also trades on it. After each press conference, if the score is zero or below, it buys QQQ, a fund of the hundred largest Nasdaq stocks. If above zero, it sells QQQ short. It holds until the next press conference and decides again.
+      It uses press conferences because their words are public the same day. The benchmark is simply holding QQQ, from April 2011 to September 2022.
     </aside>
   </section>
 
-  <!-- 9. Results -->
-  <section class="slide">
-    <h2>RoBERTa-large reads the Fed best</h2>
-    <div class="hbars">
-      <span class="lab">LSTM</span><div class="track"><div class="fill" style="width:49.17%"></div></div><span class="val">0.49</span>
-      <span class="lab">Rule-based dictionary</span><div class="track"><div class="fill" style="width:49.66%"></div></div><span class="val">0.50</span>
-      <span class="lab">Bi-LSTM</span><div class="track"><div class="fill" style="width:53.87%"></div></div><span class="val">0.54</span>
-      <span class="lab">ChatGPT, no training</span><div class="track"><div class="fill" style="width:58.72%"></div></div><span class="val">0.59</span>
-      <span class="lab">BERT-base</span><div class="track"><div class="fill" style="width:63.10%"></div></div><span class="val">0.63</span>
-      <span class="lab">FinBERT</span><div class="track"><div class="fill" style="width:63.25%"></div></div><span class="val">0.63</span>
-      <span class="lab">BERT-large</span><div class="track"><div class="fill" style="width:65.79%"></div></div><span class="val">0.66</span>
-      <span class="lab">FLANG-RoBERTa</span><div class="track"><div class="fill" style="width:66.18%"></div></div><span class="val">0.66</span>
-      <span class="lab">RoBERTa-base</span><div class="track"><div class="fill" style="width:67.55%"></div></div><span class="val">0.68</span>
-      <span class="lab hi">RoBERTa-large</span><div class="track"><div class="fill hi" style="width:71.71%"></div></div><span class="val hi">0.72</span>
-    </div>
-    <p class="body gap-m">Trained only on 1996–2019 and tested on 2020–2022, it still scores 0.71: no look-ahead.</p>
-    <p class="src">Weighted F1, all documents combined, mean of 3 seeds. Source: Shah et al. (2023), Table 5 and Appendix D</p>
-    <aside class="script">
-      Here are the results. Simple models like the LSTM and the word list score around 0.5.
-      ChatGPT, with no training, scores 0.59. BERT and FinBERT reach about 0.63 to 0.66.
-      RoBERTa-large is best at 0.72. And it is not looking ahead: trained only on 1996 to 2019 and tested on 2020 to 2022, it still scores 0.71.
-      So the paper uses RoBERTa-large for everything that follows.
-    </aside>
-  </section>
-
-  <!-- 10. Score -->
-  <section class="slide">
-    <h2>One hawkishness score for every document</h2>
-    <div class="eq big">$$M_i=\frac{\#\text{hawkish}_i-\#\text{dovish}_i}{\#\text{all sentences}_i}$$</div>
-    <p class="body gap-m">RoBERTa-large labels all 38,169 sentences. Each set of minutes, speech and press conference gets one number between −1 and +1.</p>
-    <div class="nline">
-      <div class="axis"></div>
-      <div class="tick" style="left:0"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:calc(100% - 2px)"></div>
-      <span class="tl" style="left:0;transform:none">−1, all dovish</span>
-      <span class="tl" style="left:50%">0</span>
-      <span class="tl" style="left:auto;right:0;transform:none">+1, all hawkish</span>
-      <span class="dot" style="left:74.27%"></span>
-      <span class="note" style="left:74.27%">Press conference, 15 June 2022 (75 bp hike): <b>+0.49</b></span>
-    </div>
-    <p class="src"><a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Bounds: Appendix D9</a>. Score from the paper's released data</p>
-    <aside class="script">
-      RoBERTa-large now labels all 38,169 sentences. For each document the paper makes one number:
-      hawkish sentences minus dovish sentences, divided by all sentences.
-      So the score lies between minus one, all dovish, and plus one, all hawkish.
-      For example, the press conference of 15 June 2022, when the Fed raised rates by 75 basis points, scores plus 0.49.
-    </aside>
-  </section>
-
-  <!-- 12. Trading rule -->
-  <section class="slide">
-    <h2>Trade the tone</h2>
-    <div class="eq row">$$p_k=\begin{cases}+1\ \ \text{long QQQ} &amp; M_k\le 0\\[2pt]-1\ \ \text{short QQQ} &amp; M_k&gt;0\end{cases}\qquad V_K=V_0\prod_{k=1}^{K}\left(1+p_k r_k\right)$$</div>
-    <p class="body gap-m">After each press conference: if the Fed sounded dovish, bet on tech stocks rising. If hawkish, bet on them falling. Hold until the next press conference, then decide again. Compare with simply holding QQQ.</p>
-    <svg class="gap-m" width="1088" height="110" viewBox="0 0 1088 110">
-      <line x1="0" y1="40" x2="1088" y2="40" stroke="#1a1a1a" stroke-width="2"></line>
-      <circle cx="140" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
-      <circle cx="544" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
-      <circle cx="948" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
-      <text x="140" y="80" font-size="20" text-anchor="middle">Press conference k</text>
-      <text x="140" y="104" font-size="18" text-anchor="middle" fill="#1a1a1a">read the score, pick long or short</text>
-      <text x="342" y="26" font-size="20" text-anchor="middle">hold QQQ long or short</text>
-      <text x="544" y="80" font-size="20" text-anchor="middle">Press conference k+1</text>
-      <text x="544" y="104" font-size="18" text-anchor="middle" fill="#1a1a1a">read the new score, decide again</text>
-      <text x="746" y="26" font-size="20" text-anchor="middle">hold</text>
-      <text x="948" y="80" font-size="20" text-anchor="middle">Press conference k+2</text>
-    </svg>
-    <p class="src">Press conferences only: their tone is public the same day. QQQ dividend-adjusted closes, no trading costs. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Appendix D11</a></p>
-    <aside class="script">
-      The paper also turns the score into a trade. After each press conference it reads the score.
-      If the Fed sounded dovish, it buys QQQ, a fund of tech stocks. If hawkish, it sells QQQ short.
-      It holds until the next press conference, then decides again. Each period the money grows by one plus the position times the return.
-      It uses only press conferences, because their tone is public the same day. We compare it with simply holding QQQ, with no trading costs.
-    </aside>
-  </section>
-
-  <!-- 13. Worked example -->
-  <section class="slide">
-    <h2>From December 2021, every press conference was hawkish</h2>
-    <table class="gap-m">
-      <tbody><tr><th class="l">Press conference</th><th>Score</th><th class="l">Position</th><th>QQQ to next</th><th class="l">Right?</th><th>Strategy</th><th>Hold QQQ</th></tr>
-      <tr><td>15 Dec 2021</td><td>+0.34</td><td class="l">short</td><td>−13.1%</td><td class="l">yes</td><td>$576</td><td>$617</td></tr>
-      <tr><td>26 Jan 2022</td><td>+0.40</td><td class="l">short</td><td>−1.2%</td><td class="l">yes</td><td>$584</td><td>$609</td></tr>
-      <tr><td>16 Mar 2022</td><td>+0.53</td><td class="l">short</td><td>−3.0%</td><td class="l">yes</td><td>$601</td><td>$590</td></tr>
-      <tr><td>4 May 2022</td><td>+0.28</td><td class="l">short</td><td>−14.2%</td><td class="l">yes</td><td>$687</td><td>$507</td></tr>
-      <tr><td>15 Jun 2022</td><td>+0.49</td><td class="l">short</td><td>+8.7%</td><td class="l hawk">no</td><td>$627</td><td>$551</td></tr>
-      <tr class="hi"><td>27 Jul 2022</td><td>+0.45</td><td class="l">short</td><td>−7.4%</td><td class="l">yes</td><td>$673</td><td>$510</td></tr>
-    </tbody></table>
-    <div class="eq row" style="margin-top:28px">$$\text{26 Jan: }\ 576.40\times\bigl(1-(-0.0123)\bigr)=576.40\times1.0123\approx 583.5$$</div>
-    <p class="src">Values of $100 invested on 27 Apr 2011. The last period includes Jackson Hole, 26 Aug 2022. Source: our recompute</p>
-    <aside class="script">
-      Here is where it pays off. From December 2021 every press conference was hawkish, so the strategy was short the whole time.
-      QQQ fell in five of these six periods, so the short was right five times.
-      For example, after 26 January QQQ fell 1.2 percent, so the short gained 1.2 percent: 576.40 times 1.0123, about 583.5.
-      By the end, the strategy is at 673 dollars and holding QQQ is at 510.
-    </aside>
-  </section>
-
-  <!-- 14. Result -->
-  <section class="slide">
+  <!-- 8. Result -->
+  <section class="slide dense">
     <h2>$100 became $673, against $510 for holding QQQ</h2>
-    <div class="cols" style="grid-template-columns:680px 1fr;gap:48px;margin-top:28px">
-      <svg width="680" height="430" viewBox="0 0 680 430"><line x1="52" y1="390.0" x2="590" y2="390.0" stroke="#1a1a1a"></line>
+    <div class="cols" style="grid-template-columns:640px 1fr;gap:40px;margin-top:20px">
+      <svg width="640" height="405" viewBox="0 0 680 430"><line x1="52" y1="390.0" x2="590" y2="390.0" stroke="#1a1a1a"></line>
         <text x="44" y="396.0" font-size="18" fill="#1a1a1a" text-anchor="end">$0</text>
         <line x1="52" y1="296.5" x2="590" y2="296.5" stroke="#e6e6e6"></line>
         <text x="44" y="302.5" font-size="18" fill="#1a1a1a" text-anchor="end">$200</text>
@@ -485,37 +361,78 @@
         <text x="367.3" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2018</text>
         <text x="461.6" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2020</text>
         <text x="556.0" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2022</text>
-        <polyline points="52.0,343.2 59.2,346.6 76.4,344.9 87.3,341.9 99.0,337.0 106.3,338.6 117.2,334.4 128.9,337.3 141.5,334.5 153.3,331.2 165.0,325.8 176.8,320.0 188.5,316.3 200.3,313.7 212.0,308.1 223.8,306.1 235.6,300.7 247.3,299.5 259.2,300.9 270.8,295.0 282.6,300.1 294.3,299.7 307.0,290.4 317.8,288.7 329.6,278.3 341.3,271.6 354.0,266.3 364.9,257.2 377.5,247.4 388.4,239.8 401.9,232.0 412.8,257.5 418.2,247.5 424.5,235.1 430.0,227.2 436.3,228.8 441.7,225.0 448.0,223.7 453.5,219.5 458.9,212.6 465.2,197.6 477.0,208.3 482.4,185.8 488.7,174.1 495.1,161.8 501.5,145.4 506.8,133.2 512.2,124.1 518.6,122.0 524.0,107.4 530.3,105.8 535.7,84.7 543.0,81.3 548.4,61.5 553.8,58.3 559.3,101.8 565.6,105.3 571.9,114.0 577.3,153.1 582.8,132.5 590.0,151.6" fill="none" stroke="#9a9aa2" stroke-width="2.5"></polyline>
+        <polyline points="52.0,343.2 59.2,346.6 76.4,344.9 87.3,341.9 99.0,337.0 106.3,338.6 117.2,334.4 128.9,337.3 141.5,334.5 153.3,331.2 165.0,325.8 176.8,320.0 188.5,316.3 200.3,313.7 212.0,308.1 223.8,306.1 235.6,300.7 247.3,299.5 259.2,300.9 270.8,295.0 282.6,300.1 294.3,299.7 307.0,290.4 317.8,288.7 329.6,278.3 341.3,271.6 354.0,266.3 364.9,257.2 377.5,247.4 388.4,239.8 401.9,232.0 412.8,257.5 418.2,247.5 424.5,235.1 430.0,227.2 436.3,228.8 441.7,225.0 448.0,223.7 453.5,219.5 458.9,212.6 465.2,197.6 477.0,208.3 482.4,185.8 488.7,174.1 495.1,161.8 501.5,145.4 506.8,133.2 512.2,124.1 518.6,122.0 524.0,107.4 530.3,105.8 535.7,84.7 543.0,81.3 548.4,61.5 553.8,58.3 559.3,101.8 565.6,105.3 571.9,114.0 577.3,153.1 582.8,132.5 590.0,151.6" fill="none" stroke="#1a1a1a" stroke-width="2.5"></polyline>
         <polyline points="52.0,343.2 59.2,339.9 76.4,337.9 87.3,334.4 99.0,328.8 106.3,330.7 117.2,325.8 128.9,329.1 141.5,325.9 153.3,322.1 165.0,315.8 176.8,309.1 188.5,304.9 200.3,301.9 212.0,295.4 223.8,293.0 235.6,286.8 247.3,285.5 259.2,287.1 270.8,280.3 282.6,286.1 294.3,285.7 307.0,275.0 317.8,273.0 329.6,261.0 341.3,268.8 354.0,263.3 364.9,254.0 377.5,243.9 388.4,251.7 401.9,258.9 412.8,237.8 418.2,249.2 424.5,237.0 430.0,229.2 436.3,230.7 441.7,227.0 448.0,225.8 453.5,221.6 458.9,214.8 465.2,200.0 477.0,210.6 482.4,188.3 488.7,176.8 495.1,164.6 501.5,148.4 506.8,136.4 512.2,127.3 518.6,125.3 524.0,110.9 530.3,109.2 535.7,130.0 543.0,133.0 548.4,149.4 553.8,151.8 559.3,120.5 565.6,117.2 571.9,108.9 577.3,69.0 582.8,97.0 590.0,75.2" fill="none" stroke="#4b3f6b" stroke-width="3.5" stroke-linejoin="round"></polyline>
         <text x="600" y="82.2" font-size="22" font-weight="600" fill="#4b3f6b">$673</text>
         <text x="600" y="158.6" font-size="22" fill="#1a1a1a">$510</text>
         <text x="68" y="128.2" font-size="20" fill="#4b3f6b">Trade on the score</text>
         <text x="68" y="156.2" font-size="20" fill="#1a1a1a">Hold QQQ</text></svg>
       <ul class="finds">
-        <li>Reproduced to the cent: $673.29 vs $509.89<span>18.2% vs 15.4% a year, 60 periods, no trading costs</span></li>
-        <li>The edge comes from 2022<span>On 15 Dec 2021 the strategy was behind: $510 vs $710</span></li>
-        <li>Shorts were right 7 of 16 times<span>Longs: 38 of 44</span></li>
-        <li>The paper's code skips Mar–Apr 2020<span>Trading the next day instead: $1,040 vs $534</span></li>
+        <li>Reproduced to the cent<span>$673.29 vs $509.89: 18.2% vs 15.4% a year</span></li>
+        <li>The edge comes from 2022<span>15 Dec 2021: behind, $510 vs $710</span></li>
+        <li>Shorts right 7 of 16, longs 38 of 44<span>Position changes only 6 times</span></li>
+        <li>Shuffled positions: p = 0.0025<span>Random orders rarely reach $673</span></li>
+        <li>Worst fall 15% vs 29%<span>At 0.1% per trade: $664 vs $509</span></li>
+        <li>Paper skips Mar–Apr 2020<span>Next-day trading: $1,040 vs $534</span></li>
       </ul>
     </div>
-    <p class="src">Source: Shah et al. (2023), Figure 2; our analysis/recompute.py. The paper's “673%” is the value of $100 (a 573% return)</p>
+    <p class="src">Source: Shah et al. (2023), Fig. 2; our recompute.py and robustness.py. The paper's “673%” is the value of $100</p>
     <aside class="script">
-      Over the whole period, 100 dollars becomes 673 with the strategy, against 510 for just holding QQQ: 18.2 percent a year against 15.4, over 60 periods. We reproduced it to the cent.
-      But the edge comes from 2022. In December 2021 the strategy was still behind, 510 against 710.
-      Shorts were right only 7 of 16 times, while longs were right 38 of 44.
-      Also, the paper's code skips March and April 2020. Trading the next day instead gives 1,040 against 534.
-      Note that the paper's 673 percent is really the value of 100 dollars, which is a 573 percent return.
+      Over the whole period, 100 dollars becomes 673 with the strategy, against 510 for just holding QQQ: 18.2 percent a year against 15.4. We reproduced this to the cent from the paper's data.
+      But the edge comes from 2022. In December 2021 the strategy was still behind, 510 against 710. Then every press conference was hawkish, the strategy stayed short, and QQQ fell.
+      Shorts were right only 7 of 16 times; longs 38 of 44. The position changes only six times in eleven years.
+      We ran three checks of our own. Shuffling the same positions at random almost never reaches 673: p is 0.0025. The worst fall is 15 percent against 29 for holding QQQ. And with a cost of 0.1 percent per trade it still ends at 664.
+      One more thing: the paper's code skips March and April 2020. Trading the next day instead gives 1,040 against 534.
     </aside>
   </section>
 
-  <!-- 15. Close -->
+  <!-- 9. Next semester -->
+  <section class="slide dense">
+    <h2>Next semester: test every result on 2023–2026</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr;gap:40px;margin-top:20px">
+      <div>
+        <p class="d" style="margin-top:0"><b>A. New data.</b> Fed text from October 2022 to 2026: the last hikes, the pause and the cuts from September 2024. Same filters; we label a new sample ourselves.</p>
+        <p class="d"><b>B. Better models.</b> Retrain RoBERTa-large to confirm 0.72; try newer models and chat models shown a few examples.</p>
+        <p class="d"><b>C. Sharper tests.</b> Does the score predict inflation beyond what is known? Do yields move on the day? A running stance level.</p>
+        <p class="d"><b>D. A fair trade.</b> The QQQ trade on 2023–2026, rules fixed in advance, after costs; also a two-year Treasury fund.</p>
+      </div>
+      <div>
+      <table>
+        <tbody><tr><th class="l">Month</th><th class="l">Work</th></tr>
+        <tr><td>Jan</td><td class="l">Collect, filter, sample</td></tr>
+        <tr><td>Feb</td><td class="l">Label; retrain RoBERTa-large</td></tr>
+        <tr><td>Mar</td><td class="l">Newer models; score documents</td></tr>
+        <tr><td>Apr</td><td class="l">Inflation and yield tests; stance level</td></tr>
+        <tr><td>May</td><td class="l">Trading test; write the thesis</td></tr>
+      </tbody></table>
+      <table style="margin-top:20px">
+        <tbody><tr><th class="l">Lead</th><th class="l">Strands</th></tr>
+        <tr><td>Aaryan</td><td class="l">B models, C stance level, D trade</td></tr>
+        <tr><td>Suhani</td><td class="l">C inflation and yield tests</td></tr>
+        <tr><td>Both</td><td class="l">A new data and labels</td></tr>
+      </tbody></table>
+      </div>
+    </div>
+    <p class="src">Full plan, methods and risks: report, Chapter 10</p>
+    <aside class="script">
+      Everything so far uses data the authors had already seen. So next semester we test every result on new data.
+      First, we collect Fed text from October 2022 to 2026. It covers the end of the hikes, the long pause, and the cuts from September 2024, a turn the trade has never faced. We label a new sample ourselves and compare our agreement with the paper's.
+      Second, we retrain RoBERTa-large to confirm 0.72, then try newer models, and chat models given a few examples.
+      Third, sharper tests: does the score predict inflation beyond what is already known, and do yields move on the day? And a running stance level that every speech updates.
+      Fourth, the QQQ trade on the new years, with every rule fixed in advance and costs included.
+      I lead the models and the trade, Suhani the inflation and yield tests, and we share the data.
+    </aside>
+  </section>
+
+  <!-- 10. Close -->
   <section class="slide lav">
     <h2 style="max-width:900px">Fed words can be measured, and they line up with prices and markets</h2>
-    <ul class="finds gap-l" style="max-width:980px">
-      <li>RoBERTa-large reads Fed tone at 0.72, above dictionary rules (0.50) and ChatGPT (0.59)</li>
-      <li>Trading QQQ on the tone: $100 became $673, against $510 for holding QQQ</li>
-      <li>Suhani: the tone tracks inflation (0.81 under Powell) and the 1-year Treasury yield</li>
-      <li>Next: Fed text from 2023–2026, a newer model, a running stance level, the same QQQ test</li>
+    <ul class="finds gap-m" style="max-width:1040px">
+      <li>RoBERTa-large reads Fed tone at 0.72<span>Above the word list (0.50), FinBERT sentiment (0.43) and untrained ChatGPT (0.59); 0.71 on unseen years</span></li>
+      <li>Trading QQQ on the tone: $100 became $673, against $510<span>The edge comes from 2022; it survives costs and a shuffle test, but rests on few position changes</span></li>
+      <li>Suhani: the tone tracks inflation and bond yields<span>Correlation with next CPI 0.54, and 0.81 under Powell</span></li>
+      <li>Every market number reproduced from public data<span>Code, data sources and the full report: github.com/aaryan-pradhan/trillion-dollar-words-thesis</span></li>
+      <li>Next: test it all on 2023–2026<span>New Fed text, newer models, a running stance level, the same QQQ test with rules fixed in advance</span></li>
     </ul>
     <p class="src" style="font-size:24px;color:var(--ink)">Thank you. Questions?</p>
     <aside class="script">
@@ -551,8 +468,161 @@
     </aside>
   </section>
 
+  <!-- B2 -->
+  <section class="slide" data-num="B2">
+    <h2>RoBERTa-large: every word looks at every other word</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr;gap:56px">
+      <div>
+        <div class="eq">$$\text{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
+        <p class="body gap-m">Each word asks a question (query). Every word offers a label (key) and a content (value). A word's new meaning is the average of the contents, weighted by how well each label answers its question.</p>
+        <p class="small gap-m">24 layers × 16 heads, \(d_k=64\). Dividing by \(\sqrt{d_k}\) keeps the scores from saturating the softmax. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Derivation: Appendix D2</a></p>
+      </div>
+      <div>
+        <table style="margin-top:40px">
+          <tbody><tr><th class="l">“increases” looks at</th><th>Weight</th></tr>
+          <tr><td>inflation</td><td>0.45</td></tr>
+          <tr><td>high</td><td>0.25</td></tr>
+          <tr><td>further</td><td>0.12</td></tr>
+          <tr><td>appropriate</td><td>0.10</td></tr>
+          <tr><td>all other words</td><td>0.08</td></tr>
+          <tr class="hi"><td>Total</td><td>1.00</td></tr>
+        </tbody></table>
+        <p class="small gap-s">Sentence: “Inflation remains high, so further increases may be appropriate.” Weights for illustration.</p>
+      </div>
+    </div>
+    <aside class="script">
+      The model is RoBERTa-large, and its key idea is attention: every word looks at every other word.
+      Each word asks a question, called the query. Every word offers a label, the key, and a content, the value.
+      A word's new meaning is an average of all the contents, weighted by how well each label answers its question.
+      Here the word increases looks mostly at inflation, then at high and further, so it learns these are rate increases.
+      Dividing by the square root of d k keeps the scores from getting too large. The model stacks 24 layers of this, with 16 heads in each.
+    </aside>
+  </section>
+
   <!-- B3 -->
   <section class="slide" data-num="B3">
+    <h2>The model learns from “predicted minus true”</h2>
+    <div class="eq row">$$p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}}\qquad \mathcal{L}=-\log p_{\text{true}}\qquad \frac{\partial\mathcal{L}}{\partial z_c}=p_c-y_c$$</div>
+    <p class="body gap-m">Three scores become three probabilities. The loss is large when the true label gets a low probability. Each score is corrected by what was predicted minus what was true.</p>
+    <table class="gap-m" style="max-width:860px">
+      <tbody><tr><th class="l">A hawkish sentence</th><th>Score \(z\)</th><th>Probability \(p\)</th><th>True \(y\)</th><th>Correction \(p-y\)</th></tr>
+      <tr><td>Dovish</td><td>0.2</td><td>0.18</td><td>0</td><td>+0.18</td></tr>
+      <tr class="hi"><td>Hawkish</td><td>1.5</td><td>0.66</td><td>1</td><td>−0.34</td></tr>
+      <tr><td>Neutral</td><td>0.1</td><td>0.16</td><td>0</td><td>+0.16</td></tr>
+    </tbody></table>
+    <p class="src">Loss \(=-\log 0.66=0.42\). <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Derivation: Appendix D5</a></p>
+    <aside class="script">
+      How does the model learn? For each sentence it gives three scores, one per label, and softmax turns them into three probabilities.
+      The loss is minus the log of the probability of the true label, so it is large when the model gives the right answer a low probability.
+      The nice part is the gradient: each score is corrected by predicted minus true.
+      In this hawkish example, hawkish gets 0.66, so its score is pushed up by 0.34, and the other two scores are pushed down. The loss here is 0.42.
+    </aside>
+  </section>
+
+  <!-- B4 -->
+  <section class="slide" data-num="B4">
+    <h2>48 runs per dataset, one honest number</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="eq row" style="margin-top:0">$$\mathrm{F1}_w=\sum_{c}\frac{n_c}{N}\cdot\frac{2P_cR_c}{P_c+R_c}$$</div>
+        <p class="body gap-m">For each label, balance “when I said hawkish, was I right?” (precision) against “did I find all the hawkish ones?” (recall). Average over labels, weighted by how common each is.</p>
+        <p class="small gap-m">Data split 64% train, 16% validation, 20% test. The setting is chosen on validation; the test set is used once. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Appendix D7, D8</a></p>
+      </div>
+      <div>
+        <p class="small" style="margin-left:88px">Batch size</p>
+        <div class="grid4">
+          <span></span><span class="ax">32</span><span class="ax">16</span><span class="ax">8</span><span class="ax">4</span>
+          <span class="ax r">1e-4</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+          <span class="ax r">1e-5</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+          <span class="ax r">1e-6</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+          <span class="ax r">1e-7</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+        </div>
+        <p class="small gap-s">Rows: learning rate. Each dot is one seed: 5768, 78516, 944601.</p>
+      </div>
+    </div>
+    <aside class="script">
+      To compare models fairly, the paper uses weighted F1. For each label it balances precision, when I said hawkish was I right, against recall, did I find all the hawkish ones.
+      Then it averages over the labels, weighted by how common each one is.
+      The data is split 64, 16 and 20 percent into training, validation and test.
+      Each model is trained with 4 learning rates, 4 batch sizes and 3 random seeds, so 48 runs per dataset.
+      The setting is picked on validation, and the test set is used only once. That gives one honest number.
+    </aside>
+  </section>
+
+  <!-- B5 -->
+  <section class="slide" data-num="B5">
+    <h2>One hawkishness score for every document</h2>
+    <div class="eq big">$$M_i=\frac{\#\text{hawkish}_i-\#\text{dovish}_i}{\#\text{all sentences}_i}$$</div>
+    <p class="body gap-m">RoBERTa-large labels all 38,169 sentences. Each set of minutes, speech and press conference gets one number between −1 and +1.</p>
+    <div class="nline">
+      <div class="axis"></div>
+      <div class="tick" style="left:0"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:calc(100% - 2px)"></div>
+      <span class="tl" style="left:0;transform:none">−1, all dovish</span>
+      <span class="tl" style="left:50%">0</span>
+      <span class="tl" style="left:auto;right:0;transform:none">+1, all hawkish</span>
+      <span class="dot" style="left:74.27%"></span>
+      <span class="note" style="left:74.27%">Press conference, 15 June 2022 (75 bp hike): <b>+0.49</b></span>
+    </div>
+    <p class="src"><a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Bounds: Appendix D9</a>. Score from the paper's released data</p>
+    <aside class="script">
+      RoBERTa-large now labels all 38,169 sentences. For each document the paper makes one number:
+      hawkish sentences minus dovish sentences, divided by all sentences.
+      So the score lies between minus one, all dovish, and plus one, all hawkish.
+      For example, the press conference of 15 June 2022, when the Fed raised rates by 75 basis points, scores plus 0.49.
+    </aside>
+  </section>
+
+  <!-- B6 -->
+  <section class="slide" data-num="B6">
+    <h2>Trade the tone</h2>
+    <div class="eq row">$$p_k=\begin{cases}+1\ \ \text{long QQQ} &amp; M_k\le 0\\[2pt]-1\ \ \text{short QQQ} &amp; M_k&gt;0\end{cases}\qquad V_K=V_0\prod_{k=1}^{K}\left(1+p_k r_k\right)$$</div>
+    <p class="body gap-m">After each press conference: if the Fed sounded dovish, bet on tech stocks rising. If hawkish, bet on them falling. Hold until the next press conference, then decide again. Compare with simply holding QQQ.</p>
+    <svg class="gap-m" width="1088" height="110" viewBox="0 0 1088 110">
+      <line x1="0" y1="40" x2="1088" y2="40" stroke="#1a1a1a" stroke-width="2"></line>
+      <circle cx="140" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
+      <circle cx="544" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
+      <circle cx="948" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"></circle>
+      <text x="140" y="80" font-size="20" text-anchor="middle">Press conference k</text>
+      <text x="140" y="104" font-size="18" text-anchor="middle" fill="#1a1a1a">read the score, pick long or short</text>
+      <text x="342" y="26" font-size="20" text-anchor="middle">hold QQQ long or short</text>
+      <text x="544" y="80" font-size="20" text-anchor="middle">Press conference k+1</text>
+      <text x="544" y="104" font-size="18" text-anchor="middle" fill="#1a1a1a">read the new score, decide again</text>
+      <text x="746" y="26" font-size="20" text-anchor="middle">hold</text>
+      <text x="948" y="80" font-size="20" text-anchor="middle">Press conference k+2</text>
+    </svg>
+    <p class="src">Press conferences only: their tone is public the same day. QQQ dividend-adjusted closes, no trading costs. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Appendix D11</a></p>
+    <aside class="script">
+      The paper also turns the score into a trade. After each press conference it reads the score.
+      If the Fed sounded dovish, it buys QQQ, a fund of tech stocks. If hawkish, it sells QQQ short.
+      It holds until the next press conference, then decides again. Each period the money grows by one plus the position times the return.
+      It uses only press conferences, because their tone is public the same day. We compare it with simply holding QQQ, with no trading costs.
+    </aside>
+  </section>
+
+  <!-- B7 -->
+  <section class="slide" data-num="B7">
+    <h2>From December 2021, every press conference was hawkish</h2>
+    <table class="gap-m">
+      <tbody><tr><th class="l">Press conference</th><th>Score</th><th class="l">Position</th><th>QQQ to next</th><th class="l">Right?</th><th>Strategy</th><th>Hold QQQ</th></tr>
+      <tr><td>15 Dec 2021</td><td>+0.34</td><td class="l">short</td><td>−13.1%</td><td class="l">yes</td><td>$576</td><td>$617</td></tr>
+      <tr><td>26 Jan 2022</td><td>+0.40</td><td class="l">short</td><td>−1.2%</td><td class="l">yes</td><td>$584</td><td>$609</td></tr>
+      <tr><td>16 Mar 2022</td><td>+0.53</td><td class="l">short</td><td>−3.0%</td><td class="l">yes</td><td>$601</td><td>$590</td></tr>
+      <tr><td>4 May 2022</td><td>+0.28</td><td class="l">short</td><td>−14.2%</td><td class="l">yes</td><td>$687</td><td>$507</td></tr>
+      <tr><td>15 Jun 2022</td><td>+0.49</td><td class="l">short</td><td>+8.7%</td><td class="l hawk">no</td><td>$627</td><td>$551</td></tr>
+      <tr class="hi"><td>27 Jul 2022</td><td>+0.45</td><td class="l">short</td><td>−7.4%</td><td class="l">yes</td><td>$673</td><td>$510</td></tr>
+    </tbody></table>
+    <div class="eq row" style="margin-top:28px">$$\text{26 Jan: }\ 576.40\times\bigl(1-(-0.0123)\bigr)=576.40\times1.0123\approx 583.5$$</div>
+    <p class="src">Values of $100 invested on 27 Apr 2011. The last period includes Jackson Hole, 26 Aug 2022. Source: our recompute</p>
+    <aside class="script">
+      Here is where it pays off. From December 2021 every press conference was hawkish, so the strategy was short the whole time.
+      QQQ fell in five of these six periods, so the short was right five times.
+      For example, after 26 January QQQ fell 1.2 percent, so the short gained 1.2 percent: 576.40 times 1.0123, about 583.5.
+      By the end, the strategy is at 673 dollars and holding QQQ is at 510.
+    </aside>
+  </section>
+
+  <!-- B8 -->
+  <section class="slide" data-num="B8">
     <h2>The strategy led early, fell behind by 2021, and won in 2022</h2>
     <table class="gap-m" style="max-width:820px">
       <tbody><tr><th class="l">Last press conference of</th><th>Strategy</th><th>Hold QQQ</th></tr>
@@ -572,8 +642,8 @@
     </aside>
   </section>
 
-  <!-- B4 -->
-  <section class="slide" data-num="B4">
+  <!-- B9 -->
+  <section class="slide" data-num="B9">
     <h2>The keyword dictionary behind the filter and the rule baseline</h2>
     <table class="gap-m dense">
       <tbody><tr><th class="l">Panel</th><th class="l">Words</th></tr>
@@ -593,8 +663,8 @@
     </aside>
   </section>
 
-  <!-- B5 -->
-  <section class="slide" data-num="B5">
+  <!-- B10 -->
+  <section class="slide" data-num="B10">
     <h2>Sentiment is not stance</h2>
     <div class="hbars" style="grid-template-columns:420px 1fr 64px;margin-top:64px">
       <span class="lab">FinBERT sentiment, mapped to dovish / hawkish</span><div class="track"><div class="fill" style="width:42.54%"></div></div><span class="val">0.43</span>
