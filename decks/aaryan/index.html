@@ -595,13 +595,13 @@
   addEventListener('click', e => { if (!editing && !e.target.closest('a, mark.hl') && !getSelection().toString()) go(1); });
 
   // Edit: press E to edit this slide's text (formulas show as LaTeX); Esc or E finishes and saves
-  // into index.html. The first E asks for the file; Chrome remembers it in IndexedDB.
+  // into index.html. Saving needs the deck served by serve.py: a file:// page cannot write.
   const EDIT = '.slide :is(h1,h2,h3,p,li,th,td,dt,dd,.cap)';
   const eds = [...document.querySelectorAll(EDIT)].filter(el => !el.querySelector(EDIT));
   const orig = new Map(eds.map(el => [el, el.innerHTML])), src = new Map(orig), dirty = new Set();
   const MATH = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }] };
-  let editing = false, file = null;
-  const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2500); };
+  let editing = false;
+  const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 4000); };
   const setEdit = on => {
     editing = on; document.body.classList.toggle('editing', on);
     eds.filter(el => el.closest('.slide') === slides[cur]).forEach(el => {
@@ -612,31 +612,23 @@
     });
     if (!on) { document.activeElement.blur(); if (dirty.size) save().catch(err => toast(err.message)); }
   };
-  const idb = (k, v) => new Promise(ok => { const q = indexedDB.open('deck', 1);
-    q.onupgradeneeded = () => q.result.createObjectStore('kv');
-    q.onsuccess = () => { const st = q.result.transaction('kv', v ? 'readwrite' : 'readonly').objectStore('kv'), r = v ? st.put(v, k) : st.get(k); r.onsuccess = () => ok(r.result); }; });
-  const link = async () => { // must run inside a key press: Chrome only shows the picker then
-    file ||= await idb('file');
-    if (file && await file.requestPermission({ mode: 'readwrite' }) === 'granted') return;
-    [file] = await showOpenFilePicker({ mode: 'readwrite', types: [{ accept: { 'text/html': ['.html'] } }] }); await idb('file', file);
-  };
   const save = async () => {
-    if (!dirty.size) return toast('Nothing to save');
-    if (!file) return toast('Not saved: press E to link index.html');
-    const doc = new DOMParser().parseFromString(await (await file.getFile()).text(), 'text/html');
+    if (!dirty.size) return;
+    if (location.protocol === 'file:') return toast('Not saved: run python3 serve.py, open localhost:8765');
+    const doc = new DOMParser().parseFromString(await (await fetch(location.pathname, { cache: 'no-store' })).text(), 'text/html');
     const fresh = [...doc.querySelectorAll(EDIT)].filter(el => !el.querySelector(EDIT));
     if (fresh.length !== eds.length || [...dirty].some(el => fresh[eds.indexOf(el)].innerHTML !== orig.get(el)))
       return toast('index.html changed on disk: copy your edits, then reload');
     dirty.forEach(el => { fresh[eds.indexOf(el)].innerHTML = src.get(el); orig.set(el, src.get(el)); });
-    const w = await file.createWritable(); await w.write('<!DOCTYPE html>\n' + doc.documentElement.outerHTML); await w.close();
-    dirty.clear(); toast('Saved to ' + file.name);
+    const r = await fetch(location.pathname, { method: 'PUT', body: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML });
+    if (!r.ok) return toast('Not saved: server said ' + r.status);
+    dirty.clear(); toast('Saved');
   };
   addEventListener('keydown', e => {
     if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); editing ? setEdit(false) : save().catch(err => toast(err.message)); return; }
     if (e.key === 'Escape' && editing) return setEdit(false);
     if (e.target.isContentEditable || e.key.toLowerCase() !== 'e' || e.metaKey || e.ctrlKey) return;
-    if (editing) return setEdit(false);
-    link().catch(err => toast('Not linked, edits will not save: ' + err.message)).finally(() => setEdit(true));
+    setEdit(!editing);
   });
   addEventListener('beforeunload', e => { if (dirty.size || editing) e.preventDefault(); });
   const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720) * 0.96; document.getElementById('stage').style.transform = `scale(${k})`; };
@@ -645,6 +637,7 @@
     delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }]
   }) || hls.forEach(([i, t]) => { const r = findRange(slides[i], t); if (r) wrap(r); }));
 </script>
+
 
 
 </body></html>
