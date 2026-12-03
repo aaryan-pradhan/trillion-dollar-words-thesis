@@ -68,9 +68,9 @@
   .title .meta { font-size: 32px; font-weight: 600; }
   .prob .photo { width: 32%; position: relative; }
   .prob .text { justify-content: flex-start; padding: 64px 56px 72px 80px; }
-  .prob .cap { position: absolute; left: 0; right: 0; bottom: 0; font-size: 22px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
-  .prob .q { font-size: 22px; line-height: 1.45; margin-top: 20px; }
-  .prob .d { font-size: 22px; line-height: 1.4; margin-top: 24px; }
+  .prob .cap { position: absolute; left: 0; right: 0; bottom: 0; padding-right: 56px !important; font-size: 22px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
+  .prob .q { font-size: 22px; line-height: 1.6; margin-top: 16px; }
+  .prob .d { font-size: 22px; line-height: 1.5; margin-top: 18px; }
   .prob table { margin-top: 12px; width: auto; align-self: flex-start; } .split .num { color: #fff; bottom: 8px; right: 24px; font-size: 22px; } .prob td, .prob th { padding: 4px 16px; font-size: 22px; }
   .prob .katex { font-size: 1em; }
   .title .meta span { display: block; font-size: 22px; font-weight: 400; color: var(--lav-ink); }
@@ -191,19 +191,20 @@
   <section class="slide split prob">
     <div class="text">
       <h2>The problem</h2>
-      <p class="q"><mark>Which way does a Fed sentence point the interest rate, and does that tone tell us anything about markets?</mark></p>
-    <p class="d"><b>Rate.</b> The federal funds rate, set by the Fed. Raising it makes borrowing dearer, so people spend less and prices rise more slowly.</p>
-    <p class="d"><b>Stance.</b> Which way a sentence points that rate.</p>
+      <p class="q"><mark>Learn \(f: s \mapsto \hat y \in \{\mathrm{H},\mathrm{D},\mathrm{N}\}\) from human-labelled Fed sentences, then test whether \(\hat y\) tells us anything about inflation and markets.</mark></p>
+    <p class="d"><b>Rate.</b> Federal funds rate \(i\). Demand gap \(x\), inflation \(\pi\), with \(\sigma,\kappa>0\):<br>
+      \(x=-\sigma\,(i-\pi^e-r^*),\quad \pi=\pi^e+\kappa x \;\Rightarrow\; \dfrac{\partial\pi}{\partial i}=-\sigma\kappa<0\)</p>
+    <p class="d"><b>Stance.</b> \(\mathcal{D}=\{(s_k,y_k)\}_{k=1}^{2480}\), each \(y_k\) set by human annotators.</p>
     <table>
-      <tr><th class="l">Label</th><th class="l">Rate</th></tr>
-      <tr><td class="l">Hawkish</td><td class="l">up</td></tr>
-      <tr><td class="l">Dovish</td><td class="l">down</td></tr>
-      <tr><td class="l">Neutral</td><td class="l">no signal</td></tr>
+      <tr><th class="l">Human label</th><th class="l">Signal on \(i\)</th></tr>
+      <tr><td class="l">Hawkish</td><td class="l">\(\Delta i>0\)</td></tr>
+      <tr><td class="l">Dovish</td><td class="l">\(\Delta i<0\)</td></tr>
+      <tr><td class="l">Neutral</td><td class="l">none</td></tr>
     </table>
-    <p class="d"><b>Score.</b> Weighted F1, from 0 (nothing right) to 1 (all right): \(\mathrm{F1}_w=\sum_c \frac{n_c}{n}\,\mathrm{F1}_c\)</p>
-    </div>
-    <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Marriner_S._Eccles_Federal_Reserve_Board_Building.jpg?width=900')"><span class="cap">The Federal Reserve, Washington, D.C.</span></div>
-  </section>
+    <p class="d"><b>Score.</b> \(P_c=\dfrac{TP_c}{TP_c+FP_c},\quad R_c=\dfrac{TP_c}{TP_c+FN_c},\quad \mathrm{F1}_c=\dfrac{2P_cR_c}{P_c+R_c}\)<span style="display:block;margin-top:10px">\(\mathrm{F1}_w=\displaystyle\sum_{c}\frac{n_c}{n}\,\mathrm{F1}_c\in[0,1]\)</span></p>
+  </div>
+  <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Chairman%20Jerome%20Powell%20answers%20reporters%27%20questions%20at%20the%20FOMC%20press%20conference%20%2855239092858%29.jpg?width=900');background-position:32% center"><span class="cap">Powell, FOMC press conference</span></div>
+</section>
 
   <!-- 4. Pipeline -->
   <section class="slide">
