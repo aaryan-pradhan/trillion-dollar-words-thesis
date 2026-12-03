@@ -66,11 +66,11 @@
   .title .photo { position: relative; }
   .title .cap { position: absolute; left: 0; bottom: 0; font-size: 18px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
   .title .meta { font-size: 32px; font-weight: 600; }
-  .prob .photo { width: 32%; position: relative; }
+  .prob .photo { width: 26%; position: relative; }
   .prob .text { justify-content: flex-start; padding: 64px 56px 72px 80px; }
   .prob .cap { position: absolute; left: 0; right: 0; bottom: 0; padding-right: 56px !important; font-size: 22px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
   .prob .q { font-size: 22px; line-height: 1.6; margin-top: 16px; }
-  .prob .d { font-size: 22px; line-height: 1.5; margin-top: 18px; }
+  .prob .d { font-size: 22px; line-height: 1.45; margin-top: 14px; }
   .prob table { margin-top: 12px; width: auto; align-self: flex-start; } .split .num { color: #fff; bottom: 8px; right: 24px; font-size: 22px; } .prob td, .prob th { padding: 4px 16px; font-size: 22px; }
   .prob .katex { font-size: 1em; }
   .title .meta span { display: block; font-size: 22px; font-weight: 400; color: var(--lav-ink); }
@@ -191,19 +191,18 @@
   <section class="slide split prob">
     <div class="text">
       <h2>The problem</h2>
-      <p class="q"><mark>Learn \(f: s \mapsto \hat y \in \{\mathrm{H},\mathrm{D},\mathrm{N}\}\) from human-labelled Fed sentences, then test whether \(\hat y\) tells us anything about inflation and markets.</mark></p>
-    <p class="d"><b>Rate.</b> Federal funds rate \(i\). Demand gap \(x\), inflation \(\pi\), with \(\sigma,\kappa>0\):<br>
-      \(x=-\sigma\,(i-\pi^e-r^*),\quad \pi=\pi^e+\kappa x \;\Rightarrow\; \dfrac{\partial\pi}{\partial i}=-\sigma\kappa<0\)</p>
-    <p class="d"><b>Stance.</b> \(\mathcal{D}=\{(s_k,y_k)\}_{k=1}^{2480}\), each \(y_k\) set by human annotators.</p>
+      <p class="d"><b>Rate.</b> \(i\): federal funds rate. \(x\): demand gap. \(\pi\): inflation. \(\pi^e\): expected inflation. \(r^*\): neutral rate. \(\sigma,\kappa>0\).<br>
+      \(\begin{aligned} x&=-\sigma\,(i-\pi^e-r^*)\\ \pi&=\pi^e+\kappa x=\pi^e-\sigma\kappa\,(i-\pi^e-r^*)\\ \tfrac{d\pi}{di}&=-\sigma\kappa<0 \end{aligned}\)</p>
+    <p class="d"><b>Stance.</b> \(\mathcal{D}=\{(s_k,y_k)\}_{k=1}^{2480}\): sentence \(s_k\), human label \(y_k\in\{D,H,N\}\).</p>
     <table>
-      <tr><th class="l">Human label</th><th class="l">Signal on \(i\)</th></tr>
-      <tr><td class="l">Hawkish</td><td class="l">\(\Delta i>0\)</td></tr>
-      <tr><td class="l">Dovish</td><td class="l">\(\Delta i<0\)</td></tr>
-      <tr><td class="l">Neutral</td><td class="l">none</td></tr>
+      <tr><th class="l">Human label \(y\)</th><td class="l">\(D\), dovish</td><td class="l">\(H\), hawkish</td><td class="l">\(N\), neutral</td></tr>
+      <tr><th class="l">Signal on \(i\)</th><td class="l">\(\Delta i<0\)</td><td class="l">\(\Delta i>0\)</td><td class="l">none</td></tr>
     </table>
-    <p class="d"><b>Score.</b> \(P_c=\dfrac{TP_c}{TP_c+FP_c},\quad R_c=\dfrac{TP_c}{TP_c+FN_c},\quad \mathrm{F1}_c=\dfrac{2P_cR_c}{P_c+R_c}\)<span style="display:block;margin-top:10px">\(\mathrm{F1}_w=\displaystyle\sum_{c}\frac{n_c}{n}\,\mathrm{F1}_c\in[0,1]\)</span></p>
+    <p class="d"><b>Score.</b> For label \(c\): \(TP_c, FP_c, FN_c\) true positives, false positives, false negatives; \(n_c\) sentences truly \(c\); \(N=\sum_c n_c\).<br>
+      \(P_c=\dfrac{TP_c}{TP_c+FP_c},\quad R_c=\dfrac{TP_c}{TP_c+FN_c},\quad \mathrm{F1}_w=\displaystyle\sum_{c}\frac{n_c}{N}\cdot\frac{2P_cR_c}{P_c+R_c}\in[0,1]\)</p>
+    <p class="d"><b>Problem.</b> Learn \(\hat y=f(s)\) on \(\mathcal{D}\) to maximise \(\mathrm{F1}_w\) on unseen sentences; then test whether \(\hat y\) tells us anything about inflation and markets.</p>
   </div>
-  <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Chairman%20Jerome%20Powell%20answers%20reporters%27%20questions%20at%20the%20FOMC%20press%20conference%20%2855239092858%29.jpg?width=900');background-position:32% center"><span class="cap">Powell, FOMC press conference</span></div>
+  <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Chairman%20Jerome%20Powell%20answers%20reporters%27%20questions%20at%20the%20FOMC%20press%20conference%20%2855239092858%29.jpg?width=900');background-position:32% center"><span class="cap">FOMC press conference</span></div>
 </section>
 
   <!-- 4. Pipeline -->
@@ -544,12 +543,32 @@
     if (e.key === 'Home') { cur = 0; show(); }
     if (e.key === 'End') { cur = slides.length - 1; show(); }
   });
-  addEventListener('click', e => { if (!e.target.closest('a')) go(1); });
+  // Highlight: select text and press H. Click a highlight to remove it. Kept in this browser.
+  const HL = 'hl:' + location.pathname, hls = JSON.parse(localStorage.getItem(HL) || '[]');
+  const saveHL = () => localStorage.setItem(HL, JSON.stringify(hls));
+  const wrap = r => { const m = document.createElement('mark'); m.className = 'hl'; m.append(r.extractContents()); r.insertNode(m); };
+  const findRange = (root, text) => {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = []; let all = '';
+    while (w.nextNode()) { ns.push([w.currentNode, all.length]); all += w.currentNode.data; }
+    const i = all.indexOf(text); if (i < 0) return null;
+    const at = k => { const [n, o] = ns.findLast(([, o]) => o <= k); return [n, k - o]; };
+    const r = document.createRange(); r.setStart(...at(i)); r.setEnd(...at(i + text.length)); return r;
+  };
+  addEventListener('keydown', e => {
+    const sel = getSelection(), t = sel.toString();
+    if (e.key.toLowerCase() !== 'h' || !t.trim()) return;
+    hls.push([cur, t]); saveHL(); wrap(sel.getRangeAt(0)); sel.removeAllRanges();
+  });
+  addEventListener('click', e => {
+    const m = e.target.closest('mark.hl');
+    if (m) { const k = hls.findIndex(([i, t]) => i === cur && t === m.textContent); if (k >= 0) hls.splice(k, 1); saveHL(); m.replaceWith(...m.childNodes); }
+  }, true);
+  addEventListener('click', e => { if (!e.target.closest('a, mark.hl') && !getSelection().toString()) go(1); });
   const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720) * 0.96; document.getElementById('stage').style.transform = `scale(${k})`; };
   addEventListener('resize', fit); fit(); show();
   addEventListener('DOMContentLoaded', () => renderMathInElement(document.body, {
     delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }]
-  }));
+  }) || hls.forEach(([i, t]) => { const r = findRange(slides[i], t); if (r) wrap(r); }));
 </script>
 </body>
 </html>
