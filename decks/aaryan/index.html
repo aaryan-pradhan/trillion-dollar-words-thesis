@@ -24,6 +24,7 @@
   html, body { height: 100%; background: #ededea; }
   body { font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; color: var(--ink); display: grid; place-items: center; overflow: hidden; font-size: 24px; line-height: 1.4; }
   ::selection { background: var(--lav); }
+  mark { background: var(--lav); color: inherit; padding: 0 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
   .stage { width: 1280px; height: 720px; position: relative; transform-origin: center; }
@@ -172,7 +173,7 @@
   <section class="slide split">
     <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Jerome_H._Powell.jpg?width=1280');background-position:center 20%"></div>
     <div class="text">
-      <p class="display">8 minutes.<br>$3 trillion.</p>
+      <p class="display"><mark>8 minutes.</mark><br><mark>$3 trillion.</mark></p>
       <p class="body gap-m">On 26 August 2022 at Jackson Hole, Jerome Powell spoke for eight minutes. He did not change interest rates.</p>
       <p class="body gap-s">US stocks lost almost $3 trillion that day, and more than $6 trillion over three days.</p>
       <p class="src">Source: Shah et al. (2023), Section 1. Photo: Federal Reserve, public domain</p>
