@@ -4,7 +4,7 @@ Every equation on a slide is derived here, one step at a time.
 Each step gives its reason on the right, after the `⟵`.
 Assumptions are named before they are used, as **A1, A2, …** in each section.
 
-Sections D1–D6 belong to Aaryan's part; D7 belongs to Suhani's part.
+Sections D1–D7 belong to Aaryan's part; D8 belongs to Suhani's part.
 
 ---
 
@@ -209,7 +209,7 @@ come from chance.
 
 *Link to a regression.*
 
-4. Regress $\pi$ on $M$: slope $b=\dfrac{u\cdot w}{\|u\|^2}$. ⟵ D7, step 8.
+4. Regress $\pi$ on $M$: slope $b=\dfrac{u\cdot w}{\|u\|^2}$. ⟵ D8, step 8.
 5. $r=b\,\dfrac{\|u\|}{\|w\|}=b\,\dfrac{s_M}{s_\pi}$. ⟵ divide step 1 by step 4.
 6. $r^2=1-\dfrac{\text{SSR}}{\|w\|^2}$: the share of the variance of $\pi$ explained by $M$. ⟵ standard identity for simple regression.
 
