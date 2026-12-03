@@ -264,6 +264,36 @@
     </aside>
   </section>
 
+  <!-- 5b. Maths of the new model -->
+  <section class="slide dense">
+    <h2>The mathematics of the new model: query, key and value</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr;gap:56px">
+      <div>
+        <p class="d" style="margin-top:0"><b>Old model.</b> A word list or FinBERT gives “increases” one fixed meaning, so a rise in rates and a rise in jobs look the same.</p>
+        <p class="d"><b>New model.</b> RoBERTa-large rebuilds each word from the words around it. Word \(x_i\), a list of 1,024 numbers, becomes three lists of 64:</p>
+        <div class="eq row" style="margin-top:12px">$$q_i=W_Q\,x_i,\qquad k_j=W_K\,x_j,\qquad v_j=W_V\,x_j$$</div>
+        <p class="d"><b>Score, weight, mix.</b> Compare word \(i\)'s query with every key, turn the scores into weights that add up to 1, and mix the values:</p>
+        <div class="eq row" style="margin-top:12px">$$s_{ij}=\frac{q_i\cdot k_j}{\sqrt{64}},\quad a_{ij}=\frac{e^{s_{ij}}}{\sum_l e^{s_{il}}},\quad z_i=\sum_j a_{ij}\,v_j$$</div>
+        <p class="d"><b>How it learns.</b> Fine-tuning on the 2,480 labels tunes the three matrices so the right label wins. 24 layers, 16 heads each.</p>
+      </div>
+      <div>
+        <p class="d" style="margin-top:0"><b>Intuition.</b> The <mark>query</mark> is what a word looks for, the <mark>key</mark> is what a word offers, and the <mark>value</mark> is what it hands over. “Increases” asks: an increase in what?</p>
+        <p class="d" style="line-height:1.9"><mark style="background:var(--lav-ink);color:#fff;padding:0 4px">Inflation</mark> remains <mark style="padding:0 4px">high</mark>, so <mark style="padding:0 4px">further</mark> <b><u>increases</u></b> may be <mark style="padding:0 4px">appropriate</mark>.</p>
+        <p class="d">Weights on “increases”: inflation 0.45, high 0.25, further 0.12, appropriate 0.10, the rest 0.08. So it reads as a rate rise: hawkish.</p>
+        <p class="d"><b>Why divide by \(\sqrt{64}\).</b> A score adds 64 products and can reach 40. Softmax of 40 against 32 gives 0.9997: one word takes everything and learning stalls.</p>
+      </div>
+    </div>
+    <p class="src">Vaswani et al. (2017); Liu et al. (2019). Weights for illustration. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Derivation: Appendix D2</a></p>
+    <aside class="script">
+      Here is the maths of the model that replaces the old one. A word list or FinBERT gives the word increases one fixed meaning. RoBERTa-large rebuilds each word from the words around it.
+      Each word is a list of 1,024 numbers. Three learned matrices turn it into three lists of 64: a query, what the word looks for; a key, what it offers; and a value, what it hands over.
+      For the word increases, we multiply its query with every other word's key and add up the 64 products. That is the score. Softmax turns the scores into weights that add up to one, and the new meaning of increases is the values mixed by those weights.
+      Here inflation gets 0.45 and high 0.25, so increases now means a rate rise, which is hawkish.
+      We divide by the square root of 64 because a sum of 64 products can reach 40, and softmax of 40 against 32 gives almost all the weight to one word, so learning stalls.
+      Fine-tuning on our 2,480 labels adjusts the three matrices so that the weights that predict the right label grow. The model repeats this in 24 layers with 16 heads each.
+    </aside>
+  </section>
+
   <!-- 6. Model and results -->
   <section class="slide dense">
     <h2>RoBERTa-large reads the Fed best, at a weighted F1 of 0.72</h2>
