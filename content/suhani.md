@@ -9,7 +9,7 @@ inflation correlations and the QQQ trade.
 Rules for this file:
 
 - Every number comes from [numbers.md](numbers.md).
-- The OLS derivation is in [appendix.md](appendix.md), section D8.
+- The OLS derivation is in [../thesis/appendix.tex](../thesis/appendix.tex), section D12.
 - Example sentences marked *our example* are written by us to illustrate a rule. They are not Fed quotes.
 
 Target length: about 10 minutes for the 15 main slides. Backup slides B1–B4 come up only if asked.
@@ -233,7 +233,7 @@ $$\text{Yield}_{t,T}=\alpha_T+\beta_T\,M_t+\varepsilon_{t,T}
 *For each document, take the Treasury yield on its release day. Fit the straight line that best explains the yield from the score. $\beta$ says how much higher the yield is when the score is one unit higher.*
 
 - Maturities $T$: 3 months, 1 year, 10 years. Yields from the US Treasury.
-- Run separately for minutes, speeches and press conferences. → Appendix D8
+- Run separately for minutes, speeches and press conferences. → Appendix D12
 
 **Visual:** Scatter of score (x) against yield (y), one fitted line. (Illustrative shape; we have not refitted the data.)
 
@@ -241,7 +241,7 @@ $$\text{Yield}_{t,T}=\alpha_T+\beta_T\,M_t+\varepsilon_{t,T}
 longer rates from its expected path. So a hawkish tone should come with higher
 yields. The test is ordinary least squares: yield on the day of the release,
 explained by the score. The estimate comes from the normal equations, derived
-in D8."
+in D12."
 
 ---
 
@@ -279,7 +279,7 @@ $$\Delta\text{Yield}_{1y}=\hat\beta\cdot\Delta M=5.23\times0.1=0.52\ \text{pp}$$
 *If the minutes become more hawkish by 0.1, for example from 0.0 to 0.1, the 1-year yield is on average about half a percentage point higher.*
 
 - Association, not cause: yields and tone both follow the economy.
-- Yields are persistent over time, so standard errors may be too small (Appendix D8, caveat).
+- Yields are persistent over time, so standard errors may be too small (Appendix D12, caveat).
 
 **Speaker notes:** "To read the coefficient: a 0.1 rise in the minutes score
 goes with a one-year yield about 52 basis points higher. That is large. Two
@@ -325,7 +325,7 @@ This section is the thesis text for Suhani's chapters.
 All models use the same data splits: 80% train and 20% test, then 80/20 on
 the train part for validation (64/16/20). Seeds 5768, 78516 and 944601. The
 metric is weighted F1: per-label F1 weighted by the label's share of the test
-set (Appendix D4). Results are the mean over the three seeds.
+set (Appendix D8). Results are the mean over the three seeds.
 
 ### S2. Rule-based classifier
 
@@ -378,7 +378,7 @@ RoBERTa (Liu et al., 2019) is BERT's architecture pre-trained longer, on more
 text, with dynamic masking and without next-sentence prediction. The base
 model has 12 layers, 12 attention heads and about 125 million parameters. It
 is loaded from Hugging Face without further pre-training and fine-tuned with
-cross-entropy (Appendix D2), using the same grid as all transformers: learning
+cross-entropy (Appendix D5), using the same grid as all transformers: learning
 rates {1e-4, 1e-5, 1e-6, 1e-7} × batch sizes {32, 16, 8, 4}.
 
 Results (Table 5): Combined 0.6755, Combined-S 0.6981. It is the best of the
@@ -400,7 +400,7 @@ Department of the Treasury. For each document released on day $t$:
 
 $$\text{Yield}_{t,T}=\alpha_T+\beta_T M_t+\varepsilon_{t,T}$$
 
-estimated by ordinary least squares (Appendix D8), separately for each source
+estimated by ordinary least squares (Appendix D12), separately for each source
 and maturity: 9 regressions.
 
 Results (Table 7): every β is positive and significant at 5% or better.

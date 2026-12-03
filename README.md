@@ -16,7 +16,7 @@ released scores.
 | [content/numbers.md](content/numbers.md) | Every number we use, with its source | Both decks, thesis |
 | [content/aaryan.md](content/aaryan.md) | Deck script, method and Q&A: data pipeline, RoBERTa-large, score, inflation, QQQ trade | Aaryan's deck; thesis chapters on data, model and market tests |
 | [content/suhani.md](content/suhani.md) | Deck script, method and Q&A: baselines, RoBERTa-base, Treasury regression | Suhani's deck; thesis chapters on baselines and bonds |
-| [content/appendix.md](content/appendix.md) | Step-by-step derivations of every equation on a slide | Thesis appendix |
+| [thesis/appendix.tex](thesis/appendix.tex) | Step-by-step derivations of every equation on a slide | Thesis appendix |
 | [analysis/recompute.py](analysis/recompute.py) | Recomputes Table 6 (score vs CPI/PPI) and Figure 2 (QQQ trade) | Our contribution |
 
 ## Reproduce

@@ -8,7 +8,7 @@ Suhani presents the baselines, RoBERTa-base and the Treasury yield regression.
 Rules for this file:
 
 - Every number comes from [numbers.md](numbers.md). If it is not there, it is not on a slide.
-- Every equation is derived step by step in [appendix.md](appendix.md); the slide names the section (D1–D7).
+- Every equation is derived step by step in [../thesis/appendix.tex](../thesis/appendix.tex); the slide names the section (D2–D11).
 - Example sentences marked *our example* are written by us to illustrate a label. They are not Fed quotes.
 
 Target length: about 10 minutes for the 15 main slides. Backup slides B1–B5 come up only if asked.
@@ -134,7 +134,7 @@ $$\text{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k
 *Each word asks a question (query), every word offers a label (key) and a content (value). A word's new meaning is a weighted average of the contents, weighted by how well each label answers its question.*
 
 - RoBERTa-large: 24 layers × 16 attention heads, $d_k=64$.
-- The $\sqrt{d_k}$ keeps the scores at variance 1 so the softmax does not saturate. → Appendix D1
+- The $\sqrt{d_k}$ keeps the scores at variance 1 so the softmax does not saturate. → Appendix D2
 
 **Visual:** Small attention diagram: the word "increases" with arrows to "inflation" (thick) and "Committee" (thin).
 
@@ -144,7 +144,7 @@ key and a value. The weights are a softmax of query-times-key, and the word's
 new meaning is the weighted sum of values. This is how *increases* learns that
 it sits next to *inflation* and so is hawkish. A dictionary looks at one word
 at a time and cannot do this. The division by root-d keeps the scores from
-growing with the dimension; the full proof is in Appendix D1."
+growing with the dimension; the full proof is in Appendix D2."
 
 ---
 
@@ -160,14 +160,14 @@ $$p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}}\qquad
 
 *Three scores become three probabilities. The loss is large when the true label gets a low probability. The correction to each score is just predicted minus true.*
 
-Worked: hawkish sentence, $p=(0.18,\,0.66,\,0.16)$ → loss $0.42$ → push $(+0.18,\,-0.34,\,+0.16)$. → Appendix D2
+Worked: hawkish sentence, $p=(0.18,\,0.66,\,0.16)$ → loss $0.42$ → push $(+0.18,\,-0.34,\,+0.16)$. → Appendix D5
 
 **Visual:** Three bars D/H/N for $p$, with a dashed outline at the true one-hot $y=(0,1,0)$; the gap is shaded.
 
 **Speaker notes:** "On top of RoBERTa sits a small head that outputs three
 numbers, one per label. Softmax turns them into probabilities. The loss is
 minus the log of the probability given to the right answer. The nice result,
-derived in D2, is that the gradient is simply predicted minus true. In this
+derived in D5, is that the gradient is simply predicted minus true. In this
 example the model gives 66% to hawkish, so the hawkish score is pushed up by
 0.34 and the others down."
 
@@ -185,7 +185,7 @@ $$\mathrm{F1}_w=\sum_{c}\frac{n_c}{N}\cdot\frac{2P_cR_c}{P_c+R_c}$$
 
 - Split 64% train / 16% validation / 20% test.
 - 4 learning rates × 4 batch sizes = 16 settings, × 3 seeds = 48 runs per dataset.
-- Pick the setting on validation; report the mean test F1 over seeds 5768, 78516, 944601. → Appendix D3, D4
+- Pick the setting on validation; report the mean test F1 over seeds 5768, 78516, 944601. → Appendix D7, D8
 
 **Visual:** 4 × 4 grid of small squares (learning rate × batch size), one highlighted.
 
@@ -230,7 +230,7 @@ $$M_i=\frac{H_i-D_i}{T_i}\in[-1,\,1]$$
 
 - RoBERTa-large labels all 38,169 filtered sentences.
 - One $M_i$ per set of minutes, per speech, per press conference.
-- Example: press conference of 15 June 2022 (75 bp hike): $M=+0.49$. → Appendix D5
+- Example: press conference of 15 June 2022 (75 bp hike): $M=+0.49$. → Appendix D9
 
 **Visual:** A number line from −1 (dove) to +1 (hawk), with 15 Jun 2022 marked at +0.49.
 
@@ -259,7 +259,7 @@ $$t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}=\frac{0.8147\sqrt{35}}{\sqrt{1-0.8147^2}}\a
 
 - **We recomputed every value** from the paper's released scores and FRED data: all match.
 
-**Visual:** `.vbars`, four bars rising left to right, Powell in ink. → Appendix D6
+**Visual:** `.vbars`, four bars rising left to right, Powell in ink. → Appendix D10
 
 **Speaker notes:** "Does the tone mean anything? Pair each set of minutes
 with the next inflation number. Across the full sample the correlation is
@@ -284,7 +284,7 @@ $$p_k=\begin{cases}+1\ \text{(long QQQ)} & M_k\le0\\-1\ \text{(short QQQ)} & M_k
 *After each press conference: if the Fed sounded dovish, bet on tech stocks rising; if hawkish, bet on them falling. Hold until the next press conference, then repeat. Compare with simply holding QQQ.*
 
 - Press conferences only: their tone is public the same day.
-- QQQ = Nasdaq-100 fund; dividend-adjusted closes; no trading costs. → Appendix D7
+- QQQ = Nasdaq-100 fund; dividend-adjusted closes; no trading costs. → Appendix D11
 
 **Visual:** A timeline of press-conference dots; each gap between dots labelled "long" or "short".
 
@@ -438,15 +438,15 @@ three sources and their union (Combined) that gives eight datasets.
 RoBERTa-large (24 layers, 16 heads per layer, hidden size 1,024) is loaded
 from Hugging Face with no extra pre-training. A classification head on the
 first token outputs three logits. Training minimises cross-entropy
-(Appendix D2) with the gradient flowing through all layers.
+(Appendix D5) with the gradient flowing through all layers.
 
-Protocol (Appendix D3):
+Protocol (Appendix D7):
 - Split 80/20 into train and test, then the train part 80/20 into train and
   validation: 64/16/20.
 - Grid: learning rate ∈ {1e-4, 1e-5, 1e-6, 1e-7} × batch size ∈ {32, 16, 8, 4}.
 - Seeds 5768, 78516, 944601. The best setting is chosen on validation F1;
   the reported number is the mean test weighted F1 over the three seeds
-  (Appendix D4).
+  (Appendix D8).
 - Hardware: one NVIDIA RTX A6000.
 
 We use the results the authors report; the thesis does not retrain the
@@ -477,7 +477,7 @@ document $i$:
 $$M_i=\frac{H_i-D_i}{T_i}$$
 
 where $H_i$, $D_i$ and $T_i$ are the hawkish, dovish and total filtered
-sentences. $M_i\in[-1,1]$ (Appendix D5). The authors release $M_i$ for every
+sentences. $M_i\in[-1,1]$ (Appendix D9). The authors release $M_i$ for every
 document; we use these released files.
 
 ### M8. Score and inflation (our recompute of Table 6)
@@ -485,7 +485,7 @@ document; we use these released files.
 For each set of minutes we take the first monthly CPI reading dated on or
 after its release date, as year-on-year % change (FRED series CPIAUCSL, the
 paper's own file; PPI is FRED's PPIACO). Pearson's $r$ and its two-sided
-p-value (Appendix D6) are computed on the full sample and on each chair's
+p-value (Appendix D10) are computed on the full sample and on each chair's
 meetings: Greenspan (meetings 1–81), Bernanke (82–145), Yellen (146–177),
 Powell (178–214).
 
@@ -499,7 +499,7 @@ Inputs: the press-conference score and QQQ's dividend-adjusted daily close
 from Yahoo Finance. For press conference $k$, $P_k$ is the close on that day
 and $r_k=P_{k+1}/P_k-1$. Position $p_k=+1$ if $M_k\le0$, $-1$ if $M_k>0$.
 Portfolio $V_K=100\prod_k(1+p_kr_k)$; benchmark with $p_k=+1$ throughout
-(Appendix D7).
+(Appendix D11).
 
 Result: strategy $673.29, buy and hold $509.89, over 60 periods from
 27 April 2011 to 21 September 2022, matching the paper exactly.
@@ -546,11 +546,11 @@ definition from 2,480 examples.
 **Q: Why divide by √d_k?**
 With $d_k=64$ independent terms of variance 1, a dot product has variance 64,
 standard deviation 8. Scores that big push the softmax to one-hot and its
-gradient to zero. Dividing by 8 brings the variance back to 1 (Appendix D1).
+gradient to zero. Dividing by 8 brings the variance back to 1 (Appendix D2).
 
 **Q: Why weighted F1 and not accuracy?**
 Neutral is the biggest class. Accuracy rewards leaning neutral. Weighted F1
-checks precision and recall for each label, weighted by its share (Appendix D4).
+checks precision and recall for each label, weighted by its share (Appendix D8).
 
 **Q: Is 0.72 good?**
 The annotators themselves agree on about 91% of sentences, so the task is
