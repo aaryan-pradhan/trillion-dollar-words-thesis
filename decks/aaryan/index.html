@@ -567,8 +567,8 @@
   }, true);
   addEventListener('click', e => { if (!editing && !e.target.closest('a, mark.hl') && !getSelection().toString()) go(1); });
 
-  // Edit: press E to edit this slide's text (formulas show as LaTeX), Esc or E to finish.
-  // Cmd/Ctrl+S writes the changes into index.html; Chrome asks for the file once per visit.
+  // Edit: press E to edit this slide's text (formulas show as LaTeX); Esc or E finishes and saves
+  // into index.html. The first E asks for the file; Chrome remembers it in IndexedDB.
   const EDIT = '.slide :is(h1,h2,h3,p,li,th,td,dt,dd,.cap)';
   const eds = [...document.querySelectorAll(EDIT)].filter(el => !el.querySelector(EDIT));
   const orig = new Map(eds.map(el => [el, el.innerHTML])), src = new Map(orig), dirty = new Set();
@@ -583,12 +583,19 @@
       if (el.innerHTML !== src.get(el)) { src.set(el, el.innerHTML); dirty.add(el); }
       el.innerHTML = src.get(el); renderMathInElement(el, MATH);
     });
-    if (!on) document.activeElement.blur();
+    if (!on) { document.activeElement.blur(); if (dirty.size) save().catch(err => toast(err.message)); }
+  };
+  const idb = (k, v) => new Promise(ok => { const q = indexedDB.open('deck', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('kv');
+    q.onsuccess = () => { const st = q.result.transaction('kv', v ? 'readwrite' : 'readonly').objectStore('kv'), r = v ? st.put(v, k) : st.get(k); r.onsuccess = () => ok(r.result); }; });
+  const link = async () => { // must run inside a key press: Chrome only shows the picker then
+    file ||= await idb('file');
+    if (file && await file.requestPermission({ mode: 'readwrite' }) === 'granted') return;
+    [file] = await showOpenFilePicker({ mode: 'readwrite', types: [{ accept: { 'text/html': ['.html'] } }] }); await idb('file', file);
   };
   const save = async () => {
-    if (editing) setEdit(false);
     if (!dirty.size) return toast('Nothing to save');
-    file ||= (await showOpenFilePicker({ types: [{ accept: { 'text/html': ['.html'] } }] }))[0];
+    if (!file) return toast('Not saved: press E to link index.html');
     const doc = new DOMParser().parseFromString(await (await file.getFile()).text(), 'text/html');
     const fresh = [...doc.querySelectorAll(EDIT)].filter(el => !el.querySelector(EDIT));
     if (fresh.length !== eds.length || [...dirty].some(el => fresh[eds.indexOf(el)].innerHTML !== orig.get(el)))
@@ -598,9 +605,11 @@
     dirty.clear(); toast('Saved to ' + file.name);
   };
   addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); save().catch(err => toast(err.message)); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); editing ? setEdit(false) : save().catch(err => toast(err.message)); return; }
     if (e.key === 'Escape' && editing) return setEdit(false);
-    if (!e.target.isContentEditable && e.key.toLowerCase() === 'e' && !e.metaKey && !e.ctrlKey) setEdit(!editing);
+    if (e.target.isContentEditable || e.key.toLowerCase() !== 'e' || e.metaKey || e.ctrlKey) return;
+    if (editing) return setEdit(false);
+    link().catch(err => toast('Not linked, edits will not save: ' + err.message)).finally(() => setEdit(true));
   });
   addEventListener('beforeunload', e => { if (dirty.size || editing) e.preventDefault(); });
   const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720) * 0.96; document.getElementById('stage').style.transform = `scale(${k})`; };
