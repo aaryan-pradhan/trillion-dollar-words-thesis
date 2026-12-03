@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading the Fed · Aaryan Pradhan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  /* One family, two weights (400, 600). Sizes: 60 display, 40 headline, 24 body, 18 small. */
+  :root {
+    --ink: #1a1a1a;
+    --soft: #666;
+    --line: #e6e6e6;
+    --bar: #d6d6db;
+    --lav: #d8ccf3;
+    --lav-ink: #4b3f6b;
+    --hawk: #b4442f;
+    --dove: #2f6f9f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #ededea; }
+  body { font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; color: var(--ink); display: grid; place-items: center; overflow: hidden; font-size: 24px; line-height: 1.4; }
+  ::selection { background: var(--lav); }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+  .stage { width: 1280px; height: 720px; position: relative; transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: #fff; padding: 72px 96px 96px; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.06); }
+  .slide.on { display: flex; }
+  .slide.lav { background: var(--lav); }
+
+  .display { font-size: 60px; line-height: 1.12; font-weight: 600; letter-spacing: -0.015em; }
+  h2 { font-size: 40px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; max-width: 1060px; }
+  .body { color: var(--soft); max-width: 900px; }
+  .small { font-size: 18px; color: var(--soft); }
+  .src { position: absolute; left: 96px; bottom: 40px; font-size: 18px; color: var(--soft); max-width: 960px; }
+  .num { position: absolute; right: 48px; bottom: 40px; font-size: 18px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .lav .num, .lav .src { color: var(--lav-ink); }
+  b, strong { font-weight: 600; }
+  .tab { font-variant-numeric: tabular-nums; }
+  .hawk { color: var(--hawk); }
+  .dove { color: var(--dove); }
+  .gap-s { margin-top: 16px; } .gap-m { margin-top: 32px; } .gap-l { margin-top: 56px; }
+  .appx { font-size: 18px; color: var(--soft); }
+
+  /* Maths */
+  .eq { margin-top: 40px; }
+  .eq .katex-display { margin: 0; text-align: left; }
+  .eq .katex-display > .katex { text-align: left; font-size: 1.5em; }
+  .eq.big .katex-display > .katex { font-size: 1.9em; }
+  .eq.row .katex-display > .katex { font-size: 1.3em; }
+
+  /* Two columns */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 40px; flex: 1; }
+  .cols.wide-left { grid-template-columns: 1.5fr 1fr; }
+
+  /* Title and photo splits */
+  .split { flex-direction: row; padding: 0; }
+  .split .photo { width: 44%; height: 100%; background: #ccc center/cover no-repeat; }
+  .split .text { flex: 1; padding: 72px 72px 96px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  .split .src { left: 72px; }
+  .title .text { justify-content: space-between; }
+  .title .meta { font-size: 24px; }
+  .title .meta span { display: block; font-size: 18px; color: var(--lav-ink); }
+
+  /* Three labels */
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 48px; border-top: 1px solid var(--line); }
+  .three > div { padding-top: 28px; }
+  .three h3 { font-size: 32px; font-weight: 600; }
+  .three .means { color: var(--soft); margin-top: 4px; }
+  .three .ex { font-size: 22px; margin-top: 24px; line-height: 1.35; }
+
+  /* Pipeline */
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin-top: 64px; }
+  .steps > div { border-top: 2px solid var(--ink); padding-top: 20px; }
+  .steps > div.last { border-top-color: var(--lav-ink); }
+  .steps b { display: block; font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .steps .what { font-size: 22px; margin-top: 8px; }
+  .steps .how { font-size: 18px; color: var(--soft); margin-top: 8px; line-height: 1.35; }
+
+  .stackbar { display: flex; height: 40px; margin-top: 12px; border-radius: 2px; overflow: hidden; }
+  .stacklegend { display: flex; margin-top: 10px; font-size: 22px; }
+  .stacklegend div { padding-right: 16px; white-space: nowrap; }
+
+  /* Sentence split */
+  .sent { font-size: 40px; line-height: 1.3; margin-top: 72px; max-width: 1080px; }
+  .sent .cut { color: var(--soft); border-left: 2px solid var(--ink); padding-left: 12px; margin-left: 4px; }
+  .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+
+  /* Tables: plain grid, every cell outlined */
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid #b8b8b8; padding: 8px 14px; text-align: right; }
+  th { font-size: 18px; font-weight: 600; background: #f2f2f2; vertical-align: bottom; }
+  td { font-size: 22px; }
+  th:first-child, td:first-child, td.l, th.l { text-align: left; }
+  tr.hi td { font-weight: 600; }
+  table.dense th { font-size: 16px; }
+  table.dense td { font-size: 18px; padding: 5px 10px; }
+
+  /* Horizontal bars */
+  .hbars { margin-top: 36px; display: grid; grid-template-columns: 240px 1fr 64px; row-gap: 8px; column-gap: 16px; align-items: center; }
+  .hbars .lab { font-size: 20px; color: var(--soft); }
+  .hbars .track { height: 26px; }
+  .hbars .fill { height: 100%; background: var(--bar); border-radius: 2px; }
+  .hbars .val { font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
+  .hbars .hi { color: var(--ink); font-weight: 600; }
+  .hbars .fill.hi { background: var(--ink); }
+
+  /* Vertical bars */
+  .vbars { display: flex; align-items: flex-end; gap: 36px; height: 330px; border-bottom: 1px solid var(--ink); }
+  .vbars .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; }
+  .vbars .v { font-size: 24px; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+  .vbars .b { background: var(--bar); border-radius: 2px 2px 0 0; }
+  .vbars .hi .b { background: var(--ink); }
+  .vbars .hi .v { font-weight: 600; }
+  .vlabels { display: flex; gap: 36px; margin-top: 10px; }
+  .vlabels div { flex: 1; text-align: center; font-size: 20px; }
+  .vlabels span { display: block; font-size: 18px; color: var(--soft); }
+
+  /* Grid of settings */
+  .grid4 { display: grid; grid-template-columns: 80px repeat(4, 64px); gap: 8px; align-items: center; margin-top: 8px; }
+  .grid4 .cell { height: 56px; border: 1px solid var(--bar); border-radius: 3px; display: flex; gap: 6px; align-items: center; justify-content: center; }
+  .grid4 .cell i { width: 8px; height: 8px; border-radius: 50%; background: var(--bar); }
+  .grid4 .ax { font-size: 18px; color: var(--soft); text-align: center; }
+  .grid4 .ax.r { text-align: right; padding-right: 8px; }
+
+  /* Number line */
+  .nline { position: relative; height: 120px; margin-top: 56px; }
+  .nline .axis { position: absolute; left: 0; right: 0; top: 60px; height: 2px; background: var(--ink); }
+  .nline .tick { position: absolute; top: 52px; width: 2px; height: 18px; background: var(--ink); }
+  .nline .tl { position: absolute; top: 80px; font-size: 20px; transform: translateX(-50%); white-space: nowrap; }
+  .nline .dot { position: absolute; top: 50px; width: 22px; height: 22px; border-radius: 50%; background: var(--lav); border: 2px solid var(--lav-ink); transform: translateX(-50%); }
+  .nline .note { position: absolute; top: 0; font-size: 20px; transform: translateX(-50%); white-space: nowrap; }
+
+  /* Findings list */
+  .finds { list-style: none; }
+  .finds li { padding: 14px 0; border-top: 1px solid var(--line); font-size: 22px; line-height: 1.35; }
+  .finds li:first-child { border-top: 0; padding-top: 0; }
+  .finds li span { display: block; font-size: 18px; color: var(--soft); }
+
+  svg text { font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif; }
+
+  @page { size: 1280px 720px; margin: 0; }
+  @media print {
+    html, body { background: #fff; overflow: visible; height: auto; display: block; }
+    .stage { transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; box-shadow: none; break-after: page; }
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- 1. Title -->
+  <section class="slide lav split title">
+    <div class="text">
+      <p class="small" style="color:var(--lav-ink)">Trillion Dollar Words · Shah, Paturi &amp; Chava, ACL 2023</p>
+      <div>
+        <p class="display">Reading the Fed</p>
+        <p class="gap-s" style="font-size:28px;max-width:560px">Hawkish, dovish, and what markets do next</p>
+      </div>
+      <p class="meta">Aaryan Pradhan, with Suhani Singh<span>Master's thesis · VGSOM, IIT Kharagpur</span></p>
+    </div>
+    <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/January_2019_Federal_Open_Market_Committee_Press_Conference_DSC6174_(31999006877).jpg?width=1280')"></div>
+  </section>
+
+  <!-- 2. Hook -->
+  <section class="slide split">
+    <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Jerome_H._Powell.jpg?width=1280');background-position:center 20%"></div>
+    <div class="text">
+      <p class="display">8 minutes.<br>$3 trillion.</p>
+      <p class="body gap-m">On 26 August 2022 at Jackson Hole, Jerome Powell spoke for eight minutes. He did not change interest rates.</p>
+      <p class="body gap-s">US stocks lost almost $3 trillion that day, and more than $6 trillion over three days.</p>
+      <p class="src">Source: Shah et al. (2023), Section 1. Photo: Federal Reserve, public domain</p>
+    </div>
+  </section>
+
+  <!-- 3. Labels -->
+  <section class="slide">
+    <h2>Every Fed sentence gets one of three labels</h2>
+    <div class="three">
+      <div><h3 class="hawk">Hawkish</h3><p class="means">Policy will tighten: higher rates, less money.</p>
+        <p class="ex">“Inflation remains well above our goal, and further increases in the target range may be appropriate.”</p></div>
+      <div><h3 class="dove">Dovish</h3><p class="means">Policy will ease: lower rates, more money.</p>
+        <p class="ex">“With unemployment rising, the Committee is prepared to lower the target range.”</p></div>
+      <div><h3>Neutral</h3><p class="means">No change, mixed, or not about policy.</p>
+        <p class="ex">“The Committee will meet again in March.”</p></div>
+    </div>
+    <p class="body gap-l">Ordinary sentiment models fail here: FinBERT's positive/negative model scores 0.43.</p>
+    <p class="src">Example sentences are ours, not Fed quotes. FinBERT result: Shah et al. (2023), Appendix A</p>
+  </section>
+
+  <!-- 4. Pipeline -->
+  <section class="slide">
+    <h2>From 1,303 documents to 2,480 labelled sentences</h2>
+    <div class="steps">
+      <div><b>1,303</b><p class="what">Collect</p><p class="how">214 meeting minutes, 63 press conferences, 1,026 speeches, 1996–2022</p></div>
+      <div><b>478</b><p class="what">Filter speeches</p><p class="how">Keep 201 of 1,026 speeches by title: 214 + 63 + 201</p></div>
+      <div><b>38,169</b><p class="what">Filter sentences</p><p class="how">Keep a sentence only if it has a policy keyword</p></div>
+      <div><b>2,379</b><p class="what">Sample</p><p class="how">5 random sentences per document</p></div>
+      <div class="last"><b>2,480</b><p class="what">Split and label</p><p class="how">Two annotators agree on 90.68%</p></div>
+    </div>
+    <p class="small" style="margin-top:56px">Where the 38,169 sentences come from</p>
+    <div class="stackbar">
+      <div style="flex:20618;background:var(--ink)"></div>
+      <div style="flex:12465;background:#8f8f96"></div>
+      <div style="flex:5086;background:var(--lav)"></div>
+    </div>
+    <div class="stacklegend">
+      <div style="flex:20618"><b class="tab">20,618</b> minutes</div>
+      <div style="flex:12465"><b class="tab">12,465</b> speeches</div>
+      <div style="flex:5086"><b class="tab">5,086</b> press conf.</div>
+    </div>
+    <p class="src">Source: Shah et al. (2023), Tables 2–4. Keyword dictionary from Gorodnichenko et al. (2021)</p>
+  </section>
+
+  <!-- 5. Splitting -->
+  <section class="slide">
+    <h2>One sentence can carry two signals</h2>
+    <p class="sent"><span class="dove">Inflation has come down,</span> <span class="cut">but</span> <span class="hawk">the labour market remains very tight.</span></p>
+    <div class="halves">
+      <p><b class="dove">Dovish half</b><br><span class="body">Pressure on prices is easing.</span></p>
+      <p><b class="hawk">Hawkish half</b><br><span class="body">Wages may push prices up again.</span></p>
+    </div>
+    <p class="body gap-m">Split at <i style="font-style:normal">but, however, even though, although, while</i> and “;”. Keep the split only if each part still has a policy keyword. This adds 101 sentences.</p>
+    <p class="src">Example sentence is ours. Rule: Shah et al. (2023), Section 3.2</p>
+  </section>
+
+  <!-- 6. Attention -->
+  <section class="slide">
+    <h2>RoBERTa-large: every word looks at every other word</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr;gap:56px">
+      <div>
+        <div class="eq">$$\text{Attention}(Q,K,V)=\operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
+        <p class="body gap-m">Each word asks a question (query). Every word offers a label (key) and a content (value). A word's new meaning is the average of the contents, weighted by how well each label answers its question.</p>
+        <p class="small gap-m">24 layers × 16 heads, \(d_k=64\). Dividing by \(\sqrt{d_k}\) keeps the scores from saturating the softmax. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/content/appendix.md#d1-scaled-dot-product-attention" target="_blank">Derivation: Appendix D1</a></p>
+      </div>
+      <div>
+        <table style="margin-top:40px">
+          <tr><th class="l">“increases” looks at</th><th>Weight</th></tr>
+          <tr><td>inflation</td><td>0.45</td></tr>
+          <tr><td>high</td><td>0.25</td></tr>
+          <tr><td>further</td><td>0.12</td></tr>
+          <tr><td>appropriate</td><td>0.10</td></tr>
+          <tr><td>all other words</td><td>0.08</td></tr>
+          <tr class="hi"><td>Total</td><td>1.00</td></tr>
+        </table>
+        <p class="small gap-s">Sentence: “Inflation remains high, so further increases may be appropriate.” Weights for illustration.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Learning -->
+  <section class="slide">
+    <h2>The model learns from “predicted minus true”</h2>
+    <div class="eq row">$$p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}}\qquad \mathcal{L}=-\log p_{\text{true}}\qquad \frac{\partial\mathcal{L}}{\partial z_c}=p_c-y_c$$</div>
+    <p class="body gap-m">Three scores become three probabilities. The loss is large when the true label gets a low probability. Each score is corrected by what was predicted minus what was true.</p>
+    <table class="gap-m" style="max-width:860px">
+      <tr><th class="l">A hawkish sentence</th><th>Score \(z\)</th><th>Probability \(p\)</th><th>True \(y\)</th><th>Correction \(p-y\)</th></tr>
+      <tr><td>Dovish</td><td>0.2</td><td>0.18</td><td>0</td><td>+0.18</td></tr>
+      <tr class="hi"><td>Hawkish</td><td>1.5</td><td>0.66</td><td>1</td><td>−0.34</td></tr>
+      <tr><td>Neutral</td><td>0.1</td><td>0.16</td><td>0</td><td>+0.16</td></tr>
+    </table>
+    <p class="src">Loss \(=-\log 0.66=0.42\). <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/content/appendix.md#d2-softmax-and-cross-entropy-loss" target="_blank">Derivation: Appendix D2</a></p>
+  </section>
+
+  <!-- 8. Testing -->
+  <section class="slide">
+    <h2>48 runs per dataset, one honest number</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="eq row" style="margin-top:0">$$\mathrm{F1}_w=\sum_{c}\frac{n_c}{N}\cdot\frac{2P_cR_c}{P_c+R_c}$$</div>
+        <p class="body gap-m">For each label, balance “when I said hawkish, was I right?” (precision) against “did I find all the hawkish ones?” (recall). Average over labels, weighted by how common each is.</p>
+        <p class="small gap-m">Data split 64% train, 16% validation, 20% test. The setting is chosen on validation; the test set is used once. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/content/appendix.md#d3-grid-search-seeds-and-the-reported-number" target="_blank">Appendix D3, D4</a></p>
+      </div>
+      <div>
+        <p class="small" style="margin-left:88px">Batch size</p>
+        <div class="grid4">
+          <span></span><span class="ax">32</span><span class="ax">16</span><span class="ax">8</span><span class="ax">4</span>
+          <span class="ax r">1e-4</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+          <span class="ax r">1e-5</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+          <span class="ax r">1e-6</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+          <span class="ax r">1e-7</span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span><span class="cell"><i></i><i></i><i></i></span>
+        </div>
+        <p class="small gap-s">Rows: learning rate. Each dot is one seed: 5768, 78516, 944601.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Results -->
+  <section class="slide">
+    <h2>RoBERTa-large reads the Fed best</h2>
+    <div class="hbars">
+      <span class="lab">LSTM</span><div class="track"><div class="fill" style="width:49.17%"></div></div><span class="val">0.49</span>
+      <span class="lab">Rule-based dictionary</span><div class="track"><div class="fill" style="width:49.66%"></div></div><span class="val">0.50</span>
+      <span class="lab">Bi-LSTM</span><div class="track"><div class="fill" style="width:53.87%"></div></div><span class="val">0.54</span>
+      <span class="lab">ChatGPT, no training</span><div class="track"><div class="fill" style="width:58.72%"></div></div><span class="val">0.59</span>
+      <span class="lab">BERT-base</span><div class="track"><div class="fill" style="width:63.10%"></div></div><span class="val">0.63</span>
+      <span class="lab">FinBERT</span><div class="track"><div class="fill" style="width:63.25%"></div></div><span class="val">0.63</span>
+      <span class="lab">BERT-large</span><div class="track"><div class="fill" style="width:65.79%"></div></div><span class="val">0.66</span>
+      <span class="lab">FLANG-RoBERTa</span><div class="track"><div class="fill" style="width:66.18%"></div></div><span class="val">0.66</span>
+      <span class="lab">RoBERTa-base</span><div class="track"><div class="fill" style="width:67.55%"></div></div><span class="val">0.68</span>
+      <span class="lab hi">RoBERTa-large</span><div class="track"><div class="fill hi" style="width:71.71%"></div></div><span class="val hi">0.72</span>
+    </div>
+    <p class="body gap-m">Trained only on 1996–2019 and tested on 2020–2022, it still scores 0.71: no look-ahead.</p>
+    <p class="src">Weighted F1, all documents combined, mean of 3 seeds. Source: Shah et al. (2023), Table 5 and Appendix D</p>
+  </section>
+
+  <!-- 10. Score -->
+  <section class="slide">
+    <h2>One hawkishness score for every document</h2>
+    <div class="eq big">$$M_i=\frac{\#\text{hawkish}_i-\#\text{dovish}_i}{\#\text{all sentences}_i}$$</div>
+    <p class="body gap-m">RoBERTa-large labels all 38,169 sentences. Each set of minutes, speech and press conference gets one number between −1 and +1.</p>
+    <div class="nline">
+      <div class="axis"></div>
+      <div class="tick" style="left:0"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:calc(100% - 2px)"></div>
+      <span class="tl" style="left:0;transform:none">−1, all dovish</span>
+      <span class="tl" style="left:50%">0</span>
+      <span class="tl" style="left:auto;right:0;transform:none">+1, all hawkish</span>
+      <span class="dot" style="left:74.27%"></span>
+      <span class="note" style="left:74.27%">Press conference, 15 June 2022 (75 bp hike): <b>+0.49</b></span>
+    </div>
+    <p class="src"><a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/content/appendix.md#d5-the-hawkishness-score-m_i" target="_blank">Bounds: Appendix D5</a>. Score from the paper's released data</p>
+  </section>
+
+  <!-- 11. Inflation -->
+  <section class="slide">
+    <h2>Under Powell, Fed tone tracks inflation at 0.81</h2>
+    <div class="cols wide-left" style="gap:72px">
+      <div>
+        <div class="vbars">
+          <div class="col"><span class="v">0.46</span><div class="b" style="height:46%"></div></div>
+          <div class="col"><span class="v">0.51</span><div class="b" style="height:51%"></div></div>
+          <div class="col"><span class="v">0.55</span><div class="b" style="height:55%"></div></div>
+          <div class="col hi"><span class="v">0.81</span><div class="b" style="height:81%"></div></div>
+        </div>
+        <div class="vlabels">
+          <div>Greenspan<span>1996–2006</span></div>
+          <div>Bernanke<span>2006–2014</span></div>
+          <div>Yellen<span>2014–2018</span></div>
+          <div><b>Powell</b><span>2018–2022</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="body">Correlation between the minutes' score and the next CPI reading.</p>
+        <div class="eq row" style="margin-top:24px">$$t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}\approx 8.3$$</div>
+        <p class="small gap-s">Powell: \(n=37\), \(r=0.8147\), \(p\approx 8\times10^{-10}\). Not luck.</p>
+        <p class="gap-m" style="font-size:22px"><b>We recomputed every value</b> from the paper's released scores and FRED data. All match.</p>
+      </div>
+    </div>
+    <p class="src">Pearson r with year-on-year CPI. Source: Shah et al. (2023), Table 6; our analysis/recompute.py. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/content/appendix.md#d6-pearson-correlation-and-its-p-value" target="_blank">Appendix D6</a></p>
+  </section>
+
+  <!-- 12. Trading rule -->
+  <section class="slide">
+    <h2>Trade the tone</h2>
+    <div class="eq row">$$p_k=\begin{cases}+1\ \ \text{long QQQ} & M_k\le 0\\[2pt]-1\ \ \text{short QQQ} & M_k>0\end{cases}\qquad V_K=V_0\prod_{k=1}^{K}\left(1+p_k r_k\right)$$</div>
+    <p class="body gap-m">After each press conference: if the Fed sounded dovish, bet on tech stocks rising. If hawkish, bet on them falling. Hold until the next press conference, then decide again. Compare with simply holding QQQ.</p>
+    <svg class="gap-m" width="1088" height="110" viewBox="0 0 1088 110">
+      <line x1="0" y1="40" x2="1088" y2="40" stroke="#1a1a1a" stroke-width="2"/>
+      <circle cx="140" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+      <circle cx="544" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+      <circle cx="948" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="140" y="80" font-size="20" text-anchor="middle">Press conference k</text>
+      <text x="140" y="104" font-size="18" text-anchor="middle" fill="#666">read the score, pick long or short</text>
+      <text x="342" y="26" font-size="20" text-anchor="middle">hold QQQ long or short</text>
+      <text x="544" y="80" font-size="20" text-anchor="middle">Press conference k+1</text>
+      <text x="544" y="104" font-size="18" text-anchor="middle" fill="#666">read the new score, decide again</text>
+      <text x="746" y="26" font-size="20" text-anchor="middle">hold</text>
+      <text x="948" y="80" font-size="20" text-anchor="middle">Press conference k+2</text>
+    </svg>
+    <p class="src">Press conferences only: their tone is public the same day. QQQ dividend-adjusted closes, no trading costs. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/content/appendix.md#d7-the-qqq-longshort-portfolio" target="_blank">Appendix D7</a></p>
+  </section>
+
+  <!-- 13. Worked example -->
+  <section class="slide">
+    <h2>From December 2021, every press conference was hawkish</h2>
+    <table class="gap-m">
+      <tr><th class="l">Press conference</th><th>Score</th><th class="l">Position</th><th>QQQ to next</th><th class="l">Right?</th><th>Strategy</th><th>Hold QQQ</th></tr>
+      <tr><td>15 Dec 2021</td><td>+0.34</td><td class="l">short</td><td>−13.1%</td><td class="l">yes</td><td>$576</td><td>$617</td></tr>
+      <tr ><td>26 Jan 2022</td><td>+0.40</td><td class="l">short</td><td>−1.2%</td><td class="l">yes</td><td>$584</td><td>$609</td></tr>
+      <tr><td>16 Mar 2022</td><td>+0.53</td><td class="l">short</td><td>−3.0%</td><td class="l">yes</td><td>$601</td><td>$590</td></tr>
+      <tr><td>4 May 2022</td><td>+0.28</td><td class="l">short</td><td>−14.2%</td><td class="l">yes</td><td>$687</td><td>$507</td></tr>
+      <tr><td>15 Jun 2022</td><td>+0.49</td><td class="l">short</td><td>+8.7%</td><td class="l hawk">no</td><td>$627</td><td>$551</td></tr>
+      <tr class="hi"><td>27 Jul 2022</td><td>+0.45</td><td class="l">short</td><td>−7.4%</td><td class="l">yes</td><td>$673</td><td>$510</td></tr>
+    </table>
+    <div class="eq row" style="margin-top:28px">$$\text{26 Jan: }\ 576.40\times\bigl(1-(-0.0123)\bigr)=576.40\times1.0123\approx 583.5$$</div>
+    <p class="src">Values of $100 invested on 27 Apr 2011. The last period includes Jackson Hole, 26 Aug 2022. Source: our recompute</p>
+  </section>
+
+  <!-- 14. Result -->
+  <section class="slide">
+    <h2>$100 became $673, against $510 for holding QQQ</h2>
+    <div class="cols" style="grid-template-columns:680px 1fr;gap:48px;margin-top:28px">
+      <svg width="680" height="430" viewBox="0 0 680 430"><line x1="52" y1="390.0" x2="590" y2="390.0" stroke="#1a1a1a"/>
+        <text x="44" y="396.0" font-size="18" fill="#666" text-anchor="end">$0</text>
+        <line x1="52" y1="296.5" x2="590" y2="296.5" stroke="#e6e6e6"/>
+        <text x="44" y="302.5" font-size="18" fill="#666" text-anchor="end">$200</text>
+        <line x1="52" y1="203.0" x2="590" y2="203.0" stroke="#e6e6e6"/>
+        <text x="44" y="209.0" font-size="18" fill="#666" text-anchor="end">$400</text>
+        <line x1="52" y1="109.5" x2="590" y2="109.5" stroke="#e6e6e6"/>
+        <text x="44" y="115.5" font-size="18" fill="#666" text-anchor="end">$600</text>
+        <line x1="52" y1="16.0" x2="590" y2="16.0" stroke="#e6e6e6"/>
+        <text x="44" y="22.0" font-size="18" fill="#666" text-anchor="end">$800</text>
+        <text x="84.2" y="418" font-size="18" fill="#666" text-anchor="middle">2012</text>
+        <text x="178.6" y="418" font-size="18" fill="#666" text-anchor="middle">2014</text>
+        <text x="272.9" y="418" font-size="18" fill="#666" text-anchor="middle">2016</text>
+        <text x="367.3" y="418" font-size="18" fill="#666" text-anchor="middle">2018</text>
+        <text x="461.6" y="418" font-size="18" fill="#666" text-anchor="middle">2020</text>
+        <text x="556.0" y="418" font-size="18" fill="#666" text-anchor="middle">2022</text>
+        <polyline points="52.0,343.2 59.2,346.6 76.4,344.9 87.3,341.9 99.0,337.0 106.3,338.6 117.2,334.4 128.9,337.3 141.5,334.5 153.3,331.2 165.0,325.8 176.8,320.0 188.5,316.3 200.3,313.7 212.0,308.1 223.8,306.1 235.6,300.7 247.3,299.5 259.2,300.9 270.8,295.0 282.6,300.1 294.3,299.7 307.0,290.4 317.8,288.7 329.6,278.3 341.3,271.6 354.0,266.3 364.9,257.2 377.5,247.4 388.4,239.8 401.9,232.0 412.8,257.5 418.2,247.5 424.5,235.1 430.0,227.2 436.3,228.8 441.7,225.0 448.0,223.7 453.5,219.5 458.9,212.6 465.2,197.6 477.0,208.3 482.4,185.8 488.7,174.1 495.1,161.8 501.5,145.4 506.8,133.2 512.2,124.1 518.6,122.0 524.0,107.4 530.3,105.8 535.7,84.7 543.0,81.3 548.4,61.5 553.8,58.3 559.3,101.8 565.6,105.3 571.9,114.0 577.3,153.1 582.8,132.5 590.0,151.6" fill="none" stroke="#9a9aa2" stroke-width="2.5"/>
+        <polyline points="52.0,343.2 59.2,339.9 76.4,337.9 87.3,334.4 99.0,328.8 106.3,330.7 117.2,325.8 128.9,329.1 141.5,325.9 153.3,322.1 165.0,315.8 176.8,309.1 188.5,304.9 200.3,301.9 212.0,295.4 223.8,293.0 235.6,286.8 247.3,285.5 259.2,287.1 270.8,280.3 282.6,286.1 294.3,285.7 307.0,275.0 317.8,273.0 329.6,261.0 341.3,268.8 354.0,263.3 364.9,254.0 377.5,243.9 388.4,251.7 401.9,258.9 412.8,237.8 418.2,249.2 424.5,237.0 430.0,229.2 436.3,230.7 441.7,227.0 448.0,225.8 453.5,221.6 458.9,214.8 465.2,200.0 477.0,210.6 482.4,188.3 488.7,176.8 495.1,164.6 501.5,148.4 506.8,136.4 512.2,127.3 518.6,125.3 524.0,110.9 530.3,109.2 535.7,130.0 543.0,133.0 548.4,149.4 553.8,151.8 559.3,120.5 565.6,117.2 571.9,108.9 577.3,69.0 582.8,97.0 590.0,75.2" fill="none" stroke="#4b3f6b" stroke-width="3.5" stroke-linejoin="round"/>
+        <text x="600" y="82.2" font-size="22" font-weight="600" fill="#4b3f6b">$673</text>
+        <text x="600" y="158.6" font-size="22" fill="#666">$510</text>
+        <text x="68" y="128.2" font-size="20" fill="#4b3f6b">Trade on the score</text>
+        <text x="68" y="156.2" font-size="20" fill="#666">Hold QQQ</text></svg>
+      <ul class="finds">
+        <li>Reproduced to the cent: $673.29 vs $509.89<span>18.2% vs 15.4% a year, 60 periods, no trading costs</span></li>
+        <li>The edge comes from 2022<span>On 15 Dec 2021 the strategy was behind: $510 vs $710</span></li>
+        <li>Shorts were right 7 of 16 times<span>Longs: 38 of 44</span></li>
+        <li>The paper's code skips Mar–Apr 2020<span>Trading the next day instead: $1,040 vs $534</span></li>
+      </ul>
+    </div>
+    <p class="src">Source: Shah et al. (2023), Figure 2; our analysis/recompute.py. The paper's “673%” is the value of $100 (a 573% return)</p>
+  </section>
+
+  <!-- 15. Close -->
+  <section class="slide lav">
+    <h2 style="max-width:900px">Fed words can be measured, and they line up with prices and markets</h2>
+    <ul class="finds gap-l" style="max-width:980px">
+      <li>RoBERTa-large reads Fed tone at 0.72, above dictionary rules (0.50) and ChatGPT (0.59)</li>
+      <li>The score tracks inflation (0.81 under Powell) and stock returns</li>
+      <li>Suhani: +0.1 in the minutes' score goes with a 1-year Treasury yield about 0.52 points higher</li>
+      <li>Limits: three text sources, text only, no trading costs, association rather than cause</li>
+    </ul>
+    <p class="src" style="font-size:24px;color:var(--ink)">Thank you. Questions?</p>
+  </section>
+
+  <!-- B1 -->
+  <section class="slide" data-num="B1">
+    <h2>Table 5 in full: weighted F1, mean of 3 seeds</h2>
+    <table class="dense gap-m">
+      <tr><th class="l">Model</th><th>MM</th><th>MM-S</th><th>PC</th><th>PC-S</th><th>SP</th><th>SP-S</th><th>Combined</th><th>Comb.-S</th></tr>
+      <tr><td>Rule-based</td><td>0.5216</td><td>0.5200</td><td>0.4927</td><td>0.5114</td><td>0.5449</td><td>0.5388</td><td>0.4966</td><td>0.5165</td></tr>
+      <tr><td>LSTM</td><td>0.4982</td><td>0.5192</td><td>0.3373</td><td>0.2877</td><td>0.4828</td><td>0.5352</td><td>0.4917</td><td>0.5247</td></tr>
+      <tr><td>Bi-LSTM</td><td>0.4906</td><td>0.5175</td><td>0.3321</td><td>0.3186</td><td>0.5296</td><td>0.5106</td><td>0.5387</td><td>0.5089</td></tr>
+      <tr><td>BERT-base</td><td>0.5889</td><td>0.6115</td><td>0.4676</td><td>0.5227</td><td>0.6151</td><td>0.6007</td><td>0.6310</td><td>0.6360</td></tr>
+      <tr><td>FinBERT-base</td><td>0.6173</td><td>0.6486</td><td>0.4631</td><td>0.5452</td><td>0.6595</td><td>0.6291</td><td>0.6325</td><td>0.6304</td></tr>
+      <tr><td>FLANG-BERT-base</td><td>0.6334</td><td>0.6360</td><td>0.4647</td><td>0.5132</td><td>0.6412</td><td>0.6355</td><td>0.6307</td><td>0.6443</td></tr>
+      <tr><td>FLANG-RoBERTa-base</td><td>0.6446</td><td>0.6854</td><td>0.4995</td><td>0.4666</td><td>0.6745</td><td>0.5561</td><td>0.6618</td><td>0.6348</td></tr>
+      <tr><td>RoBERTa-base</td><td>0.6741</td><td>0.6752</td><td>0.5371</td><td>0.5527</td><td>0.6885</td><td>0.6725</td><td>0.6755</td><td>0.6981</td></tr>
+      <tr><td>BERT-large</td><td>0.6843</td><td>0.6560</td><td>0.4013</td><td>0.5231</td><td>0.6208</td><td>0.6434</td><td>0.6579</td><td>0.6619</td></tr>
+      <tr class="hi"><td>RoBERTa-large</td><td>0.7150</td><td>0.7128</td><td>0.5517</td><td>0.5346</td><td>0.7169</td><td>0.7049</td><td>0.7171</td><td>0.7113</td></tr>
+      <tr><td>ChatGPT-3.5, zero-shot</td><td>0.5671</td><td>0.5997</td><td>0.4869</td><td>0.5222</td><td>0.6446</td><td>0.6120</td><td>0.5872</td><td>0.5868</td></tr>
+    </table>
+    <p class="src">MM minutes, PC press conferences, SP speeches; -S after sentence splitting. Source: Shah et al. (2023), Table 5</p>
+  </section>
+
+  <!-- B2 -->
+  <section class="slide" data-num="B2">
+    <h2>Table 6 in full: score vs next CPI and PPI</h2>
+    <table class="gap-m">
+      <tr><th class="l">Sample</th><th>CPI r</th><th>p-value</th><th>PPI r</th><th>p-value</th><th>Avg delay, days</th></tr>
+      <tr><td>Minutes, full sample 1996–2022</td><td>0.54</td><td>1.2e-17</td><td>0.45</td><td>4.1e-12</td><td>29.78</td></tr>
+      <tr><td>Greenspan 1996–2006</td><td>0.46</td><td>2.0e-5</td><td>0.42</td><td>8.4e-5</td><td>44.15</td></tr>
+      <tr><td>Bernanke 2006–2014</td><td>0.51</td><td>1.9e-5</td><td>0.40</td><td>1.0e-3</td><td>20.97</td></tr>
+      <tr><td>Yellen 2014–2018</td><td>0.55</td><td>1.2e-3</td><td>0.57</td><td>6.2e-4</td><td>21.00</td></tr>
+      <tr class="hi"><td>Powell 2018–2022</td><td>0.81</td><td>8.4e-10</td><td>0.71</td><td>9.9e-7</td><td>21.13</td></tr>
+      <tr><td>Speeches 1996–2022</td><td>0.58</td><td>2.6e-19</td><td>0.39</td><td>1.2e-8</td><td>0</td></tr>
+      <tr><td>Press conferences 2011–2022</td><td>0.78</td><td>6.3e-14</td><td>0.68</td><td>8.6e-10</td><td>0</td></tr>
+    </table>
+    <p class="src">Delay = days from meeting to release of the minutes. Source: Shah et al. (2023), Table 6; minutes rows recomputed by us</p>
+  </section>
+
+  <!-- B3 -->
+  <section class="slide" data-num="B3">
+    <h2>The strategy led early, fell behind by 2021, and won in 2022</h2>
+    <table class="gap-m" style="max-width:820px">
+      <tr><th class="l">Last press conference of</th><th>Strategy</th><th>Hold QQQ</th></tr>
+      <tr><td>2011</td><td>$118.83</td><td>$102.85</td></tr>
+      <tr><td>2013</td><td>$182.11</td><td>$157.63</td></tr>
+      <tr><td>2016</td><td>$275.93</td><td>$238.84</td></tr>
+      <tr><td>2018</td><td>$301.10</td><td>$304.83</td></tr>
+      <tr><td>2020</td><td>$561.85</td><td>$568.81</td></tr>
+      <tr><td>2021 (after the Dec 15 call)</td><td>$576.40</td><td>$616.54</td></tr>
+      <tr class="hi"><td>21 Sep 2022</td><td>$673.29</td><td>$509.89</td></tr>
+    </table>
+    <p class="src">Value of $100 invested on 27 Apr 2011, after the period that starts at that conference. Source: our recompute</p>
+  </section>
+
+  <!-- B4 -->
+  <section class="slide" data-num="B4">
+    <h2>The keyword dictionary behind the filter and the rule baseline</h2>
+    <table class="gap-m dense">
+      <tr><th class="l">Panel</th><th class="l">Words</th></tr>
+      <tr><td>A1</td><td class="l">inflation expectation, interest rate, bank rate, fund rate, price, economic activity, inflation, employment</td></tr>
+      <tr><td>A2</td><td class="l">anchor, cut, subdue, decline, decrease, reduce, low, drop, fall, fell, decelerate, slow, pause, pausing, stable, non-accelerating, downward, tighten</td></tr>
+      <tr><td>B1</td><td class="l">unemployment, growth, exchange rate, productivity, deficit, demand, job market, monetary policy</td></tr>
+      <tr><td>B2</td><td class="l">ease, easing, rise, rising, increase, expand, improve, strong, upward, raise, high, rapid</td></tr>
+      <tr><td>C</td><td class="l">weren't, were not, wasn't, was not, did not, didn't, do not, don't, will not, won't</td></tr>
+    </table>
+    <p class="body gap-m" style="font-size:22px">Filter: keep a sentence with any A1 or B1 word. Rule: dovish if A1+A2 or B1+B2; hawkish if A1+B2 or A2+B1; a C word flips the label.</p>
+    <p class="src">Source: Shah et al. (2023), Table 1, from Gorodnichenko et al. (2021)</p>
+  </section>
+
+  <!-- B5 -->
+  <section class="slide" data-num="B5">
+    <h2>Sentiment is not stance</h2>
+    <div class="hbars" style="grid-template-columns:420px 1fr 64px;margin-top:64px">
+      <span class="lab">FinBERT sentiment, mapped to dovish / hawkish</span><div class="track"><div class="fill" style="width:42.54%"></div></div><span class="val">0.43</span>
+      <span class="lab">Rule-based dictionary</span><div class="track"><div class="fill" style="width:49.66%"></div></div><span class="val">0.50</span>
+      <span class="lab hi">RoBERTa-large, fine-tuned</span><div class="track"><div class="fill hi" style="width:71.71%"></div></div><span class="val hi">0.72</span>
+    </div>
+    <p class="body gap-l">“Employment increased” and “inflation increased” are both positive to a sentiment model. Only one of them is good news for the economy.</p>
+    <p class="src">Weighted F1, all documents combined. Source: Shah et al. (2023), Table 5 and Appendix A (Table 8)</p>
+  </section>
+
+</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  slides.forEach((s, i) => { if (i) s.insertAdjacentHTML('beforeend', `<span class="num">${s.dataset.num || i + 1}</span>`); });
+  let cur = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+  const show = () => { slides.forEach((s, i) => s.classList.toggle('on', i === cur)); try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {} };
+  const go = d => { cur = Math.min(Math.max(cur + d, 0), slides.length - 1); show(); };
+  addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) go(1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
+    if (e.key === 'Home') { cur = 0; show(); }
+    if (e.key === 'End') { cur = slides.length - 1; show(); }
+  });
+  addEventListener('click', e => { if (!e.target.closest('a')) go(1); });
+  const fit = () => { const k = Math.min(innerWidth / 1280, innerHeight / 720) * 0.96; document.getElementById('stage').style.transform = `scale(${k})`; };
+  addEventListener('resize', fit); fit(); show();
+  addEventListener('DOMContentLoaded', () => renderMathInElement(document.body, {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }]
+  }));
+</script>
+</body>
+</html>
