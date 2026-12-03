@@ -12,13 +12,13 @@
   /* One family, two weights (400, 600). Sizes: 60 display, 40 headline, 24 body, 18 small. */
   :root {
     --ink: #1a1a1a;
-    --soft: #666;
+    --soft: #1a1a1a;
     --line: #e6e6e6;
     --bar: #d6d6db;
     --lav: #d8ccf3;
     --lav-ink: #4b3f6b;
-    --hawk: #b4442f;
-    --dove: #2f6f9f;
+    --hawk: #1a1a1a;
+    --dove: #1a1a1a;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #ededea; }
@@ -68,14 +68,11 @@
   .title .meta { font-size: 32px; font-weight: 600; }
   .prob .photo { width: 32%; position: relative; }
   .prob .text { justify-content: flex-start; padding: 64px 56px 72px 80px; }
-  .prob .cap { position: absolute; left: 0; bottom: 0; font-size: 18px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
-  .prob .q { font-size: 28px; line-height: 1.45; margin-top: 20px; }
-  .defs { display: grid; grid-template-columns: 112px 1fr; column-gap: 20px; row-gap: 22px; margin-top: 32px; align-items: start; }
-  .defs dt { font-size: 18px; font-weight: 600; color: var(--lav-ink); text-transform: uppercase; letter-spacing: .04em; padding-top: 4px; }
-  .defs dd { font-size: 22px; line-height: 1.35; }
-  .defs .chain { font-size: 18px; color: var(--soft); margin-top: 6px; }
-  .prob th { font-size: 16px; padding: 4px 12px; } .prob td { font-size: 20px; padding: 4px 12px; }
-  .prob .katex { font-size: 1.3em; }
+  .prob .cap { position: absolute; left: 0; right: 0; bottom: 0; font-size: 22px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
+  .prob .q { font-size: 22px; line-height: 1.45; margin-top: 20px; }
+  .prob .d { font-size: 22px; line-height: 1.4; margin-top: 24px; }
+  .prob table { margin-top: 12px; width: auto; align-self: flex-start; } .split .num { color: #fff; bottom: 8px; right: 24px; font-size: 22px; } .prob td, .prob th { padding: 4px 16px; font-size: 22px; }
+  .prob .katex { font-size: 1em; }
   .title .meta span { display: block; font-size: 22px; font-weight: 400; color: var(--lav-ink); }
 
   /* Three labels */
@@ -195,21 +192,15 @@
     <div class="text">
       <h2>The problem</h2>
       <p class="q"><mark>Which way does a Fed sentence point the interest rate, and does that tone tell us anything about markets?</mark></p>
-      <dl class="defs">
-        <dt>1 Rate</dt>
-        <dd>Federal funds rate: the overnight rate at which US banks lend to each other, set by the Fed.
-          <p class="chain">Rate up → borrowing costs more → less spending → prices rise more slowly</p></dd>
-        <dt>2 Stance</dt>
-        <dd><table>
-          <tr><th>Label</th><th class="l">Rate</th><th class="l">Typical reason</th></tr>
-          <tr><td class="hawk">Hawkish</td><td class="l">up</td><td class="l">fight inflation</td></tr>
-          <tr><td class="dove">Dovish</td><td class="l">down</td><td class="l">support jobs</td></tr>
-          <tr><td>Neutral</td><td class="l">no signal</td><td class="l">mixed or off-topic</td></tr>
-        </table></dd>
-        <dt>3 Score</dt>
-        <dd>\(P_c=\frac{TP_c}{TP_c+FP_c}\qquad R_c=\frac{TP_c}{TP_c+FN_c}\qquad \mathrm{F1}_c=\frac{2P_cR_c}{P_c+R_c}\)<span style="display:block;margin-top:12px">\(\mathrm{F1}_w=\sum_c\frac{n_c}{n}\,\mathrm{F1}_c\)</span>
-          <p class="chain">From 0 (nothing right) to 1 (every sentence right). Derivation: Appendix D8</p></dd>
-      </dl>
+    <p class="d"><b>Rate.</b> The federal funds rate, set by the Fed. Raising it makes borrowing dearer, so people spend less and prices rise more slowly.</p>
+    <p class="d"><b>Stance.</b> Which way a sentence points that rate.</p>
+    <table>
+      <tr><th class="l">Label</th><th class="l">Rate</th></tr>
+      <tr><td class="l">Hawkish</td><td class="l">up</td></tr>
+      <tr><td class="l">Dovish</td><td class="l">down</td></tr>
+      <tr><td class="l">Neutral</td><td class="l">no signal</td></tr>
+    </table>
+    <p class="d"><b>Score.</b> Weighted F1, from 0 (nothing right) to 1 (all right): \(\mathrm{F1}_w=\sum_c \frac{n_c}{n}\,\mathrm{F1}_c\)</p>
     </div>
     <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Marriner_S._Eccles_Federal_Reserve_Board_Building.jpg?width=900')"><span class="cap">The Federal Reserve, Washington, D.C.</span></div>
   </section>
@@ -386,10 +377,10 @@
       <circle cx="544" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
       <circle cx="948" cy="40" r="9" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
       <text x="140" y="80" font-size="20" text-anchor="middle">Press conference k</text>
-      <text x="140" y="104" font-size="18" text-anchor="middle" fill="#666">read the score, pick long or short</text>
+      <text x="140" y="104" font-size="18" text-anchor="middle" fill="#1a1a1a">read the score, pick long or short</text>
       <text x="342" y="26" font-size="20" text-anchor="middle">hold QQQ long or short</text>
       <text x="544" y="80" font-size="20" text-anchor="middle">Press conference k+1</text>
-      <text x="544" y="104" font-size="18" text-anchor="middle" fill="#666">read the new score, decide again</text>
+      <text x="544" y="104" font-size="18" text-anchor="middle" fill="#1a1a1a">read the new score, decide again</text>
       <text x="746" y="26" font-size="20" text-anchor="middle">hold</text>
       <text x="948" y="80" font-size="20" text-anchor="middle">Press conference k+2</text>
     </svg>
@@ -417,27 +408,27 @@
     <h2>$100 became $673, against $510 for holding QQQ</h2>
     <div class="cols" style="grid-template-columns:680px 1fr;gap:48px;margin-top:28px">
       <svg width="680" height="430" viewBox="0 0 680 430"><line x1="52" y1="390.0" x2="590" y2="390.0" stroke="#1a1a1a"/>
-        <text x="44" y="396.0" font-size="18" fill="#666" text-anchor="end">$0</text>
+        <text x="44" y="396.0" font-size="18" fill="#1a1a1a" text-anchor="end">$0</text>
         <line x1="52" y1="296.5" x2="590" y2="296.5" stroke="#e6e6e6"/>
-        <text x="44" y="302.5" font-size="18" fill="#666" text-anchor="end">$200</text>
+        <text x="44" y="302.5" font-size="18" fill="#1a1a1a" text-anchor="end">$200</text>
         <line x1="52" y1="203.0" x2="590" y2="203.0" stroke="#e6e6e6"/>
-        <text x="44" y="209.0" font-size="18" fill="#666" text-anchor="end">$400</text>
+        <text x="44" y="209.0" font-size="18" fill="#1a1a1a" text-anchor="end">$400</text>
         <line x1="52" y1="109.5" x2="590" y2="109.5" stroke="#e6e6e6"/>
-        <text x="44" y="115.5" font-size="18" fill="#666" text-anchor="end">$600</text>
+        <text x="44" y="115.5" font-size="18" fill="#1a1a1a" text-anchor="end">$600</text>
         <line x1="52" y1="16.0" x2="590" y2="16.0" stroke="#e6e6e6"/>
-        <text x="44" y="22.0" font-size="18" fill="#666" text-anchor="end">$800</text>
-        <text x="84.2" y="418" font-size="18" fill="#666" text-anchor="middle">2012</text>
-        <text x="178.6" y="418" font-size="18" fill="#666" text-anchor="middle">2014</text>
-        <text x="272.9" y="418" font-size="18" fill="#666" text-anchor="middle">2016</text>
-        <text x="367.3" y="418" font-size="18" fill="#666" text-anchor="middle">2018</text>
-        <text x="461.6" y="418" font-size="18" fill="#666" text-anchor="middle">2020</text>
-        <text x="556.0" y="418" font-size="18" fill="#666" text-anchor="middle">2022</text>
+        <text x="44" y="22.0" font-size="18" fill="#1a1a1a" text-anchor="end">$800</text>
+        <text x="84.2" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2012</text>
+        <text x="178.6" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2014</text>
+        <text x="272.9" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2016</text>
+        <text x="367.3" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2018</text>
+        <text x="461.6" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2020</text>
+        <text x="556.0" y="418" font-size="18" fill="#1a1a1a" text-anchor="middle">2022</text>
         <polyline points="52.0,343.2 59.2,346.6 76.4,344.9 87.3,341.9 99.0,337.0 106.3,338.6 117.2,334.4 128.9,337.3 141.5,334.5 153.3,331.2 165.0,325.8 176.8,320.0 188.5,316.3 200.3,313.7 212.0,308.1 223.8,306.1 235.6,300.7 247.3,299.5 259.2,300.9 270.8,295.0 282.6,300.1 294.3,299.7 307.0,290.4 317.8,288.7 329.6,278.3 341.3,271.6 354.0,266.3 364.9,257.2 377.5,247.4 388.4,239.8 401.9,232.0 412.8,257.5 418.2,247.5 424.5,235.1 430.0,227.2 436.3,228.8 441.7,225.0 448.0,223.7 453.5,219.5 458.9,212.6 465.2,197.6 477.0,208.3 482.4,185.8 488.7,174.1 495.1,161.8 501.5,145.4 506.8,133.2 512.2,124.1 518.6,122.0 524.0,107.4 530.3,105.8 535.7,84.7 543.0,81.3 548.4,61.5 553.8,58.3 559.3,101.8 565.6,105.3 571.9,114.0 577.3,153.1 582.8,132.5 590.0,151.6" fill="none" stroke="#9a9aa2" stroke-width="2.5"/>
         <polyline points="52.0,343.2 59.2,339.9 76.4,337.9 87.3,334.4 99.0,328.8 106.3,330.7 117.2,325.8 128.9,329.1 141.5,325.9 153.3,322.1 165.0,315.8 176.8,309.1 188.5,304.9 200.3,301.9 212.0,295.4 223.8,293.0 235.6,286.8 247.3,285.5 259.2,287.1 270.8,280.3 282.6,286.1 294.3,285.7 307.0,275.0 317.8,273.0 329.6,261.0 341.3,268.8 354.0,263.3 364.9,254.0 377.5,243.9 388.4,251.7 401.9,258.9 412.8,237.8 418.2,249.2 424.5,237.0 430.0,229.2 436.3,230.7 441.7,227.0 448.0,225.8 453.5,221.6 458.9,214.8 465.2,200.0 477.0,210.6 482.4,188.3 488.7,176.8 495.1,164.6 501.5,148.4 506.8,136.4 512.2,127.3 518.6,125.3 524.0,110.9 530.3,109.2 535.7,130.0 543.0,133.0 548.4,149.4 553.8,151.8 559.3,120.5 565.6,117.2 571.9,108.9 577.3,69.0 582.8,97.0 590.0,75.2" fill="none" stroke="#4b3f6b" stroke-width="3.5" stroke-linejoin="round"/>
         <text x="600" y="82.2" font-size="22" font-weight="600" fill="#4b3f6b">$673</text>
-        <text x="600" y="158.6" font-size="22" fill="#666">$510</text>
+        <text x="600" y="158.6" font-size="22" fill="#1a1a1a">$510</text>
         <text x="68" y="128.2" font-size="20" fill="#4b3f6b">Trade on the score</text>
-        <text x="68" y="156.2" font-size="20" fill="#666">Hold QQQ</text></svg>
+        <text x="68" y="156.2" font-size="20" fill="#1a1a1a">Hold QQQ</text></svg>
       <ul class="finds">
         <li>Reproduced to the cent: $673.29 vs $509.89<span>18.2% vs 15.4% a year, 60 periods, no trading costs</span></li>
         <li>The edge comes from 2022<span>On 15 Dec 2021 the strategy was behind: $510 vs $710</span></li>
