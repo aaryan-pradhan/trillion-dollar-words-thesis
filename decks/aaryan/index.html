@@ -74,6 +74,10 @@
   .prob .d { font-size: 22px; line-height: 1.45; margin-top: 14px; }
   .prob table { margin-top: 12px; width: auto; align-self: flex-start; } .split .num { color: #fff; bottom: 8px; right: 24px; font-size: 22px; } .prob td, .prob th { padding: 4px 16px; font-size: 22px; }
   .prob .katex { font-size: 1em; }
+  .old .text { justify-content: center; }
+  .old .new { width: 36%; background: var(--lav); padding: 64px 48px 72px; display: flex; flex-direction: column; justify-content: center; }
+  .old .new h3 { font-size: 22px; margin: 0; }
+  .old .num { color: var(--ink); }
   .title .meta span { display: block; font-size: 22px; font-weight: 400; color: var(--lav-ink); }
 
   /* Three labels */
@@ -192,8 +196,7 @@
   <section class="slide split prob">
     <div class="text">
       <h2>The problem</h2>
-      <p class="d"><b>Rate.</b> \(i\): federal funds rate. \(x\): demand gap. \(\pi\): inflation. \(\pi^e\): expected inflation. \(r^*\): neutral rate. \(\sigma,\kappa&gt;0\).<br>
-      \(\begin{aligned} x&amp;=-\sigma\,(i-\pi^e-r^*)\\ \pi&amp;=\pi^e+\kappa x=\pi^e-\sigma\kappa\,(i-\pi^e-r^*)\\ \tfrac{d\pi}{di}&amp;=-\sigma\kappa&lt;0 \end{aligned}\)</p>
+      <p class="d"><b>Rate.</b> The Fed's main tool is the federal funds rate, the overnight rate at which US banks lend to each other.<br>When the Fed raises it, all borrowing gets more expensive, people and firms spend less, and prices rise more slowly. That's how it fights inflation.<br>Cutting it does the opposite and supports jobs.</p>
     <p class="d"><b>Stance.</b> \(\mathcal{D}=\{(s_k,y_k)\}_{k=1}^{2480}\): sentence \(s_k\), human label \(y_k\in\{D,H,N\}\).</p>
     <table>
       <tbody><tr><th class="l">Human label \(y\)</th><td class="l">\(D\), dovish</td><td class="l">\(H\), hawkish</td><td class="l">\(N\), neutral</td></tr>
@@ -205,6 +208,29 @@
   </div>
   <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Chairman%20Jerome%20Powell%20answers%20reporters%27%20questions%20at%20the%20FOMC%20press%20conference%20%2855239092858%29.jpg?width=900');background-position:32% center"><span class="cap">FOMC press conference</span></div>
 </section>
+
+  <!-- 4. Old way -->
+  <section class="slide split prob old">
+    <div class="text">
+      <h2>The old way: sentiment</h2>
+      <p class="d"><b>Word list, 2021.</b> Gorodnichenko et al. \(A\): inflation, price, employment. \(B\): unemployment, growth, demand. \(\uparrow\): rise, increase. \(\downarrow\): fall, decline.<br>
+      \(\hat y=H\) if \((A,\uparrow)\) or \((B,\downarrow)\);\(\quad\hat y=D\) if \((A,\downarrow)\) or \((B,\uparrow)\);\(\quad\)else \(N\).</p>
+      <p class="d"><b>FinBERT.</b> \(g(s)\in\{+,0,-\}\): sentiment of sentence \(s\).<br>
+      \(\hat y=D\) if \(g=+\);\(\quad\hat y=H\) if \(g=-\);\(\quad\hat y=N\) if \(g=0\).</p>
+      <table>
+        <tbody><tr><th class="l">Sentence \(s\)</th><th class="l">\(y\)</th><th class="l">\(g\)</th><th class="l">\(\hat y\)</th></tr>
+        <tr><td class="l">Inflation is rising</td><td class="l">\(H\)</td><td class="l">\(-\)</td><td class="l">\(H\) ✓</td></tr>
+        <tr><td class="l">Unemployment is rising</td><td class="l">\(D\)</td><td class="l">\(-\)</td><td class="l">\(H\) ✗</td></tr>
+      </tbody></table>
+      <p class="d"><b>Score.</b> \(\mathrm{F1}_w\): word list 0.50, FinBERT 0.43.</p>
+    </div>
+    <div class="new">
+      <h3>New in the paper, 2023</h3>
+      <p class="d"><b>1. Data.</b> 2,480 FOMC sentences, labelled by humans for stance.</p>
+      <p class="d"><b>2. Model.</b> Fine-tune a language model on stance itself, not sentiment.</p>
+      <p class="d"><b>3. Measure.</b> Turn labels into a score \(M\); test it on CPI, PPI and a QQQ trade.</p>
+    </div>
+  </section>
 
   <!-- 4. Pipeline -->
   <section class="slide">
