@@ -588,9 +588,10 @@ fixing one missing price changes the result from $673 to $1,040. A real test
 would add costs, risk measures and more assets.
 
 **Q: What would shorting cost?**
-QQQ is cheap and easy to borrow; the bigger costs are the bid-ask spread on
-about 120 trades (in and out of 60 positions) and margin interest. The paper
-does not model them.
+Little. The position changes only 6 times in 60 periods (shorts come in
+runs: 2011, 2017, 2018, and 10 in a row from June 2021), so only 14 units of
+value are traded. At 10 basis points per unit the strategy ends at $663.92
+instead of $673.29. QQQ is cheap to borrow. The paper does not model costs.
 
 **Q: What does $M_i = 0$ mean, and why is it "long"?**
 Equal hawkish and dovish sentences. The paper's code goes long when

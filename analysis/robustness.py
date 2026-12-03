@@ -5,7 +5,9 @@ Needs only the standard library. Prints:
   1. hit rates: how often each side, and buy and hold, had the right sign;
   2. per-period volatility and maximum drawdown of both value paths;
   3. a permutation test: keep the 16 shorts but place them on random
-     periods, and count how often the result is at least the strategy's.
+     periods, and count how often the result is at least the strategy's;
+  4. trading costs: the position changes only a few times, so charge
+     10 basis points per unit of value traded (in, each flip twice, out).
 """
 import csv
 import random
@@ -63,5 +65,11 @@ for _ in range(draws):
     beat += grow(p)[-1] >= strat[-1]
 print(f"permutation test, {k} shorts on random periods: "
       f"{beat}/{draws} = {beat / draws:.4f} end at or above {strat[-1]:.2f}")
+
+flips = sum(a != b for a, b in zip(pos, pos[1:]))
+units = 1 + 2 * flips + 1
+cost = 0.999 ** units
+print(f"position changes {flips}; at 10 bp per unit traded ({units} units): "
+      f"strategy {strat[-1] * cost:.2f}, buy and hold {hold[-1] * 0.999 ** 2:.2f}")
 
 assert abs(strat[-1] - 673.29) < 0.01 and abs(hold[-1] - 509.89) < 0.01
