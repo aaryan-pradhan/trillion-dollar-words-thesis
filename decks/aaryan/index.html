@@ -229,9 +229,11 @@
       <p class="d"><b>1. Data.</b> 2,480 FOMC sentences, labelled by humans for stance.</p>
       <p class="d"><b>2. Model.</b> Fine-tune a language model on stance itself, not sentiment.</p>
       <p class="d"><b>3. Measure.</b> Turn labels into a score \(M\); trade QQQ on it.</p>
-      <h3 style="margin-top:32px">Ours</h3>
-      <p class="d"><b>4. Rebuild.</b> Recompute \(M\) and the trade from the released labels: $100 → $673, to the cent.</p>
-      <p class="d"><b>5. Explain.</b> Find where the gain comes from: longs right 38 of 44, shorts 7 of 16.</p>
+      <h3 style="margin-top:28px">Our plan</h3>
+      <p class="d"><b>4. Data.</b> Add FOMC text from 2023–2026; re-check hard labels.</p>
+      <p class="d"><b>5. Model.</b> Fine-tune a newer model; beat \(\mathrm{F1}_w=0.72\).</p>
+      <p class="d"><b>6. Level.</b> Turn \(M\) into a running stance level across meetings.</p>
+      <p class="d"><b>7. Trade.</b> Test the level on QQQ against the paper's $673.</p>
     </div>
   </section>
 
