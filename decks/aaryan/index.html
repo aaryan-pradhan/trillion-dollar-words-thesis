@@ -66,6 +66,16 @@
   .title .photo { position: relative; }
   .title .cap { position: absolute; left: 0; bottom: 0; font-size: 18px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
   .title .meta { font-size: 32px; font-weight: 600; }
+  .prob .photo { width: 32%; position: relative; }
+  .prob .text { justify-content: flex-start; padding: 64px 56px 72px 80px; }
+  .prob .cap { position: absolute; left: 0; bottom: 0; font-size: 18px; color: #fff; background: rgba(0,0,0,.6); padding: 6px 16px; }
+  .prob .q { font-size: 28px; line-height: 1.45; margin-top: 20px; }
+  .defs { display: grid; grid-template-columns: 112px 1fr; column-gap: 20px; row-gap: 22px; margin-top: 32px; align-items: start; }
+  .defs dt { font-size: 18px; font-weight: 600; color: var(--lav-ink); text-transform: uppercase; letter-spacing: .04em; padding-top: 4px; }
+  .defs dd { font-size: 22px; line-height: 1.35; }
+  .defs .chain { font-size: 18px; color: var(--soft); margin-top: 6px; }
+  .prob th { font-size: 16px; padding: 4px 12px; } .prob td { font-size: 20px; padding: 4px 12px; }
+  .prob .katex { font-size: 1.3em; }
   .title .meta span { display: block; font-size: 22px; font-weight: 400; color: var(--lav-ink); }
 
   /* Three labels */
@@ -180,19 +190,28 @@
     </div>
   </section>
 
-  <!-- 3. Labels -->
-  <section class="slide">
-    <h2>Every Fed sentence gets one of three labels</h2>
-    <div class="three">
-      <div><h3 class="hawk">Hawkish</h3><p class="means">Policy will tighten: higher rates, less money.</p>
-        <p class="ex">“Inflation remains well above our goal, and further increases in the target range may be appropriate.”</p></div>
-      <div><h3 class="dove">Dovish</h3><p class="means">Policy will ease: lower rates, more money.</p>
-        <p class="ex">“With unemployment rising, the Committee is prepared to lower the target range.”</p></div>
-      <div><h3>Neutral</h3><p class="means">No change, mixed, or not about policy.</p>
-        <p class="ex">“The Committee will meet again in March.”</p></div>
+  <!-- 3. Problem -->
+  <section class="slide split prob">
+    <div class="text">
+      <h2>The problem</h2>
+      <p class="q"><mark>Which way does a Fed sentence point the interest rate, and does that tone tell us anything about markets?</mark></p>
+      <dl class="defs">
+        <dt>1 Rate</dt>
+        <dd>Federal funds rate: the overnight rate at which US banks lend to each other, set by the Fed.
+          <p class="chain">Rate up → borrowing costs more → less spending → prices rise more slowly</p></dd>
+        <dt>2 Stance</dt>
+        <dd><table>
+          <tr><th>Label</th><th class="l">Rate</th><th class="l">Typical reason</th></tr>
+          <tr><td class="hawk">Hawkish</td><td class="l">up</td><td class="l">fight inflation</td></tr>
+          <tr><td class="dove">Dovish</td><td class="l">down</td><td class="l">support jobs</td></tr>
+          <tr><td>Neutral</td><td class="l">no signal</td><td class="l">mixed or off-topic</td></tr>
+        </table></dd>
+        <dt>3 Score</dt>
+        <dd>\(P_c=\frac{TP_c}{TP_c+FP_c}\qquad R_c=\frac{TP_c}{TP_c+FN_c}\qquad \mathrm{F1}_c=\frac{2P_cR_c}{P_c+R_c}\)<span style="display:block;margin-top:12px">\(\mathrm{F1}_w=\sum_c\frac{n_c}{n}\,\mathrm{F1}_c\)</span>
+          <p class="chain">From 0 (nothing right) to 1 (every sentence right). Derivation: Appendix D8</p></dd>
+      </dl>
     </div>
-    <p class="body gap-l">Ordinary sentiment models fail here: FinBERT's positive/negative model scores 0.43.</p>
-    <p class="src">Example sentences are ours, not Fed quotes. FinBERT result: Shah et al. (2023), Appendix A</p>
+    <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Marriner_S._Eccles_Federal_Reserve_Board_Building.jpg?width=900')"><span class="cap">The Federal Reserve, Washington, D.C.</span></div>
   </section>
 
   <!-- 4. Pipeline -->
