@@ -1,0 +1,77 @@
+\chapter{Reproducing our results}\label{app:reproduce}
+
+Every number in Chapters~\ref{ch:inflation} to~\ref{ch:trading} that is
+marked as our reproduction can be regenerated from public data with two
+commands, run from the root of the project repository.
+
+\section{Commands}
+
+\begin{verbatim}
+uv run analysis/recompute.py
+python3 analysis/robustness.py
+\end{verbatim}
+
+\noindent The first script declares its own dependencies (pandas, openpyxl,
+SciPy and yfinance), downloads all inputs, prints every recomputed number next
+to the value in the paper, writes the files in \texttt{analysis/out/}, and
+stops with an error if any number differs from the paper. The second uses only
+the Python standard library, reads \texttt{analysis/out/qqq\_trade.csv}, and
+prints the robustness checks of Section~\ref{sec:robust}.
+
+\section{Data sources}
+
+\begin{description}[leftmargin=1.5em]
+\item[Document scores.] The hawkishness score of each document, as released by
+the authors in the repository \texttt{gtfintechlab/fomc-hawkish-dovish} on
+GitHub (folder \texttt{data/market\_analysis\_data}), under the Creative
+Commons BY-NC 4.0 licence.
+\item[Consumer prices.] The CPI series CPIAUCSL in the vintage the authors
+saved in the same folder, so that later revisions do not change the result.
+\item[Producer prices.] The PPI series PPIACO from the Federal Reserve
+Economic Data service of the Federal Reserve Bank of St.\ Louis, since the
+authors did not save it.
+\item[Equity prices.] Daily prices of QQQ from Yahoo Finance, 1 April 2011 to
+30 September 2022, using the dividend-adjusted close.
+\end{description}
+
+\section{Undocumented details}
+
+Reproducing the paper exactly required the following choices, which we
+identified from the authors' released notebooks.
+
+\begin{enumerate}
+\item \textbf{Inflation pairing.} Each set of minutes is paired with the first
+monthly CPI or PPI observation dated on or after its release, transformed to
+the percentage change from the same month of the previous year.
+\item \textbf{Chair periods.} The Chair sub-samples are defined by the index of
+the meeting in the sorted list of minutes, not by calendar date: meetings 0 to
+80 for Greenspan, 81 to 144 for Bernanke, and so on.
+\item \textbf{QQQ prices.} The trade uses the adjusted close. The plain close,
+or yfinance with \texttt{auto\_adjust=True}, does not reproduce the reported
+values.
+\item \textbf{The zero threshold.} A score of exactly zero is treated as long.
+\item \textbf{Missing prices.} A conference on a non-trading day, such as the
+Sunday conference of 15 March 2020, has no price; in the authors' code the gap
+removes the neighbouring periods, leaving 60. Our variant that uses the next
+trading day's close is written to \texttt{analysis/out/qqq\_trade\_next\_day.csv}.
+\end{enumerate}
+
+\section{Output files}
+
+\begin{description}[leftmargin=1.5em]
+\item[\texttt{minutes\_score\_vs\_inflation.csv}] One row per set of minutes:
+release date, score, next CPI and next PPI. Used for Figure~\ref{fig:scatter}.
+\item[\texttt{qqq\_trade.csv}] One row per holding period: the conference date,
+its score, the position, the QQQ return and the two portfolio values.
+\item[\texttt{qqq\_trade\_next\_day.csv}] The same for the next-trading-day
+variant, with 62 periods.
+\item[\texttt{equity\_curve.csv}] The two portfolio values dated at the end of
+each holding period, starting at 100. Used for Figure~\ref{fig:equity}.
+\end{description}
+
+\section{What we did not reproduce}
+
+We did not retrain any classifier. The F1 scores of
+Chapter~\ref{ch:results} and Appendix~\ref{app:tables} are taken from the
+paper. Retraining RoBERTa-large with the authors' protocol is the first task of
+Strand B in Chapter~\ref{ch:plan}.

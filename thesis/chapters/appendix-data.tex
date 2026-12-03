@@ -1,0 +1,91 @@
+\chapter{Dictionary and annotation guide}\label{app:data}
+
+\section{The keyword dictionary}
+
+Table~\ref{tab:dictionary} reproduces the dictionary of
+\citet{gorodnichenko2023} as used by \citet{shah2023}. It serves two purposes.
+Panels A1 and B1 define the keyword filter of Section~\ref{sec:keywordfilter}:
+a sentence is kept if it contains any of their terms. All four panels and the
+negations of panel C define the rule-based baseline of Chapter~\ref{ch:models}.
+
+\begin{table}[ht]
+\centering
+\caption[The keyword dictionary]{The keyword dictionary. Source:
+\citet{shah2023}, Table~1, after \citet{gorodnichenko2023}.}
+\label{tab:dictionary}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Panel & Terms \\
+\midrule
+A1 & inflation expectation, interest rate, bank rate, fund rate, price, economic activity, inflation, employment \\
+A2 & anchor, cut, subdue, decline, decrease, reduce, low, drop, fall, fell, decelerate, slow, pause, pausing, stable, non-accelerating, downward, tighten \\
+B1 & unemployment, growth, exchange rate, productivity, deficit, demand, job market, monetary policy \\
+B2 & ease, easing, rise, rising, increase, expand, improve, strong, upward, raise, high, rapid \\
+C & weren't, were not, wasn't, was not, did not, didn't, do not, don't, will not, won't \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The rule-based classifier}
+
+Let $a_1,a_2,b_1,b_2,c$ indicate whether a sentence contains at least one term
+from panels A1, A2, B1, B2 and C. The rule is
+\[
+\text{label}=\begin{cases}
+\text{dovish} & \text{if } (a_1\wedge a_2)\vee(b_1\wedge b_2),\\
+\text{hawkish} & \text{if } (a_1\wedge b_2)\vee(a_2\wedge b_1),\\
+\text{neutral} & \text{otherwise},
+\end{cases}
+\]
+with the dovish and hawkish labels exchanged when $c$ holds. Two features of
+the dictionary deserve comment. First, \emph{tighten} appears in A2, the panel
+of decreasing words, so that ``\emph{labour markets tightened}'' combined with
+an A1 term is read as a decrease; this is a known oddity of the original
+dictionary and one reason for the rule's low score. Second, \emph{employment}
+is in A1 with prices while \emph{unemployment} is in B1 with activity, so that
+falling employment and rising unemployment both read as dovish, as they
+should.
+
+\section{The annotation guide}
+
+The annotation guide of \citet{shah2023}, Appendix~C.2 and Table~10, assigns
+each sentence to one of eight categories by its economic subject, and then
+labels it by the direction of change it describes. Table~\ref{tab:guide}
+condenses it. Where the guide gives no neutral case, a sentence in that
+category that describes no change is labelled neutral.
+
+\begin{table}[ht]
+\centering
+\caption[Summary of the annotation guide]{Summary of the annotation guide.
+Source: \citet{shah2023}, Table~10, condensed.}
+\label{tab:guide}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}XXX}
+\toprule
+Category & Dovish & Hawkish & Neutral \\
+\midrule
+Economic status & Inflation falls, unemployment rises, growth projected low & Inflation rises, unemployment falls, growth projected high, output above potential, slack falls & Unemployment or growth unchanged or sustained \\
+Dollar value change & The dollar appreciates & The dollar depreciates & -- \\
+Energy and house prices & Oil, energy or house prices fall & Oil, energy or house prices rise & -- \\
+Foreign nations & The US trade deficit falls & The US trade deficit rises & A foreign nation's own economic or trade policy \\
+Fed expectations, actions and assets & Subpar inflation or disinflation expected; Treasury spreads narrow; yields fall; bank reserves fall & High inflation expected; Treasury spreads widen; yields rise; TIPS value rises; bank reserves rise & -- \\
+Money supply & Money supply low, M2 rising, loan demand up & Money supply high, goods demand up, loan demand low & -- \\
+Key words and phrases & Stance ``accommodative''; focus on ``maximum employment'' & Focus on ``price stability'' and ``sustained growth'' & ``mixed'', ``moderate'', ``reaffirmed'' \\
+Labour & Productivity rises & Productivity falls & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two annotators labelled every sentence independently; disagreements were
+settled against the guide, and cases it did not cover were added to it.
+
+\section{The speech title filter}
+
+Speeches, unlike minutes and press conferences, carry a title, and many are
+not about monetary policy. \citet{shah2023} apply the same dictionary filter to
+the title: a speech is kept only if its title contains a term from panel A1
+or B1 of Table~\ref{tab:dictionary}. The rule is justified by its effect on
+the share of target sentences, shown in Table~\ref{tab:speechfilter}: files
+that pass the filter contain 62.01 target sentences on average, against 17.89
+for those that fail.
