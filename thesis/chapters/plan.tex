@@ -1,0 +1,108 @@
+\chapter{Plan for the next semester}\label{ch:plan}
+
+The first semester has established the dataset, the method and the evidence
+of \citet{shah2023}, reproduced their market analyses exactly, and identified
+where that evidence is strong and where it is fragile. The second semester
+turns each weakness identified in Chapter~\ref{ch:discussion} into a test.
+The work is organised in four strands, ordered from the most to the least
+certain to succeed.
+
+\section{Strand A: new data, 2023--2026}
+
+\paragraph{Goal.} Extend the corpus from October 2022 to the end of 2026,
+covering the end of the tightening cycle in 2023, the long pause, and the
+easing cycle from September 2024.
+
+\paragraph{Method.} Collect minutes, press-conference transcripts and
+speeches from the Federal Reserve website for the new period, and apply the
+same title filter, keyword filter and sampling rule (Chapter~\ref{ch:data}).
+Label a sample of new sentences by hand, both of us independently, following
+the authors' annotation guide, and measure our agreement against their 90.68\%.
+
+\paragraph{Why it matters.} Every test in this report used data that the
+authors had seen. The new period is a genuine out-of-sample test of every
+decision they made: the classifier, the score, the threshold and the trade.
+It also contains a turn from tightening to easing, which the trade has not
+yet faced.
+
+\section{Strand B: better classifiers}
+
+\paragraph{Fine-tuning.} Fine-tune RoBERTa-large on the authors' labels using
+their protocol, to confirm that we can reproduce an F1 of about 0.72, and then
+fine-tune newer open encoder models with the same protocol to test whether
+the score can be improved.
+
+\paragraph{Few-shot language models.} The zero-shot ChatGPT baseline of 2023
+scored 0.59. Current language models are substantially stronger, and a prompt
+that includes a handful of labelled examples, one per label and source, may
+close much of the gap to fine-tuning at a fraction of the effort. We will
+measure this on the authors' test splits so that the numbers are directly
+comparable.
+
+\paragraph{Why it matters.} If a few-shot model approaches the fine-tuned
+score, the method becomes cheap to extend to new central banks and new
+languages, which is where its value as a research tool lies.
+
+\section{Strand C: sharper econometrics}
+
+\paragraph{Does the score add information beyond inflation?} Compute the
+partial correlation between the score and the next inflation reading,
+controlling for the inflation rate known at the time of the meeting. If the
+correlation survives, the score anticipates inflation; if it vanishes, the
+score describes it (Chapter~\ref{ch:inflation}).
+
+\paragraph{Do markets react on the day?} Replace the regression in levels of
+Chapter~\ref{ch:yields} by a regression of the \emph{change} in yields on the
+release day on the score, or on its change since the previous document, and
+report standard errors robust to autocorrelation and heteroskedasticity
+\citep{newey1987}.
+
+\paragraph{A running stance level.} Each document's score measures that
+document alone. We will build a running index that updates with every new
+document, sentence by sentence, so that a speech between meetings can move it.
+We will test whether the running index predicts yield changes and equity
+returns better than the per-document score.
+
+\section{Strand D: a fair trading test}
+
+Re-run the QQQ test of Chapter~\ref{ch:trading} on 2023--2026 with every
+choice fixed in advance: the threshold of zero, the asset, the holding period
+and the treatment of conferences that fall on non-trading days. Report
+returns net of costs, the Sharpe ratio and the maximum drawdown alongside the
+final value, and repeat the permutation test with blocks of consecutive
+periods to respect their dependence. As a second asset, test a two-year
+Treasury note fund, which on the evidence of Chapter~\ref{ch:yields} should
+respond most directly to the stance of the Committee.
+
+\section{Division of work and timeline}
+
+Table~\ref{tab:timeline} sets out the schedule. Strand A is shared.
+Continuing the division of the first semester, Aaryan leads the fine-tuning of
+newer encoders, the running index and the trading test; Suhani leads the
+few-shot language models, the inflation tests and the bond-market
+regressions.
+
+\begin{table}[ht]
+\centering
+\caption[Timeline for the next semester]{Timeline for the next semester.}
+\label{tab:timeline}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Month & Work \\
+\midrule
+January & Collect 2023--2026 documents; apply the filters; draw the sample. \\
+February & Label the new sample independently; measure agreement; reproduce RoBERTa-large fine-tuning. \\
+March & Fine-tune newer encoders; run few-shot language models; score all documents. \\
+April & Partial correlations; release-day yield regressions with Newey--West errors; running index. \\
+May & Out-of-sample trading test with costs and risk measures; write the final thesis. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Risks}
+
+Two risks could delay the plan. Hand-labelling is slow, and our agreement may
+fall below the authors'; we will limit the new sample to about 500 sentences
+and resolve disagreements against the guide, as they did. And fine-tuning a
+large model needs a GPU; we will use the institute's computing facilities, and
+if access is limited, the few-shot strand needs no training at all.

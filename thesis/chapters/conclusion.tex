@@ -1,0 +1,39 @@
+\chapter{Conclusion}\label{ch:conclusion}
+
+This report has studied whether the words of the Federal Reserve can be
+measured, and whether the measure means anything for the economy and for
+markets, building on the dataset and models of \citet{shah2023}.
+
+On measurement, the answer is yes, within limits. A RoBERTa-large model,
+pre-trained on a large general corpus and fine-tuned on 2,480 labelled
+sentences, classifies the stance of FOMC sentences with a weighted F1 of 0.72,
+against 0.50 for a keyword dictionary and 0.59 for a zero-shot language model.
+Neither prior knowledge of English nor exposure to the task's labels is
+sufficient alone; the combination is what works.
+
+On meaning, the evidence is consistent. Aggregated into a document score, the
+labels track inflation in every source and under every Chair, with a
+correlation that rises from 0.46 under Greenspan to 0.81 under Powell. They are
+associated with Treasury yields in the direction theory predicts, most strongly
+at the one-year horizon where forward guidance has most weight. And a rule
+that shorts technology stocks after hawkish press conferences turns \$100 into
+\$673.29 over 2011--2022, against \$509.89 for buying and holding, with short
+signals placed far better than chance.
+
+Our own contribution has been to test how much weight these results can
+bear. Every market result reproduces exactly from the released data. But the
+trading gain comes almost entirely from 2022; the strategy is right less often
+than the benchmark; one choice about a single missing price moves its result by
+more than half; and the inflation and yield tests measure association in
+levels, which a common economic cycle could produce. The evidence that the
+score measures stance is strong. The evidence that it tells markets something
+they did not already know is promising but not yet established.
+
+The plan for the next semester follows directly: test every result on new
+data from 2023 to 2026, with every choice fixed in advance; ask whether the
+score adds information beyond current inflation and whether markets react on
+the day; and see whether newer models can measure stance better and more
+cheaply. A measure of central bank stance that is accurate, cheap and
+validated out of sample would be a useful tool for researchers and investors
+alike, and for central banks, such as the Reserve Bank of India, that want to
+know how their own words are heard.

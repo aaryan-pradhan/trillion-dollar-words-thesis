@@ -1,0 +1,115 @@
+\chapter{Discussion and threats to validity}\label{ch:discussion}
+
+The preceding chapters answered each research question in turn. This chapter
+steps back and asks how far the evidence, taken together, supports the
+central claim of \citet{shah2023}: that a fine-tuned language model can
+measure the stance of FOMC communication, and that the measure is
+economically meaningful. We organise the discussion around the threats to
+each kind of validity.
+
+\section{What the evidence supports}
+
+Three independent pieces of evidence point the same way. The classifier
+reproduces human labels far better than older methods (Chapter~\ref{ch:results}).
+The score it produces rises and falls with inflation, the variable the Fed
+responds to (Chapter~\ref{ch:inflation}). And it is associated with Treasury
+yields and with equity returns in the directions economic theory predicts
+(Chapters~\ref{ch:yields} and~\ref{ch:trading}). None of these tests depends
+on the others, and a measure that captured noise rather than stance would be
+unlikely to pass all three. We regard the claim that the score measures stance
+as well supported.
+
+The claims about markets are weaker. The yield regressions show association
+in levels, and the trading result rests on a short period. These are
+reasonable first tests, but they are not yet evidence that markets respond to
+the words themselves, or that an investor could have profited in real time.
+
+\section{Construct validity: is the label the right label?}
+
+\paragraph{Sentence labels and document stance.} The classifier labels
+sentences, but the economic question concerns documents and, ultimately, the
+Committee's intended path of policy. The score $M_i$ weights every sentence
+equally, so a long passage describing past data counts as much as the
+sentence that announces the decision. Two documents with the same score can
+signal very different policy paths.
+
+\paragraph{Description and intent.} Many sentences labelled hawkish describe
+data (``\emph{Inflation remained elevated}'') rather than intentions
+(``\emph{further increases will be appropriate}''). The annotation guide
+treats both as hawkish, since both point to tightening. This is reasonable,
+but it means that part of the score is a restatement of public data, which
+helps explain why it tracks current inflation so closely.
+
+\paragraph{Human agreement as a ceiling.} The annotators agree on 90.68\% of
+sentences. With roughly one sentence in ten in dispute, a model F1 of 0.72
+is a substantial but not a complete achievement, and differences of one or
+two points between models are within the noise of the labels themselves.
+
+\section{Internal validity: could something else explain the results?}
+
+\paragraph{A common cause.} High inflation makes the Fed hawkish, raises
+yields and depresses growth stocks. A measure that simply tracked inflation
+would pass all three market tests without carrying any information beyond
+it. The partial-correlation and change-on-release-day tests planned in
+Chapter~\ref{ch:plan} are designed to separate the content of the words from
+the conditions they describe.
+
+\paragraph{Trending series.} Both yields and the score follow a long cycle
+over 1996--2022. Regressions in levels can show strong association between
+trending series even without any short-run link
+(Chapter~\ref{ch:yields}).
+
+\paragraph{Choices made with the whole sample in view.} The threshold of zero,
+the choice of QQQ and the holding period from one conference to the next were
+fixed by the authors after the period they test. The time-split test of the
+classifier (Chapter~\ref{ch:results}) protects the \emph{model} from
+look-ahead bias, but not the design of the trade. The sensitivity to a single
+missing price (Section~\ref{sec:gap}) shows how much such choices matter.
+
+\section{Statistical validity}
+
+\paragraph{Small samples.} The Powell-era correlation rests on 37 documents,
+and the trading result on 60 decisions, of which 16 are shorts and 10 of
+those fall in one run. Confidence intervals are correspondingly wide, and a
+single episode, the inflation surge of 2021--2022, carries much of the weight
+in both.
+
+\paragraph{Dependence.} Monthly inflation, daily yields and consecutive
+holding-period returns are all serially dependent. Classical $p$-values,
+which assume independent observations, overstate the strength of the evidence
+in Chapters~\ref{ch:inflation} and~\ref{ch:yields}, and the permutation test
+of Chapter~\ref{ch:trading} assumes exchangeable periods.
+
+\section{External validity: does it generalise?}
+
+\paragraph{Sources.} Only three sources are used. Congressional testimony,
+the Beige Book, the Summary of Economic Projections and the post-meeting
+statement itself are excluded, and the statement is the document markets
+read first.
+
+\paragraph{Modality.} Only text is used. \citet{gorodnichenko2023} show that
+the Chair's voice carries information beyond the words, so a text-only
+measure omits part of the signal in press conferences.
+
+\paragraph{Country and speakers.} The data cover one central bank. In 27
+years the FOMC had one female Chair, and the speeches come from a small group
+of officials, so the classifier may have learned the style of particular
+speakers. Whether it transfers to the European Central Bank, the Bank of
+England or the Reserve Bank of India is untested, and for the Reserve Bank
+of India in particular it is a natural extension for future work.
+
+\paragraph{Time.} The data end in October 2022. Language changes, and a
+model trained before a new regime, such as the easing cycle that began in
+2024, may label new phrases poorly.
+
+\section{Reproducibility}
+
+On the positive side, every downstream number we have checked reproduces
+exactly from the authors' released files and public market data: the
+inflation correlations, the average delays, and the trading values to the
+cent. The two undocumented details we needed, the adjusted close and the
+treatment of a Sunday conference, are recorded in
+Appendix~\ref{app:reproduce}. We did not retrain the classifier: with three
+seeds and a 48-run grid per model per dataset, that is beyond the scope of a
+first-semester project, a scope our supervisor agreed. The classification
+results are therefore taken from the paper.
