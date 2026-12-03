@@ -1,0 +1,164 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,width=0.92\textwidth}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepgfplotslibrary{dateplot}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[round,sort]{natbib}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% Same macros as appendix.tex, so derivations.tex compiles in both.
+\newcommand{\why}[1]{\hfill{\small\itshape #1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\LN}{LN}
+\DeclareMathOperator{\GELU}{GELU}
+\setlist[enumerate]{itemsep=2pt}
+\setlist[itemize]{itemsep=2pt}
+
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{lavink}{HTML}{4B3F6B}
+\definecolor{lav}{HTML}{D8CCF3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\headheight}{15pt}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Large\scshape Vinod Gupta School of Management\\[2pt]
+Indian Institute of Technology Kharagpur\par}
+\vspace{2.2cm}
+{\LARGE\bfseries Reading the Federal Reserve:\\[6pt]
+Measuring Monetary Policy Stance in Central Bank Text\\[6pt]
+and Its Link to Inflation, Treasury Yields and Equity Returns\par}
+\vspace{1.2cm}
+{\large A study built on \emph{Trillion Dollar Words}\\
+(Shah, Paturi and Chava, ACL 2023)\par}
+\vspace{2.2cm}
+{\large Master's thesis: first-semester report\par}
+\vspace{1.6cm}
+{\large\bfseries Aaryan Pradhan\par}
+{\large 22CH3FP25\par}
+\vspace{0.5cm}
+{\large\bfseries Suhani Singh\par}
+\vfill
+{\large December 2026\par}
+\end{titlepage}
+
+% ---------------------------------------------------------------- front matter
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Words spoken by the Federal Reserve move markets that are valued in the
+trillions of dollars, and a central question in monetary economics is how
+much of that information can be measured from the text itself. This report
+studies the hawkish--dovish classification task introduced by
+\citet{shah2023}, in which every sentence of Federal Open Market Committee
+(FOMC) communication is labelled as pointing towards tighter policy
+(hawkish), looser policy (dovish) or neither (neutral). We describe in full
+the construction of the corpus of 1,303 FOMC documents released between 1996
+and 2022, the dictionary filter that reduces it to 38,169 policy-relevant
+sentences, and the 2,480 hand-labelled sentences on which every model is
+trained and evaluated. We compare a keyword rule drawn from
+\citet{gorodnichenko2023}, two recurrent networks, a zero-shot large language
+model and eight pre-trained transformers, and explain why a fine-tuned
+RoBERTa-large \citep{liu2019} reaches the highest weighted F1 score (0.7171),
+against 0.4966 for the dictionary and 0.5872 for zero-shot ChatGPT.
+
+The sentence labels are then aggregated into a document-level hawkishness
+index, which we test against three outcomes. First, the index from the
+meeting minutes correlates with the next consumer price inflation reading at
+0.54 over the full sample and at 0.81 under Chair Powell. Second, regressions
+of Treasury yields on the index give positive, significant slopes for every
+source and maturity, largest at the one-year horizon. Third, a rule that
+holds the Nasdaq-100 fund QQQ long after a dovish press conference and short
+after a hawkish one turns \$100 into \$673.29, against \$509.89 for buy and
+hold.
+
+Our own contribution is an independent recomputation of the market analyses
+from the authors' released scores and public price data. Every value in the
+paper's inflation table and its trading figure is reproduced exactly. The
+recomputation also brings out four facts that the paper does not report: the
+reported ``673\%'' is the terminal value of \$100 (a 573\% return); the
+strategy was \emph{behind} buy and hold until December 2021 and earns its
+whole margin in 2022; its sign is right less often than that of buy and hold
+(45 of 60 periods against 47); and an eight-week gap during the 2020 crash,
+caused by a Sunday press conference, changes the result to \$1,040.21 when
+filled. A permutation test that keeps the number of short positions but
+places them at random beats the strategy in only 0.25\% of draws, so the
+\emph{timing} of the hawkish signals, rather than their accuracy on average,
+carries the result. We close with a research plan for the next semester: an
+extended 2023--2026 corpus, newer fine-tuned and few-shot models, a running
+policy-stance level, and yield regressions on release-day changes with
+heteroskedasticity- and autocorrelation-consistent standard errors.
+
+\vspace{1em}
+\noindent\textbf{Keywords:} central bank communication; monetary policy
+stance; FOMC; natural language processing; transformers; RoBERTa; text as
+data; Treasury yields; event study; trading strategy.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\input{chapters/introduction}
+\input{chapters/background}
+\input{chapters/data}
+\input{chapters/models}
+\input{chapters/results}
+\input{chapters/index-inflation}
+\input{chapters/yields}
+\input{chapters/trading}
+\input{chapters/discussion}
+\input{chapters/plan}
+\input{chapters/conclusion}
+
+\input{chapters/references}
+
+\appendix
+\input{chapters/appendix-data}
+\input{chapters/appendix-tables}
+\input{chapters/appendix-reproduce}
+
+\chapter{Mathematical derivations}\label{app:derivations}
+Every equation used in the main text is derived here, one step at a time.
+The reason for each step is printed on the right in italics. Assumptions are
+named before they are used, as A1, A2, \dots{} within each section, and hold
+only inside that section. Sections \ref{sec:embed}--\ref{sec:backprop} cover
+how a transformer pre-trained on general English is fine-tuned to read
+monetary policy stance; \ref{sec:grid}--\ref{sec:f1} cover how it is
+evaluated; \ref{sec:score}--\ref{sec:ols} cover the market analyses.
+\renewcommand{\thesection}{\thechapter\arabic{section}}
+\input{derivations}
+
+\end{document}
