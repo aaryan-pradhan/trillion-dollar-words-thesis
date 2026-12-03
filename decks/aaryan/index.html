@@ -217,8 +217,7 @@
   <section class="slide split prob old">
     <div class="text">
       <h2>The old way: sentiment</h2>
-      <p class="d"><b>Word list, 2021.</b> Gorodnichenko et al. \(A\): inflation, price, employment. \(B\): unemployment, growth, demand. \(\uparrow\): rise, increase. \(\downarrow\): fall, decline.<br>
-      \(\hat y=H\) if \((A,\uparrow)\) or \((B,\downarrow)\);\(\quad\hat y=D\) if \((A,\downarrow)\) or \((B,\uparrow)\);\(\quad\)else \(N\).</p>
+      <p class="d"><b>Word list, 2021.</b>&nbsp;The first is a word list from 2021, by Gorodnichenko and others: inflation rising is hawkish, unemployment rising is dovish.<br>Now split the words, and then use these as an input to a training ML model</p>
       <p class="d"><b>FinBERT.</b> \(g(s)\in\{+,0,-\}\): sentiment of sentence \(s\).<br>
       \(\hat y=D\) if \(g=+\);\(\quad\hat y=H\) if \(g=-\);\(\quad\hat y=N\) if \(g=0\).</p>
       <table>
