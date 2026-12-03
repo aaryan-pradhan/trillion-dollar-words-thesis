@@ -416,40 +416,6 @@
     </aside>
   </section>
 
-  <!-- 11. Inflation -->
-  <section class="slide">
-    <h2>Under Powell, Fed tone tracks inflation at 0.81</h2>
-    <div class="cols wide-left" style="gap:72px">
-      <div>
-        <div class="vbars">
-          <div class="col"><span class="v">0.46</span><div class="b" style="height:46%"></div></div>
-          <div class="col"><span class="v">0.51</span><div class="b" style="height:51%"></div></div>
-          <div class="col"><span class="v">0.55</span><div class="b" style="height:55%"></div></div>
-          <div class="col hi"><span class="v">0.81</span><div class="b" style="height:81%"></div></div>
-        </div>
-        <div class="vlabels">
-          <div>Greenspan<span>1996–2006</span></div>
-          <div>Bernanke<span>2006–2014</span></div>
-          <div>Yellen<span>2014–2018</span></div>
-          <div><b>Powell</b><span>2018–2022</span></div>
-        </div>
-      </div>
-      <div>
-        <p class="body">Correlation between the minutes' score and the next CPI reading.</p>
-        <div class="eq row" style="margin-top:24px">$$t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}\approx 8.3$$</div>
-        <p class="small gap-s">Powell: \(n=37\), \(r=0.8147\), \(p\approx 8\times10^{-10}\). Not luck.</p>
-        <p class="gap-m" style="font-size:22px"><b>We recomputed every value</b> from the paper's released scores and FRED data. All match.</p>
-      </div>
-    </div>
-    <p class="src">Pearson r with year-on-year CPI. Source: Shah et al. (2023), Table 6; our analysis/recompute.py. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Appendix D10</a></p>
-    <aside class="script">
-      Does this score mean anything? The paper checks it against inflation: it correlates the score of each set of minutes with the next CPI reading.
-      Under Greenspan the correlation is 0.46, under Bernanke 0.51, under Yellen 0.55, and under Powell 0.81.
-      With 37 meetings, the t statistic for Powell is about 8.3, so the p value is tiny. It is not luck.
-      We recomputed every value from the paper's released scores and FRED data, and all of them match.
-    </aside>
-  </section>
-
   <!-- 12. Trading rule -->
   <section class="slide">
     <h2>Trade the tone</h2>
@@ -547,16 +513,16 @@
     <h2 style="max-width:900px">Fed words can be measured, and they line up with prices and markets</h2>
     <ul class="finds gap-l" style="max-width:980px">
       <li>RoBERTa-large reads Fed tone at 0.72, above dictionary rules (0.50) and ChatGPT (0.59)</li>
-      <li>The score tracks inflation (0.81 under Powell) and stock returns</li>
-      <li>Suhani: +0.1 in the minutes' score goes with a 1-year Treasury yield about 0.52 points higher</li>
-      <li>Limits: three text sources, text only, no trading costs, association rather than cause</li>
+      <li>Trading QQQ on the tone: $100 became $673, against $510 for holding QQQ</li>
+      <li>Suhani: the tone tracks inflation (0.81 under Powell) and the 1-year Treasury yield</li>
+      <li>Next: Fed text from 2023–2026, a newer model, a running stance level, the same QQQ test</li>
     </ul>
     <p class="src" style="font-size:24px;color:var(--ink)">Thank you. Questions?</p>
     <aside class="script">
       To sum up: Fed words can be measured. RoBERTa-large reads Fed tone at 0.72, well above the word list at 0.50 and ChatGPT at 0.59.
-      The score tracks inflation, at 0.81 under Powell, and it lines up with stock returns.
-      Suhani's part adds bonds: a rise of 0.1 in the minutes' score goes with a one-year Treasury yield about 0.52 points higher.
-      The limits: three text sources, text only, no trading costs, and association rather than cause.
+      Trading QQQ on that tone turns 100 dollars into 673, against 510 for just holding it, though the edge comes from 2022.
+      Suhani will show that the tone also tracks inflation and bond yields.
+      Next, we follow our plan: add Fed text from 2023 to 2026 and re-check the hard labels, fine-tune a newer model, turn the score into a running stance level, and test that level on the same QQQ trade.
       Thank you. I am happy to take questions.
     </aside>
   </section>
@@ -582,27 +548,6 @@
     <aside class="script">
       Backup. This is Table 5 in full. Each column is a dataset: minutes, press conferences, speeches and all combined, each with and without splitting.
       RoBERTa-large is best in almost every column. Press conferences are the hardest, with the best scores near 0.55.
-    </aside>
-  </section>
-
-  <!-- B2 -->
-  <section class="slide" data-num="B2">
-    <h2>Table 6 in full: score vs next CPI and PPI</h2>
-    <table class="gap-m">
-      <tbody><tr><th class="l">Sample</th><th>CPI r</th><th>p-value</th><th>PPI r</th><th>p-value</th><th>Avg delay, days</th></tr>
-      <tr><td>Minutes, full sample 1996–2022</td><td>0.54</td><td>1.2e-17</td><td>0.45</td><td>4.1e-12</td><td>29.78</td></tr>
-      <tr><td>Greenspan 1996–2006</td><td>0.46</td><td>2.0e-5</td><td>0.42</td><td>8.4e-5</td><td>44.15</td></tr>
-      <tr><td>Bernanke 2006–2014</td><td>0.51</td><td>1.9e-5</td><td>0.40</td><td>1.0e-3</td><td>20.97</td></tr>
-      <tr><td>Yellen 2014–2018</td><td>0.55</td><td>1.2e-3</td><td>0.57</td><td>6.2e-4</td><td>21.00</td></tr>
-      <tr class="hi"><td>Powell 2018–2022</td><td>0.81</td><td>8.4e-10</td><td>0.71</td><td>9.9e-7</td><td>21.13</td></tr>
-      <tr><td>Speeches 1996–2022</td><td>0.58</td><td>2.6e-19</td><td>0.39</td><td>1.2e-8</td><td>0</td></tr>
-      <tr><td>Press conferences 2011–2022</td><td>0.78</td><td>6.3e-14</td><td>0.68</td><td>8.6e-10</td><td>0</td></tr>
-    </tbody></table>
-    <p class="src">Delay = days from meeting to release of the minutes. Source: Shah et al. (2023), Table 6; minutes rows recomputed by us</p>
-    <aside class="script">
-      Backup. This is Table 6 in full. Besides CPI, it also checks PPI, the prices producers get.
-      The pattern is the same: the link is strongest under Powell, 0.81 for CPI and 0.71 for PPI.
-      Speeches and press conferences have no delay, because they are public the same day. Minutes come out weeks after the meeting. We recomputed all the minutes rows.
     </aside>
   </section>
 
