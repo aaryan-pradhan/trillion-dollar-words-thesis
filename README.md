@@ -16,18 +16,24 @@ released scores.
 | [content/numbers.md](content/numbers.md) | Every number we use, with its source | Both decks, thesis |
 | [content/aaryan.md](content/aaryan.md) | Deck script, method and Q&A: data pipeline, RoBERTa-large, score, inflation, QQQ trade | Aaryan's deck; thesis chapters on data, model and market tests |
 | [content/suhani.md](content/suhani.md) | Deck script, method and Q&A: baselines, RoBERTa-base, Treasury regression | Suhani's deck; thesis chapters on baselines and bonds |
-| [thesis/appendix.tex](thesis/appendix.tex) | Step-by-step derivations of every equation on a slide | Thesis appendix |
+| [thesis/report.pdf](thesis/report.pdf) | The thesis report, 74 pages; source in [thesis/report.tex](thesis/report.tex) and [thesis/chapters/](thesis/chapters/) | Submission |
+| [thesis/derivations.tex](thesis/derivations.tex) | Step-by-step derivations of every equation on a slide | Report appendix; standalone via [thesis/appendix.tex](thesis/appendix.tex) |
 | [analysis/recompute.py](analysis/recompute.py) | Recomputes Table 6 (score vs CPI/PPI) and Figure 2 (QQQ trade) | Our contribution |
+| [analysis/robustness.py](analysis/robustness.py) | Hit rates, drawdown, permutation test and trading costs for the QQQ trade | Our contribution |
 
 ## Reproduce
 
 ```
 uv run analysis/recompute.py
+python3 analysis/robustness.py
 ```
 
 Downloads the paper's released scores, FRED inflation data and QQQ prices,
 prints every number next to the paper's value, writes `analysis/out/*.csv`,
-and fails if a number drifts from the paper.
+and fails if a number drifts from the paper. The second script needs only
+the standard library and writes `analysis/out/equity_curve.csv`.
+
+Build the report from `thesis/`: run `pdflatex report.tex` three times.
 
 ## Source
 
