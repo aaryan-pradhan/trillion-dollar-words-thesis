@@ -1,0 +1,231 @@
+\chapter{A trading test and its robustness}\label{ch:trading}
+
+The last test of \citet{shah2023} asks whether the hawkishness score carries
+information that an investor could have used (RQ5). This chapter describes
+the trading rule, reports our exact reproduction of its result, corrects how
+the result is stated, and then subjects it to four robustness checks of our
+own: the accuracy of its individual decisions, its risk, a permutation test
+of its timing, and its sensitivity to a single gap in the data and to trading
+costs.
+
+\section{The rule}
+
+The test uses press conferences only, because they are the only source made
+public on the day of the decision; the minutes appear at least three weeks
+later. The asset is QQQ, an exchange-traded fund that tracks the Nasdaq-100
+index of large technology and growth companies. Such companies are valued
+largely on cash flows expected far in the future, so their prices are
+especially sensitive to interest rates, and should fall when the Fed signals
+tightening.
+
+At the close of each press-conference day $k$, the strategy reads the score
+$M_k$ of that day's conference and takes a position until the close of the
+next press-conference day $k+1$:
+\[
+\text{position}_k=\begin{cases}
+-1\ (\text{short QQQ}) & \text{if } M_k>0,\\
++1\ (\text{long QQQ}) & \text{if } M_k\le0.
+\end{cases}
+\]
+With $r_k$ the return of QQQ over the holding period, measured from
+dividend-adjusted closing prices, the value of the portfolio evolves as
+\[
+V_{k+1}=V_k\,(1+\text{position}_k\cdot r_k),\qquad V_0=100,
+\]
+so a short position gains when QQQ falls (Section~\ref{sec:qqq}). The
+benchmark is to hold QQQ throughout, which sets every position to $+1$. The
+test runs from the first press conference on 27 April 2011 to
+21 September 2022. No trading costs are charged.
+
+\section{The reported result and a correction of units}
+
+\citet{shah2023} report a cumulative return of 673.29\% for the strategy
+against 509.89\% for buying and holding. Our reproduction from the released
+scores and Yahoo Finance prices matches both figures to the cent. It also
+shows that they are the \emph{values} of a portfolio that starts at 100, not
+percentage returns: \$100 grows to \$673.29 under the strategy and to \$509.89
+under buy and hold. The corresponding cumulative returns are 573.29\% and
+409.89\%. Over the 11.4 years of the test, the annualised returns are
+\[
+\left(\tfrac{673.29}{100}\right)^{1/11.4}-1\approx18.2\%
+\qquad\text{and}\qquad
+\left(\tfrac{509.89}{100}\right)^{1/11.4}-1\approx15.4\%.
+\]
+The strategy beats the benchmark by about 2.8 percentage points a year. The
+correction does not change the ranking; it states the result in the units an
+investor would use.
+
+Reproducing the figures to the cent required two details that the paper does
+not state. QQQ prices must be the dividend-adjusted close (``Adj Close''); the
+plain close does not reproduce the result. And the paper's code yields 60
+holding periods, not the 62 that the number of conferences suggests, because
+of a gap discussed in Section~\ref{sec:gap}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  date coordinates in=x, width=0.92\textwidth, height=7.2cm,
+  xticklabel={\year}, xtick={2012-01-01,2014-01-01,2016-01-01,2018-01-01,2020-01-01,2022-01-01},
+  xmin=2011-01-01, xmax=2022-12-31, ymin=50, ymax=760,
+  ylabel={Value of \$100}, tick label style={font=\small}, label style={font=\small},
+  legend style={at={(0.03,0.97)},anchor=north west,draw=none,font=\small},
+  axis x line*=bottom, axis y line*=left]
+\addplot[lavink, very thick, mark=none] table[col sep=comma, x=date, y=strategy] {../analysis/out/equity_curve.csv};
+\addplot[ink, dashed, thick, mark=none] table[col sep=comma, x=date, y=buyhold] {../analysis/out/equity_curve.csv};
+\legend{Strategy (\$673.29), Buy and hold (\$509.89)}
+\end{axis}
+\end{tikzpicture}
+\caption[Value of \$100 under the strategy and buy and hold]{Value of \$100
+under the strategy and under buy and hold, measured at each press conference,
+27 April 2011 to 21 September 2022. Source: our reproduction of
+\citet{shah2023}, Figure~2.}
+\label{fig:equity}
+\end{figure}
+
+\section{Where the gain comes from}
+
+Figure~\ref{fig:equity} shows that the strategy does \emph{not} lead for most
+of the sample. It is ahead from 2011 to early 2018; the two paths cross
+several times in 2018; buy and hold stays narrowly ahead from 2019 to mid-2021;
+and in the second half of 2021, when the score had already turned hawkish but
+QQQ kept rising, buy and hold pulls far ahead. Table~\ref{tab:yearend} gives
+the values at the end of each year.
+
+\begin{table}[ht]
+\centering
+\caption[Value of \$100 by year]{Value of \$100 after the holding period that
+starts at the last press conference of each year. Source: our reproduction.}
+\label{tab:yearend}
+\begin{tabular}{lrr}
+\toprule
+Year & Strategy & Buy and hold \\
+\midrule
+2011 & 118.83 & 102.85 \\
+2013 & 182.11 & 157.63 \\
+2016 & 275.93 & 238.84 \\
+2018 & 301.10 & 304.83 \\
+2020 & 561.85 & 568.81 \\
+2021 & 576.40 & 616.54 \\
+End, 21 Sep 2022 & \textbf{673.29} & 509.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The positions explain why. The 16 short positions are not spread evenly; they
+come in four runs: one period in April 2011, one in March 2017, four in 2018
+and ten in a row from June 2021 to July 2022. At the press conference of
+15 December 2021, the strategy stood at \$509.60 and buy and hold at \$709.53,
+so the strategy was \$200 \emph{behind}. Table~\ref{tab:2022} follows the next
+six periods, in which the Fed turned sharply hawkish and QQQ fell.
+
+\begin{table}[ht]
+\centering
+\caption[The trade in 2022]{The six holding periods from December 2021 to
+September 2022. ``Return'' is the return of QQQ from that conference to the
+next. Values are after the period. Source: our reproduction.}
+\label{tab:2022}
+\small
+\begin{tabular}{lrlrrr}
+\toprule
+Conference & Score & Position & QQQ return & Strategy & Buy and hold \\
+\midrule
+15 Dec 2021 & $+0.34$ & short & $-13.11\%$ & 576.40 & 616.54 \\
+26 Jan 2022 & $+0.40$ & short & $-1.23\%$ & 583.51 & 608.93 \\
+16 Mar 2022 & $+0.53$ & short & $-3.03\%$ & 601.19 & 590.48 \\
+4 May 2022 & $+0.28$ & short & $-14.20\%$ & 686.55 & 506.64 \\
+15 Jun 2022 & $+0.49$ & short & $+8.70\%$ & 626.83 & 550.71 \\
+27 Jul 2022 & $+0.45$ & short & $-7.41\%$ & 673.29 & 509.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Five of the six shorts were right, and the strategy moved from \$200 behind
+to \$163 ahead. The final period, from 27 July to 21 September 2022, contains
+the Jackson Hole speech of 26 August 2022 with which this report opens. The
+result of the whole test is, in substance, the result of 2022: a period in
+which the Federal Reserve raised rates faster than at any time in four decades,
+said so plainly, and technology stocks fell by about a third.
+
+\section{Robustness checks}\label{sec:robust}
+
+We add four checks that are not in the paper. All are computed from the
+reproduced positions and returns by \texttt{analysis/robustness.py}
+(Appendix~\ref{app:reproduce}), which uses only the Python standard library.
+
+\subsection{How often is each decision right?}
+
+Of the 44 long periods, QQQ rose in 38; of the 16 short periods, it fell in
+only 7. The strategy chose the right side in 45 of 60 periods. Buy and hold,
+which is always long, was right in 47 of 60, because QQQ rose in 47 periods.
+The strategy is therefore \emph{less} often right than the benchmark. It wins
+because its correct shorts came in periods of large falls, while its incorrect
+shorts came, on average, in periods of smaller rises. The gain depends on the
+size of a few moves rather than on frequent correct calls.
+
+\subsection{Risk}
+
+The standard deviation of the per-period return is 5.84\% for the strategy
+and 6.08\% for buy and hold, so the strategy is not riskier period by period.
+Its maximum drawdown, the largest fall from a previous peak measured at
+conference dates, is $-15.15\%$, against $-28.60\%$ for buy and hold. The
+drawdown of buy and hold occurs in 2022, exactly when the strategy was short.
+On a risk-adjusted basis the strategy therefore looks better, not worse, than
+its raw return suggests. Because values are observed only at press
+conferences, the true drawdowns of both strategies within periods would be
+larger.
+
+\subsection{A permutation test of timing}
+
+If the score carried no information, its 16 short signals would be no better
+placed than 16 periods chosen at random. We test this directly. Keeping the
+returns fixed, we place 16 short positions on randomly chosen periods, compute
+the final value, and repeat 100,000 times with the seed 5768. Only 252 of the
+100,000 random placements end at or above \$673.29, an empirical $p$-value of
+0.0025. The timing of the shorts is very unlikely to be luck.
+
+The test has a limitation that must be stated. It treats the 60 periods as
+exchangeable, so it ignores the fact that the real shorts come in runs and
+that returns in neighbouring periods are related. A random placement rarely
+puts ten shorts in a row, whereas a score that tracks a slow-moving variable
+such as inflation naturally does. The test therefore shows that the
+\emph{placement} of the shorts is non-random, which is consistent both with
+the score carrying information about returns and with the score simply
+tracking the inflation cycle that also drove the market in 2022.
+
+\subsection{One gap in the data}\label{sec:gap}
+
+On Sunday 15 March 2020, at the height of the COVID-19 market crash, the FOMC
+held an emergency press conference. There is no closing price on a Sunday,
+and in the paper's code the missing price spreads to the neighbouring periods,
+so both strategies sit in cash from 3 March to 29 April 2020. This explains
+the 60 periods. If instead each conference is matched to the close of the
+first trading day on or after it, no period is skipped and there are 62. The
+strategy then ends at \$1,040.21 against \$534.20 for buy and hold, because
+the conference of 3 March scores $+0.21$ (short through the crash) and that
+of 15 March scores $-0.41$ (long through the rebound). A single choice of how
+to treat one missing price changes the final value of the strategy by more
+than half. The result is sensitive to a handful of periods.
+
+\subsection{Trading costs}
+
+The paper charges no costs. Because the shorts come in runs, the position
+changes only six times in 60 periods. Charging 10 basis points per unit of
+value traded, on entry, twice at each change from long to short or back, and
+on exit, gives 14 units of trading and reduces the final value from \$673.29
+to \$663.92; buy and hold falls to \$508.87. Costs of this order do not
+change the conclusion. The cost of borrowing QQQ to sell short is also small,
+since it is among the most liquid funds in the market.
+
+\section{Answer to RQ5}
+
+A simple rule that shorts the Nasdaq-100 after hawkish press conferences
+turns \$100 into \$673.29 over 2011--2022, against \$509.89 for buying and
+holding, with a smaller drawdown, and with short signals placed far better
+than chance. The evidence that the score carries economically useful
+information is therefore real. It is also narrow. The gain comes almost
+entirely from 2022; the strategy is right less often than the benchmark; one
+data choice moves the result by \$367; and the threshold, the asset and the
+holding period were all chosen with the whole sample in view. A test on new
+data, with every choice fixed in advance, is the natural next step
+(Chapter~\ref{ch:plan}).
