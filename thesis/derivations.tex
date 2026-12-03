@@ -173,9 +173,8 @@ switched off at test time.
 
 \noindent\emph{Pre-training.}
 \begin{enumerate}
-\item For a masked position $i$, a vocabulary-sized output gives
-$p_\theta(\cdot\mid\tilde x)=\softmax(W_{\text{lm}}h_i)\in\R^{V}$.
-\why{one score per token in the vocabulary}
+\item For a masked position $i$, a vocabulary-sized output gives one score per token:
+\[p_\theta(\cdot\mid\tilde x)=\softmax(W_{\text{lm}}h_i)\in\R^{V}.\]
 \item The loss is the cross-entropy of \ref{sec:ce} with $V=50{,}265$ classes,
 averaged over $\mathcal M$. \why{\ref{sec:ce}, step 4, per masked token}
 \item Minimising it forces $h_i$ to encode what the context says about the
@@ -516,7 +515,7 @@ trading and borrowing costs (A2); one asset, one rule, 60 decisions; no Sharpe
 ratio or drawdown.
 
 % ---------------------------------------------------------------
-\section{Ordinary least squares (Suhani: Treasury yields)}\label{sec:ols}
+\section{Ordinary least squares (Treasury yields)}\label{sec:ols}
 
 \paragraph{Statements.}
 \[
