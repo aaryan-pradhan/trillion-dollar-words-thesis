@@ -167,6 +167,13 @@
   .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
   .mm svg { width: 100%; height: 100%; }
   .mm pre { display: none; }
+  .flow { display: grid; grid-template-columns: 1fr 26px 1fr 26px 1fr 26px 1fr; margin: 34px -40px 0; }
+  .flow .st { border: 2px solid var(--ink); padding: 12px 14px; font-size: 19px; line-height: 1.5; }
+  .flow .st p { margin: 0; }
+  .flow .st p.h { font-size: 21px; font-weight: 600; }
+  .flow .ar { align-self: center; text-align: center; font-size: 26px; }
+  .flow svg { display: block; width: 100%; height: auto; margin: 4px 0 6px; }
+  .slide p.final { text-align: center; font-size: 32px; margin: 30px 0 0; }
   .defs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; margin-top: 18px; }
   .defs p.d { margin: 0; font-size: 20px; line-height: 1.4; }
   .slide .f1t { font-size: 18px; line-height: 1.25; margin: 0; } .slide .f1t td, .slide .f1t th { padding: 3px 8px; white-space: nowrap; }
@@ -361,40 +368,66 @@
 
   <!-- 5b. Maths of the new model -->
   <section class="slide dense">
-    <h2>The mathematics of RoBERTa-large: attention as matrices</h2>
-    <div class="mm"><svg class="attn" viewBox="0 0 1300 290" role="img" aria-label="X times three matrices gives Q, K, V; Q times K transpose gives S; divide by 8 and softmax each row gives A; A times V gives Z">
-      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a1a1a"/></marker></defs>
-      <g fill="none" stroke="#1a1a1a" stroke-width="2">
-        <rect x="10" y="60" width="160" height="180" fill="#fff"/>
-        <rect x="340" y="60" width="40" height="180" fill="#fff"/><rect x="388" y="60" width="40" height="180" fill="#fff"/><rect x="436" y="60" width="40" height="180" fill="#fff"/>
-        <rect x="576" y="60" width="180" height="180" fill="#fff"/>
-        <rect x="940" y="60" width="180" height="180" fill="#d8ccf3"/>
-        <rect x="1208" y="60" width="40" height="180" fill="#d8ccf3"/>
-        <line x1="180" y1="150" x2="330" y2="150" marker-end="url(#ah)"/>
-        <line x1="486" y1="150" x2="566" y2="150" marker-end="url(#ah)"/>
-        <line x1="766" y1="150" x2="930" y2="150" marker-end="url(#ah)"/>
-        <line x1="1128" y1="150" x2="1198" y2="150" marker-end="url(#ah)"/>
-      </g>
-      <g font-family="Source Sans 3" font-size="24" fill="#1a1a1a" text-anchor="middle">
-        <g font-size="34" font-style="italic" font-weight="600"><text x="90" y="162">X</text><text x="360" y="162">Q</text><text x="408" y="162">K</text><text x="456" y="162">V</text><text x="666" y="162">S</text><text x="1030" y="162">A</text><text x="1228" y="162">Z</text></g>
-        <text x="90" y="42">the words</text><text x="408" y="42">query, key, value</text><text x="666" y="42">match scores</text><text x="1030" y="42">weights</text><text x="1228" y="42">new meaning</text>
-        <text x="90" y="275"><tspan font-style="italic">n</tspan> × 1,024</text><text x="408" y="275">each <tspan font-style="italic">n</tspan> × 64</text><text x="666" y="275"><tspan font-style="italic">n</tspan> × <tspan font-style="italic">n</tspan></text><text x="1030" y="275">rows add up to 1</text><text x="1228" y="275"><tspan font-style="italic">n</tspan> × 64</text>
-        <text x="255" y="136">× <tspan font-style="italic">W</tspan><tspan font-size="16" dy="6">Q</tspan><tspan dy="-6">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="16" dy="6">K</tspan><tspan dy="-6">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="16" dy="6">V</tspan></text>
-        <text x="526" y="136"><tspan font-style="italic">QK</tspan><tspan font-size="16" dy="-10">T</tspan></text>
-        <text x="848" y="136">÷ 8, softmax</text><text x="848" y="180">each row</text>
-        <text x="1163" y="136">× <tspan font-style="italic">V</tspan></text>
-      </g>
-    </svg></div>
-    <div class="how">
-      <p class="d"><b>1. Words in.</b> <i>X</i> has one row of 1,024 numbers per word. Three learned matrices turn each word into a query (what it looks for), a key (what it offers) and a value (what it hands over).</p>
-      <p class="d"><b>2. Match and weigh.</b> <i>QK</i><sup>T</sup> scores every pair of words. Dividing by 8 = √64 stops one word taking all the weight; softmax makes each row positive, adding up to 1.</p>
-      <p class="d"><b>3. Mix.</b> <i>Z</i> = softmax(<i>QK</i><sup>T</sup> / 8) <i>V</i> is each word's new meaning. “Increases” puts 0.45 on “inflation”: a rate rise, so hawkish.</p>
+    <h2>The mathematics of RoBERTa-large: attention, step by step</h2>
+    <div class="flow">
+      <div class="st">
+        <p class="h">1. Rows of <i>X</i></p>
+        <svg viewBox="0 0 270 180"><g stroke="#1a1a1a" stroke-width="1.5" fill="#fff"><rect x="20" y="45" width="100" height="80"/><rect x="146" y="35" width="26" height="100"/><rect x="200" y="45" width="26" height="80"/></g>
+          <g fill="#4b3f6b" opacity=".45"><rect x="20" y="77" width="100" height="14"/><rect x="200" y="77" width="26" height="14"/></g>
+          <g font-family="Source Sans 3" font-size="16" fill="#1a1a1a" text-anchor="middle"><text x="10" y="89" font-style="italic" font-size="19">i</text><text x="236" y="89" font-style="italic" text-anchor="start">i</text>
+          <text x="133" y="92" font-size="22">×</text><text x="186" y="92" font-size="22">=</text>
+          <g font-size="24" font-style="italic" font-weight="600"><text x="70" y="150">X</text><text x="159" y="155">W<tspan font-size="13" dy="4">Q</tspan></text><text x="213" y="150">Q</text></g>
+          <text x="70" y="172"><tspan font-style="italic">n</tspan>×1,024</text><text x="159" y="175">1,024×64</text><text x="213" y="172"><tspan font-style="italic">n</tspan>×64</text></g></svg>
+        <p><i>x<sub>i</sub></i> = row <i>i</i> of <i>X</i>, &nbsp;<i>i</i> = 1, …, <i>n</i></p>
+        <p><i>q<sub>i</sub></i> = <i>x<sub>i</sub>W</i><sub>Q</sub>, &nbsp;<i>k<sub>i</sub></i> = <i>x<sub>i</sub>W</i><sub>K</sub>, &nbsp;<i>v<sub>i</sub></i> = <i>x<sub>i</sub>W</i><sub>V</sub></p>
+        <p><i>Q</i> = <i>XW</i><sub>Q</sub>, &nbsp;<i>K</i> = <i>XW</i><sub>K</sub>, &nbsp;<i>V</i> = <i>XW</i><sub>V</sub></p>
+      </div>
+      <div class="ar">→</div>
+      <div class="st">
+        <p class="h">2. Scores <i>S</i> = <i>QK</i><sup>T</sup></p>
+        <svg viewBox="0 0 270 180"><g stroke="#1a1a1a" stroke-width="1.5" fill="#fff"><rect x="18" y="45" width="26" height="80"/><rect x="68" y="72" width="80" height="26"/><rect x="174" y="45" width="80" height="80"/></g>
+          <g fill="#4b3f6b" opacity=".45"><rect x="18" y="77" width="26" height="14"/><rect x="110" y="72" width="14" height="26"/></g><rect x="216" y="77" width="14" height="14" fill="#4b3f6b"/>
+          <g font-family="Source Sans 3" font-size="16" fill="#1a1a1a" text-anchor="middle"><text x="9" y="89" font-style="italic" font-size="19">i</text><text x="117" y="66" font-style="italic" font-size="19">j</text><text x="223" y="39" font-style="italic" font-size="19">j</text><text x="263" y="89" font-style="italic" font-size="19">i</text>
+          <text x="56" y="92" font-size="22">×</text><text x="161" y="92" font-size="22">=</text>
+          <g font-size="24" font-style="italic" font-weight="600"><text x="31" y="150">Q</text><text x="108" y="150">K<tspan font-size="13" dy="-8" font-style="normal">T</tspan></text><text x="214" y="150">S</text></g>
+          <text x="31" y="172"><tspan font-style="italic">n</tspan>×64</text><text x="108" y="172">64×<tspan font-style="italic">n</tspan></text><text x="214" y="172"><tspan font-style="italic">n</tspan>×<tspan font-style="italic">n</tspan></text></g></svg>
+        <p><i>s<sub>ij</sub></i> = <i>q<sub>i</sub></i> · <i>k<sub>j</sub></i> = Σ<sub><i>m</i>=1</sub><sup>64</sup> <i>q<sub>im</sub> k<sub>jm</sub></i></p>
+        <p>for every pair <i>i</i>, <i>j</i> = 1, …, <i>n</i></p>
+        <p><i>V</i> is not used here</p>
+      </div>
+      <div class="ar">→</div>
+      <div class="st">
+        <p class="h">3. Weights <i>A</i></p>
+        <svg viewBox="0 0 270 180"><g stroke="#1a1a1a" stroke-width="1.5"><rect x="10" y="45" width="80" height="80" fill="#fff"/><rect x="150" y="45" width="80" height="80" fill="#d8ccf3"/><line x1="98" y1="85" x2="140" y2="85" marker-end="url(#ah2)"/></g>
+          <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a1a1a"/></marker></defs>
+          <g fill="#4b3f6b" opacity=".45"><rect x="10" y="77" width="80" height="14"/><rect x="150" y="77" width="80" height="14"/></g>
+          <g font-family="Source Sans 3" font-size="16" fill="#1a1a1a" text-anchor="middle"><text x="236" y="89" text-anchor="start">Σ = 1</text><text x="119" y="76">÷ 8</text>
+          <g font-size="24" font-style="italic" font-weight="600"><text x="50" y="150">S</text><text x="190" y="150">A</text></g>
+          <text x="50" y="172"><tspan font-style="italic">n</tspan>×<tspan font-style="italic">n</tspan></text><text x="190" y="172"><tspan font-style="italic">n</tspan>×<tspan font-style="italic">n</tspan></text></g></svg>
+        <p><i>a<sub>ij</sub></i> = <i>e</i><sup><i>s<sub>ij</sub></i>/8</sup> / Σ<sub><i>l</i>=1</sub><sup><i>n</i></sup> <i>e</i><sup><i>s<sub>il</sub></i>/8</sup></p>
+        <p>8 = √64, &nbsp;<i>a<sub>ij</sub></i> &gt; 0</p>
+        <p>Σ<sub><i>j</i></sub> <i>a<sub>ij</sub></i> = 1 for each row <i>i</i></p>
+      </div>
+      <div class="ar">→</div>
+      <div class="st">
+        <p class="h">4. Output <i>Z</i> = <i>AV</i></p>
+        <svg viewBox="0 0 270 180"><g stroke="#1a1a1a" stroke-width="1.5"><rect x="15" y="45" width="80" height="80" fill="#d8ccf3"/><rect x="120" y="45" width="26" height="80" fill="#fff"/><rect x="175" y="45" width="26" height="80" fill="#fff"/></g>
+          <g fill="#4b3f6b" opacity=".45"><rect x="15" y="77" width="80" height="14"/><rect x="175" y="77" width="26" height="14"/></g>
+          <g font-family="Source Sans 3" font-size="16" fill="#1a1a1a" text-anchor="middle"><text x="7" y="89" font-style="italic" font-size="19">i</text><text x="211" y="89" font-style="italic" text-anchor="start">i</text>
+          <text x="108" y="92" font-size="22">×</text><text x="161" y="92" font-size="22">=</text>
+          <g font-size="24" font-style="italic" font-weight="600"><text x="55" y="150">A</text><text x="133" y="150">V</text><text x="188" y="150">Z</text></g>
+          <text x="55" y="172"><tspan font-style="italic">n</tspan>×<tspan font-style="italic">n</tspan></text><text x="133" y="172"><tspan font-style="italic">n</tspan>×64</text><text x="188" y="172"><tspan font-style="italic">n</tspan>×64</text></g></svg>
+        <p><i>z<sub>i</sub></i> = Σ<sub><i>j</i>=1</sub><sup><i>n</i></sup> <i>a<sub>ij</sub> v<sub>j</sub></i></p>
+        <p>&nbsp;&nbsp;&nbsp;= <i>a</i><sub><i>i</i>1</sub><i>v</i><sub>1</sub> + … + <i>a<sub>in</sub>v<sub>n</sub></i></p>
+      </div>
     </div>
+    <p class="final"><i>Z</i> = softmax(<i>QK</i><sup>T</sup> / √64) <i>V</i></p>
     <p class="src">Vaswani et al. (2017); Liu et al. (2019). Weights for illustration. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Full derivation: Appendix D2</a></p>
     <aside class="script">
-      Here is the maths inside RoBERTa-large. X is the sentence, one row of 1,024 numbers per word. Three learned matrices turn each word into a query, what it looks for, a key, what it offers, and a value, what it hands over.
-      Q times K transpose gives S, a table of how well each word matches every other word. We divide by 8, the square root of 64, so that one word cannot take all the weight, and softmax turns each row into weights that add up to one. That is A.
-      A times V mixes the values by those weights and gives Z, the new meaning of every word. In our sentence, increases puts 0.45 of its weight on inflation, so it reads as a rate rise, which is hawkish.
+      Here is the maths inside RoBERTa-large, step by step. Step 1: X is the sentence. Row i, x i, is word i, a row of 1,024 numbers. Multiplying each row by three learned matrices gives q i, k i and v i, each 64 numbers. Stacked, they are Q, K and V.
+      Step 2: S equals Q times K transpose. Row i of Q times column j of K transpose gives one number, s i j, the dot product of q i and k j. We do this for every pair i and j, so S is n by n. V is not used yet.
+      Step 3: we divide each score by 8, the square root of 64, take e to that power, and divide by the row sum. That gives A. Every entry is positive and each row adds up to one.
+      Step 4: Z equals A times V. Row i of Z is the sum over j of a i j times v j, so each word's new row is a weighted average of all the value rows. For increases, the weight on inflation is 0.45, so it reads as a rate rise: hawkish.
     </aside>
   </section>
 
