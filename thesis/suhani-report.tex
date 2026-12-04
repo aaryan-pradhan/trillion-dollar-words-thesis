@@ -147,9 +147,8 @@ Indian Institute of Technology Kharagpur\\ Kharagpur - 721302, India\end{tabular
 \newpage
 
 % ------------------ ABSTRACT ------------------
-\phantomsection\addcontentsline{toc}{chapter}{Abstract}
-\begin{center}{\Huge\itshape Abstract}\end{center}
-\vspace{0.5cm}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
 \noindent\rule{\textwidth}{0.8pt}\\[-0.2cm]
 {\setlength{\parskip}{0pt}\noindent
 Name of the student: \textbf{Suhani Singh} \hfill Roll No: \textbf{22CH3FP16}\\
@@ -159,29 +158,30 @@ Thesis title: \textbf{Reading the Federal Reserve: Baseline Models, Inflation an
 Thesis supervisor: \textbf{Professor Abhijeet Chandra}\\
 Month and year of thesis submission: \textbf{December 2026}\par}
 \noindent\rule{\textwidth}{0.8pt}
-\vspace{0.4cm}
 
-The Federal Reserve moves markets with words. \citet{shah2023} label
-sentences of Federal Open Market Committee (FOMC) communication as hawkish,
-dovish or neutral and train language models to do the same. This report
-studies the baseline models and RoBERTa-base, and tests their output against inflation and
-Treasury yields. On 2,480 hand-labelled sentences, on which two annotators
-agree 90.68\% of the time, a finance sentiment model used as a stance reader
-scores a weighted F1 of 0.4254 and a keyword dictionary 0.4966. An LSTM and
-a Bi-LSTM score 0.4917 and 0.5387, and zero-shot ChatGPT 0.5872. Fine-tuned
-transformers score between 0.63 and 0.72, and RoBERTa-base reaches 0.6755,
-94\% of the score of RoBERTa-large at a third of its size. Press conferences
-are the hardest source for every model.
+This report studies the work of \citet{shah2023}, who measure the policy
+stance of the US Federal Reserve from its own words. They label sentences
+from Federal Open Market Committee (FOMC) communication as hawkish, dovish or
+neutral, and train language models to label new sentences in the same way.
+This report covers the simpler baseline models and RoBERTa-base, and tests
+their output against inflation and Treasury yields.
 
-Each document's hawkishness score, hawkish minus dovish sentences over all
-sentences, correlates with the next consumer price inflation reading at 0.54
-over 214 sets of minutes (95\% interval 0.44 to 0.63) and at 0.81 under Chair
-Powell (0.67 to 0.90). We recompute every minutes row of that table from the
-released scores and public data, and all of them match. In regressions of
-Treasury yields on the score all nine slopes are positive and significant.
-The largest, 5.23, is for the one-year yield on the minutes: minutes 0.1 more
-hawkish come with a one-year yield about 0.52 percentage points higher,
-roughly two typical rate moves. Both results are associations in levels.
+The models are trained and tested on 2,480 hand-labelled sentences. Two
+annotators agree on 90.68\% of the labels. A
+keyword dictionary reaches a weighted F1 score of 0.4966, a finance sentiment
+model 0.4254, an LSTM 0.4917, a Bi-LSTM 0.5387 and zero-shot ChatGPT 0.5872.
+Fine-tuned transformers score between 0.63 and 0.72. RoBERTa-base reaches
+0.6755, which is 94\% of the score of RoBERTa-large at a third of its size.
+Press conferences are the hardest source for every model.
+
+Each document gets a hawkishness score: hawkish minus dovish sentences, as a
+share of all sentences. Over 214 sets of minutes, the
+score has a correlation of 0.54 with the next consumer price inflation
+reading, and 0.81 under Chair Powell. When
+Treasury yields are regressed on the score, all nine slopes are positive and
+significant. Minutes that are 0.1 more hawkish come with a one-year yield
+about 0.52 percentage points higher. Both results are associations, so they
+do not show that the score causes these changes.
 
 % ================================================================ 1
 
