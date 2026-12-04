@@ -41,35 +41,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.65em}
 
-% Section heading styles: section bold Large, subsection bold normalsize
-\makeatletter
-\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-  {-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
-
-% Chapters: a centred heading, as in the B.Tech report
-\newcounter{chapter}
-\newcommand{\chaptername}{Chapter}
-\renewcommand{\theHchapter}{\chaptername\arabic{chapter}}
-\newcommand{\chapter}[1]{%
-  \ifnum\value{chapter}>0 \par\noindent\rule{\textwidth}{0.4pt}\fi
-  \newpage
-  \refstepcounter{chapter}%
-  \addcontentsline{toc}{section}{\protect\textbf{\chaptername\ \thechapter: #1}}%
-  \begin{center}
-    {\LARGE \textbf{\chaptername\ \thechapter:\\ #1}}\\[1em]
-  \end{center}}
-
-% ------------------ TOC tweaks ------------------
 \setcounter{tocdepth}{2}
-% section entries in normal weight, 4pt apart, no dots
-\renewcommand*\l@section[2]{%
-  \addpenalty{\@secpenalty}\addvspace{4pt}%
-  \setlength\@tempdima{2.3em}%
-  \begingroup\parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth
-  \leavevmode\advance\leftskip\@tempdima\hskip-\leftskip
-  #1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss #2}\par\endgroup}
-\makeatother
-\renewcommand{\contentsname}{\centering\Large\textbf{Table of Contents}}
 
 % ------------------ Header and footer ------------------
 \pagestyle{fancy}
@@ -107,7 +79,8 @@ A study built on \emph{Trillion Dollar Words}\\
 \textbf{by}\\[0.4cm]
 \textbf{Aaryan Amol Pradhan}\\
 Roll No: \textbf{22CH3FP25}\\[0.4cm]
-Joint thesis with Suhani Singh\\[1.2cm]
+Under the supervision of\\[0.2cm]
+\textbf{Prof.\ Abhijeet Chandra}\\[1.2cm]
 Vinod Gupta School of Management\\
 Indian Institute of Technology Kharagpur\\[1.2cm]
 \textbf{Autumn Semester, 2026--27}\\
@@ -121,14 +94,11 @@ Indian Institute of Technology Kharagpur\\[1.2cm]
 \clearpage
 
 % ================================================================ 1
-\chapter{Introduction}\label{ch:intro}
-
-% ------------------ Abstract ------------------
-\section*{Abstract}
+\begin{center}\large\textbf{Abstract}\end{center}
 The Federal Reserve moves markets with words. \citet{shah2023} label
 sentences of Federal Open Market Committee (FOMC) communication as hawkish,
 dovish or neutral and train language models to do the same. This report
-covers my half of a joint thesis on their work. The data run from 1,303 FOMC
+studies and reproduces their work. The data run from 1,303 FOMC
 documents (1996--2022) to 38,169 policy sentences and 2,480 hand-labelled
 ones, on which two annotators agree 90.68\% of the time. RoBERTa-large,
 fine-tuned with three seeds and a 48-run grid search per dataset, reaches the
@@ -146,7 +116,10 @@ at \$663.92. We also describe an agent pipeline that we built to
 label new Fed text while a person reads only a small share of it.
 
 % ------------------ Motivation ------------------
-\section{Motivation}
+
+\section{Introduction}\label{ch:intro}
+
+\subsection{Motivation}
 
 On 26 August 2022 the Chair of the Federal Reserve, Jerome Powell, spoke for
 about eight minutes at the Jackson Hole Economic Policy Symposium. He
@@ -167,7 +140,7 @@ measure that reads the direction of Fed language accurately and at scale is
 useful to investors and to researchers who study how policy reaches the
 economy.
 
-\section{Sentiment is not stance}\label{sec:stance}
+\subsection{Sentiment is not stance}\label{sec:stance}
 
 Economists can read Fed text by hand, which is accurate but slow. Keyword
 dictionaries are fast but see words without context
@@ -187,9 +160,9 @@ RoBERTa-large, to score every document. They then relate the score to
 inflation, to Treasury yields and to equity returns.
 
 % ------------------ Literature Review ------------------
-\section{Literature Review}
+\subsection{Literature Review}
 
-\subsection{Fed communication and asset prices}
+\subsubsection{Fed communication and asset prices}
 
 Our work rests on a long line of studies showing that what the Fed says moves
 markets, often more than what it does on the day.
@@ -216,7 +189,7 @@ markets, often more than what it does on the day.
     easier to predict.
 \end{itemize}
 
-\subsection{Reading central bank text}
+\subsubsection{Reading central bank text}
 
 If words move markets, the next step is to measure the words. Three
 approaches came before \citet{shah2023}.
@@ -243,7 +216,7 @@ approaches came before \citet{shah2023}.
     drew the line between hawkish, dovish and neutral.
 \end{itemize}
 
-\subsection{Research gap}
+\subsubsection{Research gap}
 
 Before \citet{shah2023} there was no large, public, hand-labelled set of
 FOMC sentences for policy stance. Without one, models could not be trained
@@ -267,7 +240,7 @@ trusted, and adds an agent pipeline that extends the labelled data with
 less human reading (Section~\ref{sec:agents}).
 
 % ------------------ Theoretical Background ------------------
-\section{Theoretical Background}
+\subsection{Theoretical Background}
 
 Monetary policy in the United States is set by the FOMC, which has twelve
 voting members and meets eight times a year. The Fed's mandate from Congress
@@ -299,23 +272,17 @@ and pre-trains on about ten times more text (roughly 160 GB), for longer,
 with a fresh choice of hidden words each time and without the next-sentence
 objective.
 
-\section{Division of work}
+\subsection{Scope of this report}
 
-The thesis is joint work with Suhani Singh. This report covers my half: the
-data pipeline (Chapter~\ref{ch:data}), the transformer models with the focus
+This report covers the
+data pipeline (Section~\ref{ch:data}), the transformer models with the focus
 on RoBERTa-large and its fine-tuning and evaluation
-(Chapters~\ref{ch:models} and~\ref{ch:results}), the document-level score and the trading test
-with our checks of it (Chapter~\ref{ch:trading}). We did not retrain the classifiers. With three
+(Sections~\ref{ch:models} and~\ref{ch:results}), the document-level score and the trading test
+with our checks of it (Section~\ref{ch:trading}). We did not retrain the classifiers. With three
 seeds and 48 runs per model per dataset, that was outside the scope of the
-first semester by agreement with our supervisor, so all F1 scores are those
+first semester by agreement with our supervisor, Prof.\ Abhijeet Chandra, so all F1 scores are those
 reported by \citet{shah2023}. The trading numbers are our own reproduction
 from the authors' released scores and public prices.
-
-Suhani's report covers the other half: the baseline models and RoBERTa-base,
-the link between the score and inflation, and regressions of Treasury yields
-on the score. Her headline result is that the score of the meeting minutes
-correlates with the next consumer price inflation reading at 0.54 over
-1996--2022 and at 0.81 under Chair Powell.
 
 Beyond a plain account of the method, my own work this semester is an exact
 reproduction of the paper's trading result, a correction of its units (the
@@ -323,13 +290,11 @@ paper's ``673.29\%'' is the value of \$100 at the end, a cumulative return of
 573.29\%), and five checks of the result that the paper does not report.
 
 % ================================================================ 3
-\chapter{Data}\label{ch:data}
+\section{Data}\label{ch:data}
 
-% ------------------ Abstract ------------------
-\section*{Abstract}
 Every model and every market test in this report depends on one data set:
 sentences from FOMC minutes, press conferences and speeches, labelled by hand
-as hawkish, dovish or neutral. This chapter follows the data from 1,303
+as hawkish, dovish or neutral. This section follows the data from 1,303
 documents published between 1996 and 2022 to 38,169 policy sentences and
 2,480 labelled ones. It explains each filter, the sampling rule, the split of
 two-signal sentences and the agreement between the annotators (90.68\%). It
@@ -362,7 +327,7 @@ FOMC documents to the labelled sentences.}
 \label{fig:pipeline}
 \end{figure}
 
-\section{Collection and the speech filter}
+\subsection{Collection and the speech filter}
 
 The corpus covers documents released between 1 January 1996 and 15 October
 2022: 214 sets of meeting minutes, 63 press conference transcripts and 1,026
@@ -394,7 +359,7 @@ Titles that pass the filter & 201 & 23,630 & 12,465 & 62.01 \\
 \end{tabular}
 \end{table}
 
-\section{The keyword dictionary and the sentence filter}\label{sec:keywordfilter}
+\subsection{The keyword dictionary and the sentence filter}\label{sec:keywordfilter}
 
 The dictionary comes from \citet{gorodnichenko2023} and is reproduced in
 Table~\ref{tab:dictionary}. Inside each of the 478 documents, a sentence is
@@ -402,8 +367,7 @@ kept only if it contains at least one term from panel A1 (price-related
 terms) or panel B1 (activity-related terms). This removes sentences about
 procedure, attendance and regulation and leaves 38,169 sentences
 (Table~\ref{tab:corpus}). All five panels together, with the negations of
-panel C, also define the rule-based baseline, which is covered in Suhani's
-report. One oddity is that \emph{tighten} sits in A2, the panel of words of
+panel C, also define the rule-based baseline. One oddity is that \emph{tighten} sits in A2, the panel of words of
 decline.
 
 \begin{table}[!htbp]
@@ -454,7 +418,7 @@ average after filtering, against 15 to 20 words for a typical English
 sentence \citep{cutts2020}. A long sentence is more likely to carry two
 stances.
 
-\section{Sampling and sentence splitting}
+\subsection{Sampling and sentence splitting}
 
 Labelling 38,169 sentences by hand is not feasible, so five filtered sentences
 are drawn at random from each of the 478 documents, or all of them if a
@@ -471,7 +435,7 @@ keep the split only if every part still contains a dictionary keyword. This
 adds 101 sentences, from 2,379 to 2,480. Every experiment is run on both the
 original and the split sentences; split datasets carry the suffix ``-S''.
 
-\section{Annotation and agreement}
+\subsection{Annotation and agreement}
 
 Two annotators label each sentence independently, following a guide that
 says, for each economic subject (prices, employment, growth, the dollar,
@@ -504,7 +468,7 @@ ten. A model trained on their labels cannot be expected to agree with them
 much more often than they agree with each other, so the ceiling for any
 classifier lies well below a perfect score.
 
-\section{An agent pipeline to cut labelling time}\label{sec:agents}
+\subsection{An agent pipeline to cut labelling time}\label{sec:agents}
 
 Hand labelling is the slowest step of the whole method. Every sentence in
 Table~\ref{tab:labels} was read by two trained people, and the 2023--2026
@@ -545,7 +509,7 @@ often as two people match each other.}
 \label{fig:agents}
 \end{figure}
 
-\subsection{Step 1: prepare the text}
+\subsubsection{Step 1: prepare the text}
 
 The new documents go through the same steps as the original data
 (Figure~\ref{fig:pipeline}): the speech title filter, the keyword filter of
@@ -553,7 +517,7 @@ Section~\ref{sec:keywordfilter}, and the split of two-signal sentences at
 ``but''. The agents therefore see the same kind of sentence that the people
 labelled, and their labels can be compared with the human ones directly.
 
-\subsection{Step 2: write the guide}
+\subsubsection{Step 2: write the guide}
 
 The guide is what the agents read before every sentence. It holds the
 authors' annotation rules: for each economic subject (prices, employment,
@@ -564,7 +528,7 @@ human labels, each with its label and a one-line reason. The sentences used as
 examples are then removed from the check in Step~5, so that the agents are
 never marked on a sentence they were shown.
 
-\subsection{Step 3: three workers label each sentence}
+\subsubsection{Step 3: three workers label each sentence}
 
 Three worker agents read each sentence separately. Each one returns a label
 (hawkish, dovish or neutral) and a short reason that names the subject and the
@@ -572,7 +536,7 @@ direction it found, for example ``inflation, rising: hawkish''. No worker sees
 another worker's answer. If one worker misreads a sentence, the other two are
 likely to read it correctly, so independent workers catch each other's slips.
 
-\subsection{Step 4: a judge settles disagreements}
+\subsubsection{Step 4: a judge settles disagreements}
 
 If all three workers give the same label, that label is kept. If they differ,
 a fourth agent, the judge, reads the sentence, the guide, the three labels and
@@ -581,7 +545,7 @@ judge's job easier: it can see, for instance, that one worker treated
 ``unemployment fell'' as dovish when the guide says it is hawkish. Every
 judge decision is flagged for a person to read in Step~6.
 
-\subsection{Step 5: check the agents against people}
+\subsubsection{Step 5: check the agents against people}
 
 Before any new label is trusted, the whole pipeline runs on the paper's
 human-labelled sentences (minus the guide examples), and we count how often
@@ -594,7 +558,7 @@ the check again. We also report the match rate for each source and each class,
 so that a weak spot, such as dovish speeches, does not hide behind a good
 total.
 
-\subsection{Step 6: a person audits the output}
+\subsubsection{Step 6: a person audits the output}
 
 Once the pipeline passes, it labels the new text. A person then reads a random
 5\% of the sentences on which the three workers agreed, and every sentence the
@@ -603,7 +567,7 @@ suggests, the guide is fixed and the new text labelled again. Each label in the
 final dataset records how it was made: by all three workers, by the judge, or
 corrected by a person.
 
-\subsection{Where the time is saved}
+\subsubsection{Where the time is saved}
 
 Without the pipeline, a person reads every new sentence, and the paper's
 method uses two people. With it, a person reads 5\% of the unanimous sentences
@@ -612,7 +576,7 @@ went to the judge, a person would read $0.05\times0.8+0.2=0.24$ of the
 sentences, about a quarter, once instead of twice. The real share depends on
 how often the workers disagree, and we will report it.
 
-\subsection{How we use the labels}
+\subsubsection{How we use the labels}
 
 The agent labels are used only for training. The new dataset is the paper's
 2,480 human labels plus the agent labels for 2023--2026, and RoBERTa-large is
@@ -622,7 +586,7 @@ which the agents never label. A model trained on agent labels is therefore
 always marked against people, so any error the agents add shows up in the
 test score.
 
-\subsection{Limits}
+\subsubsection{Limits}
 
 Three workers built on the same language model can share the same blind spot,
 and then they agree on a wrong label and the judge never sees it. Using
@@ -632,7 +596,7 @@ are the two guards against this. The check in Step~5 also uses sentences from
 cycle, so a pass on the old sentences does not prove the same accuracy on the
 new ones. The hand-labelled test sample measures that directly.
 
-\section{Datasets and splits}\label{sec:splits}
+\subsection{Datasets and splits}\label{sec:splits}
 
 There are eight datasets: the minutes (MM), press conferences (PC),
 speeches (SP), their union (Combined), and the split version of each (-S).
@@ -644,11 +608,9 @@ are released by the authors under the Creative Commons BY-NC 4.0 licence, and
 all our recomputations start from these files.
 
 % ================================================================ 4
-\chapter{Models and fine-tuning}\label{ch:models}
+\section{Models and fine-tuning}\label{ch:models}
 
-% ------------------ Abstract ------------------
-\section*{Abstract}
-This chapter describes the transformer models compared on the labelled data,
+This section describes the transformer models compared on the labelled data,
 with the focus on RoBERTa-large: what it is, how it is pre-trained and how
 fine-tuning adapts it to the three stance labels. It sets out the training
 protocol of \citet{shah2023}, four learning rates crossed with four batch
@@ -658,9 +620,9 @@ weighted F1 score used to rank the models.
 \citet{shah2023} compare eleven classifiers: the keyword rule, an LSTM and a
 Bi-LSTM, eight pre-trained transformers fine-tuned on the labels, and
 zero-shot ChatGPT (\texttt{gpt-3.5-turbo}, queried on 3 and 4 May 2023 at
-temperature 0). The baselines are described in Suhani's report.
+temperature 0).
 
-\section{The transformers compared}
+\subsection{The transformers compared}
 
 Table~\ref{tab:sizes} lists the eight transformers. BERT is pre-trained on
 about 16 GB of books and English Wikipedia and RoBERTa on about 160 GB;
@@ -684,7 +646,7 @@ RoBERTa-large & 24 & 16 & 1,024 & $\approx$355M \\
 \end{tabular}
 \end{table}
 
-\section{RoBERTa-large in plain words}
+\subsection{RoBERTa-large in plain words}
 
 RoBERTa-large is the model behind every score used in the market tests. It
 first splits a sentence into word pieces and turns each piece into a list of
@@ -702,7 +664,7 @@ different relations between words. The 24 layers hold about 302 million
 weights and the table of 50,265 word pieces about 51 million, roughly 355
 million in all.
 
-\section{How fine-tuning works}
+\subsection{How fine-tuning works}
 
 Pre-training teaches the model English; fine-tuning teaches it the task. A
 small new layer, the classification head, is placed on top of the network.
@@ -729,7 +691,7 @@ fixed rule must then map to stance. A fine-tuned model learns stance directly
 from stance labels, so the difference between ``inflation increased'' and
 ``employment increased'' is learned from the data.
 
-\section{Seeds, grid search and the reported number}\label{sec:grid}
+\subsection{Seeds, grid search and the reported number}\label{sec:grid}
 
 The same protocol is applied to every transformer, so differences in results
 come from the models. Four learning rates ($10^{-4}$, $10^{-5}$, $10^{-6}$,
@@ -743,7 +705,7 @@ number. The reported number is the mean over the three seeds. Models are
 loaded from the Hugging Face hub with no further pre-training and trained on
 an NVIDIA RTX A6000 GPU.
 
-\section{Weighted F1}\label{sec:metric}
+\subsection{Weighted F1}\label{sec:metric}
 
 Accuracy rewards a model that leans towards the largest class, here neutral.
 The paper reports the weighted F1 score instead. For each label, precision
@@ -754,18 +716,16 @@ The weighted F1 averages the three label scores, each weighted by its share
 of the test set. It runs from 0 to 1 (Appendix~\ref{app:f1}).
 
 % ================================================================ 5
-\chapter{Classification results}\label{ch:results}
+\section{Classification results}\label{ch:results}
 
-% ------------------ Abstract ------------------
-\section*{Abstract}
 Fine-tuned RoBERTa-large classifies FOMC sentences best, with a weighted F1
 of 0.7171 on the combined data, against 0.4966 for the keyword dictionary
 and 0.4254 for a financial sentiment model used as a stance classifier. This
-chapter gives the full ranking, explains what drives it, and reports the
+section gives the full ranking, explains what drives it, and reports the
 checks of stability across seeds, of look-ahead bias under a time split, and
 of transfer between sources.
 
-\section{The ranking}
+\subsection{The ranking}
 
 Table~\ref{tab:f1full} gives the weighted F1 of all eleven models on all
 eight datasets. On the Combined dataset the models fall into three tiers.
@@ -820,7 +780,7 @@ ChatGPT-3.5, zero-shot & 0.5671 & 0.5997 & 0.4869 & 0.5222 & 0.6446 & 0.6120 & 0
 \end{tabular}
 \end{table}
 
-\section{What drives the ranking}
+\subsection{What drives the ranking}
 
 Pre-training data matters more than financial domain. RoBERTa-base (0.6755)
 beats BERT-large (0.6579) with about a third of its parameters, and the two
@@ -848,7 +808,7 @@ conferences (95.03\%), so the difficulty comes from too few examples. The
 standard deviations on the PC columns are several times larger than
 elsewhere, because a test set holds only about 64 sentences.
 
-\section{Stability, look-ahead and transfer}
+\subsection{Stability, look-ahead and transfer}
 
 Across seeds the results are stable: the standard deviation of RoBERTa-large
 on Combined is 0.0164, so the gaps between tiers are not an artefact of one
@@ -884,10 +844,8 @@ scores 0.6625, against 0.7169 when trained on speeches. Stance transfers
 across sources, and in-domain labels are worth about five points of F1.
 
 % ================================================================ 7
-\chapter{The hawkishness score and the trading test}\label{ch:trading}
+\section{The hawkishness score and the trading test}\label{ch:trading}
 
-% ------------------ Abstract ------------------
-\section*{Abstract}
 The sentence labels give each document a hawkishness score. A rule that holds
 the Nasdaq-100 fund QQQ long after a dovish press conference and short after
 a hawkish one turns \$100 into \$673.29 over 2011--2022, against \$509.89 for
@@ -898,7 +856,7 @@ from 2022, filling one gap in the price data moves the final value to
 \$1,040.21, random placement of the 16 shorts does as well in only 0.25\% of
 draws, and costs of 10 basis points a trade leave \$663.92.
 
-\section{The document score}\label{sec:score}
+\subsection{The document score}\label{sec:score}
 
 The classifier labels single sentences. To compare Fed communication with
 markets, the labels are combined into one number per document. RoBERTa-large,
@@ -920,10 +878,9 @@ dovish ones by one fifth of the document. Being a share, it is comparable
 across documents of different length. Its main weakness is that it weights
 every sentence equally, so a passing hawkish remark counts as much as the
 sentence that announces the decision.
-Suhani's report tests the score of the minutes against inflation and
-Treasury yields. The trading test uses the score of the press conferences.
+The trading test uses the score of the press conferences.
 
-\section{The rule}
+\subsection{The rule}
 
 The asset is QQQ, an exchange-traded fund that tracks the Nasdaq-100 index of
 large technology and growth companies. These companies are valued largely
@@ -937,7 +894,7 @@ costs are charged. The benchmark holds QQQ throughout. The test runs from the
 first press conference on 27 April 2011 to 21 September 2022, and \$100 is
 invested at the start (Appendix~\ref{app:qqq}).
 
-\section{Reproduction and a correction of units}
+\subsection{Reproduction and a correction of units}
 
 \citet{shah2023} report 673.29\% for the strategy against 509.89\% for buy and
 hold. Our reproduction from the released scores and Yahoo Finance prices
@@ -953,7 +910,7 @@ must be the dividend-adjusted close; the plain close does not reproduce the
 result. And the paper's code yields 60 holding periods, not the 62 that the
 number of conferences suggests, because of a gap discussed in
 Section~\ref{sec:gap}. Two scripts in the \texttt{analysis} folder of the project repository
-regenerate every number in this chapter from public data.
+regenerate every number in this section from public data.
 
 \begin{figure}[!htbp]
 \centering
@@ -977,7 +934,7 @@ under the strategy and under buy and hold, measured at each press conference,
 \label{fig:equity}
 \end{figure}
 
-\section{Where the gain comes from}
+\subsection{Where the gain comes from}
 
 Figure~\ref{fig:equity} shows that the strategy does not lead for most of the
 sample. It is ahead from 2011 to early 2018. The two paths cross several
@@ -1041,7 +998,7 @@ Jackson Hole speech of 26 August 2022. The result of the whole test is in
 substance the result of 2022, a year in which the Fed raised rates faster than
 at any time in four decades and technology stocks fell by about a third.
 
-\section{Checks of the result}\label{sec:checks}
+\subsection{Checks of the result}\label{sec:checks}
 
 The paper reports none of the following checks. All are computed from the
 reproduced positions and returns. Table~\ref{tab:checks} collects the
@@ -1114,7 +1071,7 @@ all), the final value falls from \$673.29 to \$663.92 and buy and hold falls
 to \$508.87. The cost of borrowing QQQ to sell short is also small, since it
 is among the most liquid funds in the market.
 
-\section{What the test shows}
+\subsection{What the test shows}
 
 The rule turns \$100 into \$673.29 over 2011--2022 against \$509.89 for buy
 and hold, with a smaller drawdown and with short signals placed far better
@@ -1126,17 +1083,15 @@ chosen with the whole sample in view, so a test on new data with every choice
 fixed in advance is the next step.
 
 % ================================================================ 8
-\chapter{Weaknesses}\label{ch:next}
+\section{Weaknesses}\label{ch:next}
 
-% ------------------ Abstract ------------------
-\section*{Abstract}
-This chapter lists the limits of my part of the thesis: the ceiling set by
+This section lists the limits of this report: the ceiling set by
 the agreement of the annotators, a score that weights every sentence
 equally, F1 scores taken from the paper rather than retrained, trading
 choices made with the whole sample in view, a small sample of trades, a
 possible common cause in inflation, and data that end in October 2022.
 
-\section{Weaknesses of this part}\label{sec:weak}
+\subsection{Weaknesses of this part}\label{sec:weak}
 
 \paragraph{Labels and their ceiling.} The annotators agree on 90.68\% of
 sentences. With about one sentence in ten in dispute, differences of one or
@@ -1151,7 +1106,7 @@ past data counts as much as the sentence that announces the decision, and two
 documents with the same score can signal very different policy paths.
 
 \paragraph{We did not retrain the classifier.} The F1 scores in
-Chapter~\ref{ch:results} are the paper's. Every downstream number we checked
+Section~\ref{ch:results} are the paper's. Every downstream number we checked
 reproduces exactly, which supports the released scores, but the fine-tuning
 itself is not yet verified by us.
 
@@ -1178,7 +1133,7 @@ cover one central bank and end in October 2022, before the easing cycle that
 began in 2024, and a model trained earlier may label new phrases poorly.
 
 % ================================================================ 10
-\chapter{Conclusion}\label{ch:conclusion}
+\section{Conclusion}\label{ch:conclusion}
 
 A RoBERTa-large model, pre-trained on a large general corpus and fine-tuned
 on 2,480 labelled sentences, classifies the stance of FOMC sentences with a
@@ -1196,7 +1151,7 @@ better than chance ($p=0.0025$), and costs of 10 basis points leave it at
 \$663.92.
 
 \newpage
-\addcontentsline{toc}{section}{\textbf{References}}
+\addcontentsline{toc}{section}{References}
 {\singlespacing\small
 \begin{thebibliography}{99}
 
@@ -1280,18 +1235,14 @@ Yang, Y., Uy, M.~C.~S. and Huang, A. (2020).
 
 
 % ================================================================ appendix
+\clearpage
 \appendix
-\renewcommand{\chaptername}{Appendix}
-\setcounter{chapter}{0}
-\renewcommand{\thechapter}{\Alph{chapter}}
-\renewcommand{\thesection}{\thechapter.\arabic{section}}
-\renewcommand{\theHsection}{\thechapter.\arabic{section}}
-\chapter{The mathematics}\label{app:maths}
+\section{The mathematics}\label{app:maths}
 
-The formulas are taken from the derivations of the joint report, in the same
-notation, and shortened.
+The formulas below are given in short form. Appendix~\ref{app:roberta}
+derives the mathematics of the model itself.
 
-\section{The hawkishness score}\label{app:score}
+\subsection{The hawkishness score}\label{app:score}
 
 $H_i$, $D_i$ and $N_i$ are the numbers of sentences in document $i$ labelled
 hawkish, dovish and neutral by RoBERTa-large, and $T_i=H_i+D_i+N_i\ge1$.
@@ -1303,7 +1254,7 @@ $-1\le M_i\le1$. For the same $H_i-D_i$, more neutral sentences raise $T_i$
 and shrink $|M_i|$. The press conference of 15 June 2022 has $M=0.4853$ in
 the released file.
 
-\section{Weighted F1}\label{app:f1}
+\subsection{Weighted F1}\label{app:f1}
 
 For label $c\in\{D,H,N\}$, with true positives $TP_c$, false positives
 $FP_c$ and false negatives $FN_c$,
@@ -1320,7 +1271,7 @@ and $R=0.1$ give $0.18$, not $0.55$. Worked example: ten test sentences, 5
 neutral, 3 hawkish, 2 dovish, with $\mathrm{F1}_N=0.8$, $\mathrm{F1}_H=0.6$,
 $\mathrm{F1}_D=0.5$, give $\mathrm{F1}_w=0.40+0.18+0.10=0.68$.
 
-\section{The trading rule and its returns}\label{app:qqq}
+\subsection{The trading rule and its returns}\label{app:qqq}
 
 $P_k$ is QQQ's adjusted close on press-conference day $k$, $r_k$ the return
 to the next conference and $p_k$ the position:
@@ -1342,7 +1293,7 @@ $V_K/V_0-1$: $673.29/100-1=573.29\%$ for the strategy and $409.89\%$ for buy
 and hold. Over 11.4 years, $6.7329^{1/11.4}-1=18.2\%$ and
 $5.0989^{1/11.4}-1=15.4\%$ a year.
 
-\section{The permutation test}\label{app:perm}
+\subsection{The permutation test}\label{app:perm}
 
 Keep the 60 returns $r_k$ fixed. In draw $b=1,\dots,B$ with $B=100{,}000$,
 choose 16 of the 60 periods at random, set $p_k=-1$ on them and $+1$
@@ -1355,8 +1306,8 @@ the share of draws that do at least as well as the strategy:
 The draws treat the periods as exchangeable, which ignores runs and the
 dependence between neighbouring returns.
 
-\setcounter{section}{0}
-\chapter{The mathematics of RoBERTa}\label{app:roberta}
+\clearpage
+\section{The mathematics of RoBERTa}\label{app:roberta}
 
 This appendix derives the mathematics of RoBERTa-large, from the words of a
 sentence to the update of every weight in fine-tuning. Each step gives its
@@ -1368,7 +1319,7 @@ fine-tuning trains a new three-way output on Fed sentences labelled by stance
 and lets the gradient change every weight in the network.
 
 % ---------------------------------------------------------------
-\section{From text to vectors}\label{sec:embed}
+\subsection{From text to vectors}\label{sec:embed}
 
 \paragraph{Statement.}
 \[
@@ -1404,7 +1355,7 @@ variance 1 (up to $\epsilon$)}
 \end{enumerate}
 
 % ---------------------------------------------------------------
-\section{Scaled dot-product and multi-head attention}\label{sec:attn}
+\subsection{Scaled dot-product and multi-head attention}\label{sec:attn}
 
 \paragraph{Statement.}
 \[
@@ -1472,7 +1423,7 @@ further increases may be appropriate'', the word ``increases'' can attend to
 cannot do this.
 
 % ---------------------------------------------------------------
-\section{One transformer layer, and the size of the model}\label{sec:layer}
+\subsection{One transformer layer, and the size of the model}\label{sec:layer}
 
 \paragraph{Statement.}
 \[
@@ -1515,7 +1466,7 @@ biases, layer norms and the head: about 355 million parameters. \why{steps 7, 8}
 \end{enumerate}
 
 % ---------------------------------------------------------------
-\section{Pre-training and fine-tuning}\label{sec:finetune}
+\subsection{Pre-training and fine-tuning}\label{sec:finetune}
 
 \paragraph{Statements.}
 \[
@@ -1570,7 +1521,7 @@ three outputs are trained on stance itself, and the gradient can change how
 \end{enumerate}
 
 % ---------------------------------------------------------------
-\section{Softmax and cross-entropy loss}\label{sec:ce}
+\subsection{Softmax and cross-entropy loss}\label{sec:ce}
 
 \paragraph{Statements.}
 \[
@@ -1610,7 +1561,7 @@ $p=(0.179,0.658,0.162)$, $\mathcal L=-\log0.658=0.418$, and
 $p-y=(0.179,-0.342,0.162)$. Gradient descent moves $z_H$ up and $z_D$, $z_N$ down.
 
 % ---------------------------------------------------------------
-\section{Back-propagation through the head, and the optimiser}\label{sec:backprop}
+\subsection{Back-propagation through the head, and the optimiser}\label{sec:backprop}
 
 \paragraph{Statements.}
 \[
