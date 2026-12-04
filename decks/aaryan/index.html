@@ -167,6 +167,7 @@
   .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
   .mm svg { width: 100%; height: auto; max-height: 540px; }
   .mm pre { display: none; }
+  .mm .edgeLabel text { paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -289,22 +290,22 @@ flowchart LR
   label + reason`"]
   W1 & W2 & W3 --> V{"`All three
   agree?`"}
-  V -- no --> J["`**Judge agent**
+  V -- "no" --> J["`**Judge agent**
   reads the three
   reasons, picks
   one label`"]
-  V -- yes --> Q
+  V -- "yes: keep the label" --> Q
   J --> Q{"`Agents agree
   with people
   on the 2,480
   ≥ 90.7%?`"}
-  Q -- yes --> D["`**New dataset**
+  Q -- "pass" --> D["`**New dataset**
   paper's 2,480 +
   agent labels;
   a person checks
   5% + every
   judge call`"]
-  Q -- "no: fix the guide, label again" --> H
+  Q -- "fail: fix the guide, relabel" --> H
   classDef ag fill:#d8ccf3
   class W1,W2,W3,J ag
 </pre></div>
