@@ -1,14 +1,14 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[12pt,a4paper]{report}
 
 % ------------------ Packages ------------------
-\usepackage[a4paper, margin=1in]{geometry}
+\usepackage[a4paper, top=25mm, bottom=25mm, left=35mm, right=25mm, includehead]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{setspace}
-\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{caption}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
@@ -38,18 +38,20 @@
 
 % ------------------ Formatting ------------------
 \onehalfspacing
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{0.65em}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.3em}
 
-\setcounter{tocdepth}{2}
+\setcounter{tocdepth}{1}
 
 % ------------------ Header and footer ------------------
 \pagestyle{fancy}
 \fancyhf{}
-\rhead{\thepage}
-\lhead{Suhani Singh (22CH3FP16)}
-\cfoot{}
-\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\itshape\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{\chaptername\ \thechapter.\ #1}{}}
+\renewcommand{\sectionmark}[1]{}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 \setlength{\headheight}{14.5pt}
 
 % ------------------ Misc ------------------
@@ -64,32 +66,36 @@
 % ------------------ Document begins ------------------
 \begin{document}
 
-{\centering
-\Large\textbf{Reading the Federal Reserve: Baseline Models, Inflation and Treasury Yields}\\[0.8cm]
-\normalsize\textbf{Master's thesis (first-semester) report submitted to}\\[0.4cm]
-\textbf{Vinod Gupta School of Management}\\[0.2cm]
-\textbf{Indian Institute of Technology Kharagpur}\\[0.3cm]
-in partial fulfilment for the award of the degree of\\[0.4cm]
-\textbf{Dual Degree (B.Tech.\ and M.Tech.)}\\[0.3cm]
-\textbf{Financial Engineering}\\[0.8cm]
-\IfFileExists{iitkgp-logo.png}{\includegraphics[width=3.6cm]{iitkgp-logo.png}\\[0.8cm]}{\vspace{6mm}}
-A study built on \emph{Trillion Dollar Words}\\
-(Shah, Paturi and Chava, ACL 2023)\\[1.0cm]
-\textbf{by}\\[0.4cm]
+\pagenumbering{alph}
+\begin{titlepage}
+\centering
+\onehalfspacing
+{\LARGE\bfseries Reading the Federal Reserve: Baseline Models, Inflation and Treasury Yields\par}
+\vspace{1.4cm}
+Project I report submitted to\\
+Indian Institute of Technology Kharagpur\\
+in partial fulfilment for the award of the degree of\\
+Dual Degree (B.Tech.\ and M.Tech.)\\
+in\\
+Financial Engineering\\[1.2cm]
+\textbf{by}\\
 \textbf{Suhani Singh}\\
-Roll No: \textbf{22CH3FP16}\\[0.4cm]
-Under the supervision of\\[0.2cm]
-\textbf{Prof.\ Abhijeet Chandra}\\[1.2cm]
-Vinod Gupta School of Management\\
-Indian Institute of Technology Kharagpur\\[1.2cm]
+\textbf{(22CH3FP16)}\\[1.0cm]
+\textbf{Under the supervision of}\\
+\textbf{Professor Abhijeet Chandra}\\[0.8cm]
+\includegraphics[width=3.6cm]{iitkgp-logo.png}\\[1.4cm]
+\textbf{Vinod Gupta School of Management}\\
+\textbf{Indian Institute of Technology Kharagpur}\\
 \textbf{Autumn Semester, 2026--27}\\
-}
+\textbf{December 2026}
+\end{titlepage}
 
-\newpage
+\pagenumbering{roman}
+\pagestyle{plain}
 
 % ------------------ DECLARATION ------------------
 \thispagestyle{plain}
-\addcontentsline{toc}{section}{Declaration}
+\phantomsection\addcontentsline{toc}{chapter}{Declaration}
 \begin{center}\large\textbf{DECLARATION}\end{center}
 \vspace{0.6cm}
 I certify that
@@ -102,7 +108,7 @@ degree or diploma.
 Code of Conduct of the Institute.
 \item Whenever I have used materials (data, theoretical analysis, figures,
 and text) from other sources, I have given due credit to them by citing
-them in the text of the report and giving their details in the
+them in the text of the thesis and giving their details in the
 references. Further, I have taken permission from the copyright owners of
 the sources, whenever necessary.
 \end{enumerate}
@@ -116,7 +122,7 @@ the sources, whenever necessary.
 
 % ------------------ CERTIFICATE ------------------
 \thispagestyle{plain}
-\addcontentsline{toc}{section}{Certificate}
+\phantomsection\addcontentsline{toc}{chapter}{Certificate}
 \begin{center}
 \large\textbf{INDIAN INSTITUTE OF TECHNOLOGY KHARAGPUR}\\[0.2cm]
 \textbf{KHARAGPUR - 721302, INDIA}\\[0.8cm]
@@ -124,7 +130,7 @@ the sources, whenever necessary.
 \textbf{\textit{CERTIFICATE}}
 \end{center}
 \vspace{0.4cm}
-This is to certify that the report entitled ``\textbf{Reading the Federal Reserve: Baseline Models, Inflation and Treasury Yields}'' submitted
+This is to certify that the project report entitled ``\textbf{Reading the Federal Reserve: Baseline Models, Inflation and Treasury Yields}'' submitted
 by \textbf{Suhani Singh} (Roll No.\ 22CH3FP16) to Indian Institute of Technology
 Kharagpur towards partial fulfilment of requirements for the award of the
 degree of Dual Degree (B.Tech.\ and M.Tech.) in Financial Engineering is a
@@ -135,18 +141,26 @@ during Autumn Semester, 2026--27.
 \noindent
 \begin{tabular}{@{}l}\\ \\ Date: December 2026\\ Place: Kharagpur\end{tabular}
 \hfill
-\begin{tabular}{c}Prof.\ Abhijeet Chandra\\ Vinod Gupta School of Management\\
+\begin{tabular}{c}Professor Abhijeet Chandra\\ Vinod Gupta School of Management\\
 Indian Institute of Technology Kharagpur\\ Kharagpur - 721302, India\end{tabular}
 
 \newpage
 
-% ------------------ TABLE OF CONTENTS ------------------
-\thispagestyle{plain}
-\tableofcontents
-\clearpage
+% ------------------ ABSTRACT ------------------
+\phantomsection\addcontentsline{toc}{chapter}{Abstract}
+\begin{center}{\Huge\itshape Abstract}\end{center}
+\vspace{0.5cm}
+\noindent\rule{\textwidth}{0.8pt}\\[-0.2cm]
+{\setlength{\parskip}{0pt}\noindent
+Name of the student: \textbf{Suhani Singh} \hfill Roll No: \textbf{22CH3FP16}\\
+Degree for which submitted: \textbf{Dual Degree (B.Tech.\ and M.Tech.)}\\
+Department: \textbf{Vinod Gupta School of Management}\\
+Thesis title: \textbf{Reading the Federal Reserve: Baseline Models, Inflation and Treasury Yields}\\
+Thesis supervisor: \textbf{Professor Abhijeet Chandra}\\
+Month and year of thesis submission: \textbf{December 2026}\par}
+\noindent\rule{\textwidth}{0.8pt}
+\vspace{0.4cm}
 
-% ================================================================ 1
-\begin{center}\large\textbf{Abstract}\end{center}
 The Federal Reserve moves markets with words. \citet{shah2023} label
 sentences of Federal Open Market Committee (FOMC) communication as hawkish,
 dovish or neutral and train language models to do the same. This report
@@ -170,9 +184,24 @@ hawkish come with a one-year yield about 0.52 percentage points higher,
 roughly two typical rate moves. Both results are associations in levels.
 
 % ================================================================ 1
-\section{Introduction}\label{ch:intro}
 
-\subsection{Why read the Fed}
+\clearpage
+% ------------------ CONTENTS ------------------
+\phantomsection\addcontentsline{toc}{chapter}{Contents}
+\tableofcontents
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+\chapter{Introduction}\label{ch:intro}
+
+\section{Why read the Fed}
 
 On 26 August 2022 the Chair of the Federal Reserve, Jerome Powell, spoke for
 about eight minutes at the Jackson Hole Economic Policy Symposium. He
@@ -190,7 +219,7 @@ minutes, its press conferences and the speeches of its members, and a large
 literature finds that this communication moves asset prices apart from the
 rate decision itself \citep{gurkaynak2005}.
 
-\subsection{Reading stance}
+\section{Reading stance}
 
 Economists can read Fed text by hand, which is accurate but slow. Keyword
 dictionaries are fast but see words without context
@@ -207,9 +236,9 @@ RoBERTa-large, to score every document. They then relate the score to
 inflation, to Treasury yields and to equity returns.
 
 % ------------------ Literature Review ------------------
-\subsection{Literature Review}
+\section{Literature Review}
 
-\subsubsection{Fed communication and asset prices}
+\subsection{Fed communication and asset prices}
 
 Our work rests on a long line of studies showing that what the Fed says moves
 markets, often more than what it does on the day.
@@ -236,7 +265,7 @@ markets, often more than what it does on the day.
     easier to predict.
 \end{itemize}
 
-\subsubsection{Reading central bank text}
+\subsection{Reading central bank text}
 
 If words move markets, the next step is to measure the words. Three
 approaches came before \citet{shah2023}.
@@ -263,7 +292,7 @@ approaches came before \citet{shah2023}.
     drew the line between hawkish, dovish and neutral.
 \end{itemize}
 
-\subsubsection{Research gap}
+\subsection{Research gap}
 
 Before \citet{shah2023} there was no large, public, hand-labelled set of
 FOMC sentences for policy stance. Without one, models could not be trained
@@ -285,7 +314,7 @@ borrowed a sentiment model.
 This report reads the baselines against that approach and checks how far
 the score lines up with inflation and Treasury yields.
 
-\subsection{The FOMC and how it speaks}
+\section{The FOMC and how it speaks}
 
 The FOMC sets United States monetary policy. It pursues a dual mandate of
 maximum employment and stable prices, mainly by setting a target range for
@@ -309,7 +338,7 @@ sentences are also long and often balanced. ``\emph{Inflation has come down,
 but the labour market remains very tight}'' (our example) has a dovish clause
 and a hawkish clause in one sentence.
 
-\subsection{Two questions}
+\section{Two questions}
 
 This report asks two questions.
 \begin{enumerate}[leftmargin=2em]
@@ -322,12 +351,12 @@ score and test it against the next inflation reading and against US Treasury
 yields.
 \end{enumerate}
 
-\subsection{Scope of this report}
+\section{Scope of this report}
 
-This report covers the baseline models and RoBERTa-base (Sections~\ref{ch:baselines}
+This report covers the baseline models and RoBERTa-base (Chapters~\ref{ch:baselines}
 and~\ref{ch:results}), the link between the score and inflation
-(Section~\ref{ch:inflation}) and the regressions of Treasury yields on the
-score (Section~\ref{ch:yields}). We did not retrain the classifiers. With
+(Chapter~\ref{ch:inflation}) and the regressions of Treasury yields on the
+score (Chapter~\ref{ch:yields}). We did not retrain the classifiers. With
 three seeds and 48 runs per model per dataset, that was outside the scope of
 the first semester by agreement with our supervisor, Prof.\ Abhijeet Chandra,
 so all F1 scores are those reported by \citet{shah2023}. The inflation
@@ -348,7 +377,7 @@ of the limits of both market results.
 \end{enumerate}
 
 % ================================================================ 2
-\section{Data}\label{ch:data}
+\chapter{Data}\label{ch:data}
 
 Figure~\ref{fig:pipeline} shows how \citet{shah2023} go from raw documents to
 the 2,480 labelled sentences on which every model is trained and tested.
@@ -375,7 +404,7 @@ FOMC documents to the labelled sentences.}
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{Collection and filtering}
+\section{Collection and filtering}
 
 The corpus covers documents released between 1 January 1996 and 15 October
 2022: 214 sets of meeting minutes, 63 press conference transcripts and 1,026
@@ -392,7 +421,7 @@ sentences are drawn at random from each document, or all of them if there
 are fewer, which gives 2,379. Sentences that carry two stances are then split
 at \emph{but}, \emph{however} and similar words, which gives 2,480.
 
-\subsection{Annotation and agreement}
+\section{Annotation and agreement}
 
 Two annotators labelled every sampled sentence independently, following a
 guide that says, for each economic subject, which direction of change counts
@@ -422,7 +451,7 @@ Two trained readers with the same guide disagree on almost one sentence in
 ten, so the ceiling for any classifier trained on their labels lies well
 below a perfect score.
 
-\subsection{Datasets and splits}
+\section{Datasets and splits}
 
 There are eight datasets: minutes (MM), press conferences (PC), speeches (SP),
 their union (Combined), and the split version of each, marked ``-S''. Each
@@ -433,14 +462,14 @@ released by the authors under the Creative Commons BY-NC 4.0 licence, and all
 our recomputations start from these files.
 
 % ================================================================ 3
-\section{Baseline models}\label{ch:baselines}
+\chapter{Baseline models}\label{ch:baselines}
 
 \citet{shah2023} compare eleven classifiers: the keyword rule, an LSTM and a
 Bi-LSTM, eight pre-trained transformers fine-tuned on the labels, and
 zero-shot ChatGPT. They also test a finance sentiment model as a stance
 reader. This report covers the baselines and RoBERTa-base in most detail.
 
-\subsection{A sentiment model as a stance reader}\label{sec:sentiment}
+\section{A sentiment model as a stance reader}\label{sec:sentiment}
 
 The obvious shortcut is to use a model that already reads financial text.
 FinBERT's sentiment classifier labels a sentence positive, negative or
@@ -482,7 +511,7 @@ it learns a new output directly from sentences labelled by stance, so the
 difference between ``inflation increased'' and ``employment increased'' is
 learned from the data.
 
-\subsection{The keyword rule}\label{sec:wordlist}
+\section{The keyword rule}\label{sec:wordlist}
 
 Three simple methods score between 0.50 and 0.59 on the Combined dataset,
 and each fails for a different reason.
@@ -527,7 +556,7 @@ dictionary also has a known oddity: \emph{tighten} sits in A2 with the words
 of decline, so ``\emph{labour markets tightened}'' next to a price term is
 read as a decrease.
 
-\subsection{LSTM and Bi-LSTM}
+\section{LSTM and Bi-LSTM}
 
 A long short-term memory network, or LSTM \citep{hochreiter1997}, reads a
 sentence one word at a time and keeps a running memory. At each word, gates
@@ -549,7 +578,7 @@ know about English, including what \emph{inflation} means, has to come from
 roughly 1,600 training sentences. On press conferences, the smallest
 dataset, they fall to 0.3373 and 0.3321.
 
-\subsection{Zero-shot ChatGPT}
+\section{Zero-shot ChatGPT}
 
 The third method is \texttt{gpt-3.5-turbo} \citep{ouyang2022}, queried on 3
 and 4 May 2023 with temperature 0 and at most 1,000 output tokens. It sees no
@@ -564,7 +593,7 @@ these particular annotators drew the line between hawkish and neutral, or
 between dovish and neutral, and that line can only be learned from the
 labels.
 
-\subsection{The baselines side by side}
+\section{The baselines side by side}
 
 Table~\ref{tab:simple} compares the four methods so far by source. The LSTMs
 have labels without knowledge of English; ChatGPT has knowledge of English
@@ -588,7 +617,7 @@ ChatGPT, zero-shot & 0.5671 & 0.4869 & 0.6446 & 0.5872 \\
 \end{tabular}
 \end{table}
 
-\subsection{Fine-tuned transformers in plain words}
+\section{Fine-tuned transformers in plain words}
 
 A transformer \citep{vaswani2017} builds the meaning of each word as a
 weighted average over all the other words in the sentence, with weights
@@ -627,7 +656,7 @@ RoBERTa-large & 24 & 16 & 1,024 & $\approx$355M \\
 \end{tabular}
 \end{table}
 
-\subsection{Seeds, grid search and the reported number}\label{sec:grid}
+\section{Seeds, grid search and the reported number}\label{sec:grid}
 
 The same protocol is applied to every transformer, so differences in results
 come from the models. Four learning rates ($10^{-4}$, $10^{-5}$, $10^{-6}$,
@@ -639,7 +668,7 @@ depend on a lucky split. This gives $16\times3=48$ runs per model per
 dataset. The setting is chosen on the validation set, the test set is used
 once, and the reported number is the mean over the three seeds.
 
-\subsection{Weighted F1}\label{sec:metric}
+\section{Weighted F1}\label{sec:metric}
 
 Accuracy rewards a model that leans towards the largest class, here neutral,
 so the paper reports the weighted F1 score instead.
@@ -652,9 +681,9 @@ F1 averages the three labels' F1 scores, weighting each by how common the
 label is, and runs from 0 to 1 (Appendix~\ref{app:f1}).
 
 % ================================================================ 4
-\section{Classification results}\label{ch:results}
+\chapter{Classification results}\label{ch:results}
 
-\subsection{The ranking}
+\section{The ranking}
 
 Table~\ref{tab:f1full} is Table~5 of \citet{shah2023} in full: every model on
 every dataset, with the standard deviation over the three seeds in brackets.
@@ -704,7 +733,7 @@ ChatGPT-3.5, zero-shot & 0.5671 & 0.5997 & 0.4869 & 0.5222 & 0.6446 & 0.6120 & 0
 \end{tabular}
 \end{table}
 
-\subsection{What drives the ranking}
+\section{What drives the ranking}
 
 Within the fine-tuned group, the amount of general pre-training matters more
 than finance-specific text. RoBERTa-base (0.6755) beats BERT-large (0.6579)
@@ -727,7 +756,7 @@ RoBERTa-large is best in every column except PC-S, where RoBERTa-base leads
 agreement between the two annotators, and differences of one or two points
 between models are within the noise of the labels themselves.
 
-\subsection{Sentence splitting}
+\section{Sentence splitting}
 
 Cutting a sentence at \emph{but}, \emph{however}, \emph{even though},
 \emph{although}, \emph{while} or a semicolon, and keeping the cut only if
@@ -739,7 +768,7 @@ to both clauses of a mixed sentence and weighs them; a smaller one gains from
 having the clauses separated for it. The rule is crude, and it helps the
 minutes and press conferences more than the speeches.
 
-\subsection{Press conferences are the hardest source}
+\section{Press conferences are the hardest source}
 
 Press conferences are the hardest source for every model, and the best score
 is 0.5517 (RoBERTa-large on PC), against 0.7150 on minutes and 0.7169 on
@@ -755,14 +784,14 @@ The small sample shows up in the spread across seeds, which on the
 press-conference columns of Table~\ref{tab:f1full} is several times larger
 than elsewhere.
 
-\subsection{Where the paper's text and its table disagree}
+\section{Where the paper's text and its table disagree}
 
 The text of \citet{shah2023} describes FLANG-RoBERTa-base as the best
 base-size model on press conferences. Its own Table~5 shows RoBERTa-base
 higher on PC, 0.5371 against 0.4995, and also higher on PC-S, 0.5527 against
 0.4666. We follow the table throughout.
 
-\subsection{Stability, look-ahead and transfer}
+\section{Stability, look-ahead and transfer}
 
 The results are stable across seeds. The standard deviation of RoBERTa-large
 on the Combined data is 0.0164, and that of RoBERTa-base on Combined-S is
@@ -805,9 +834,9 @@ the best fine-tuned model reaches 0.72 against human agreement of about 91\%.
 The gain comes from combining large-scale pre-training with the task's labels.
 
 % ================================================================ 5
-\section{The hawkishness score and inflation}\label{ch:inflation}
+\chapter{The hawkishness score and inflation}\label{ch:inflation}
 
-\subsection{A hawkishness score for each document}\label{sec:score}
+\section{A hawkishness score for each document}\label{sec:score}
 
 To relate Fed text to the economy, the sentence labels must become one
 number per document. RoBERTa-large, fine-tuned on the Combined dataset, labels
@@ -831,7 +860,7 @@ different length can be compared. Its main weakness is that every sentence
 counts equally, so a passing remark about past data weighs as much as the
 sentence that announces the decision.
 
-\subsection{The test against inflation}
+\section{The test against inflation}
 
 If the score measures stance, the score of the minutes
 should be high when inflation is high. \citet{shah2023} pair each set of
@@ -890,7 +919,7 @@ Press conferences, 2011--2022 & 0.78 & $6.3\times10^{-14}$ & 0.68 & $8.6\times10
 \end{tabular}
 \end{table}
 
-\subsection{Findings}
+\section{Findings}
 
 Every correlation in Table~\ref{tab:inflation} is positive and significant
 at any conventional level. Over the full sample of 214 sets of minutes the
@@ -918,7 +947,7 @@ The delay column reflects the release schedule: before December 2004 minutes
 appeared after the following meeting, so the average delay is 44.15 days
 under Greenspan and about 21 under his successors.
 
-\subsection{Our recomputation}
+\section{Our recomputation}
 
 We rebuilt every minutes row of Table~\ref{tab:inflation} from the scores
 released by the authors and the CPI and PPI series of the Federal Reserve
@@ -929,7 +958,7 @@ every $p$-value and every average delay in the table. For the full sample we
 obtain $r=0.5408$ on 214 documents. The script is
 \texttt{analysis/recompute.py} in the thesis repository.
 
-\subsection{What the correlation does and does not show}
+\section{What the correlation does and does not show}
 
 The pairing with the \emph{next} CPI release can make the score look like a
 forecast. Inflation is highly persistent, though: next month's year-on-year
@@ -953,9 +982,9 @@ as the authors argue, or the fact that his term contains the largest
 inflation movement in the sample.
 
 % ================================================================ 6
-\section{The score and Treasury yields}\label{ch:yields}
+\chapter{The score and Treasury yields}\label{ch:yields}
 
-\subsection{The regression}
+\section{The regression}
 
 The Fed sets the overnight rate, and markets set longer rates from where they
 expect the Fed to go. If markets read the Fed as the classifier does, a more
@@ -1000,7 +1029,7 @@ Press conferences, 2011--2022 & 3 months & 0.76$^{***}$ & 1.27$^{**}$ \\
 \end{tabular}
 \end{table}
 
-\subsection{Reading the table}
+\section{Reading the table}
 
 All nine slopes are positive and significant at the 5\% level or better, so
 in every case a more hawkish document comes with higher yields.
@@ -1036,9 +1065,9 @@ upwards. The press-conference intercepts, 0.76 to 2.10, are low because press
 conferences start in 2011 and rates were near zero for most of 2011--2021.
 
 % ================================================================ 7
-\section{Weaknesses}\label{ch:next}
+\chapter{Weaknesses}\label{ch:next}
 
-\subsection{Weaknesses of this report}\label{sec:weak}
+\section{Weaknesses of this report}\label{sec:weak}
 
 \paragraph{Labels and their ceiling.} The annotators agree on 90.68\% of
 sentences. With about one sentence in ten in dispute, differences of one or
@@ -1053,7 +1082,7 @@ past data counts as much as the sentence that announces the decision, and two
 documents with the same score can signal different policy paths.
 
 \paragraph{We did not retrain the classifiers.} The F1 scores in
-Sections~\ref{ch:baselines} and~\ref{ch:results} are the paper's. Every
+Chapters~\ref{ch:baselines} and~\ref{ch:results} are the paper's. Every
 inflation number we checked reproduces exactly, which supports the released
 scores, but the training itself is not yet verified by us. The disagreement
 between the paper's text and its Table~5 shows why the numbers need checking.
@@ -1086,7 +1115,7 @@ cover one central bank and end in October 2022, before the easing cycle that
 began in 2024, and a model trained earlier may label new phrases poorly.
 
 % ================================================================ 8
-\section{Conclusion}\label{ch:conclusion}
+\chapter{Conclusion}\label{ch:conclusion}
 
 Reading the Fed is hard. A sentiment model used as a stance reader scores
 0.43, because good or bad news and the direction of policy are different
@@ -1107,8 +1136,463 @@ Both market results are associations in levels, and inflation and yields are
 persistent, so they show that the score tracks the economy and the bond
 market. They do not show that the words alone move prices.
 
-\newpage
-\addcontentsline{toc}{section}{References}
+
+
+
+% ================================================================ appendix
+\clearpage
+\appendix
+\chapter{The mathematics}\label{app:maths}
+
+The formulas below are given in short form. Appendix~\ref{app:roberta}
+derives the mathematics of the model itself.
+
+\section{The keyword rule}\label{app:rule}
+
+Let $a_1,a_2,b_1,b_2,c\in\{0,1\}$ indicate whether a sentence contains at
+least one term from panels A1, A2, B1, B2 and C of
+Table~\ref{tab:dictionary}. Then
+\[
+\text{label}=\begin{cases}
+\text{dovish} & \text{if } (a_1\wedge a_2)\vee(b_1\wedge b_2),\\
+\text{hawkish} & \text{if } (a_1\wedge b_2)\vee(a_2\wedge b_1),\\
+\text{neutral} & \text{otherwise},
+\end{cases}
+\]
+with dovish and hawkish exchanged when $c=1$.
+
+\section{The LSTM}\label{app:lstm}
+
+At word $t$, with input vector $x_t$ and previous output $h_{t-1}$, three
+gates with entries between 0 and 1 decide what the memory $c_t$ forgets
+($f_t$), takes in ($i_t$) and shows ($o_t$); $\sigma$ is the logistic
+function and $\odot$ multiplies entry by entry.
+\begin{align*}
+f_t&=\sigma(W_f[h_{t-1},x_t]+b_f), &
+i_t&=\sigma(W_i[h_{t-1},x_t]+b_i), &
+o_t&=\sigma(W_o[h_{t-1},x_t]+b_o),\\
+\tilde c_t&=\tanh(W_c[h_{t-1},x_t]+b_c), &
+c_t&=f_t\odot c_{t-1}+i_t\odot\tilde c_t, &
+h_t&=o_t\odot\tanh(c_t).
+\end{align*}
+The memory is updated by addition, so information can survive across a long
+sentence. The Bi-LSTM runs a second copy from right to left and joins the two
+final outputs before the three-way classifier.
+
+\section{Weighted F1}\label{app:f1}
+
+For label $c\in\{D,H,N\}$, with true positives $TP_c$, false positives
+$FP_c$ and false negatives $FN_c$,
+\[
+P_c=\frac{TP_c}{TP_c+FP_c},\qquad R_c=\frac{TP_c}{TP_c+FN_c},\qquad
+\mathrm{F1}_c=\frac{2P_cR_c}{P_c+R_c}.
+\]
+With $n_c$ test sentences of true label $c$ and $N=\sum_cn_c$,
+\[
+\mathrm{F1}_w=\sum_{c\in\{D,H,N\}}\frac{n_c}{N}\,\mathrm{F1}_c\in[0,1].
+\]
+
+The harmonic mean is pulled towards the smaller of the two: $P=1$ and $R=0.1$
+give 0.18, not 0.55. Worked number: with 10 test sentences, 5 neutral, 3
+hawkish and 2 dovish, and $\mathrm{F1}_N=0.8$, $\mathrm{F1}_H=0.6$,
+$\mathrm{F1}_D=0.5$, the weighted score is $0.40+0.18+0.10=0.68$.
+
+\section{The hawkishness score}\label{app:score}
+
+$H_i$, $D_i$ and $N_i$ are the numbers of sentences in document $i$ labelled
+hawkish, dovish and neutral by RoBERTa-large, and $T_i=H_i+D_i+N_i\ge1$.
+\[
+M_i=\frac{H_i-D_i}{T_i}=h_i-d_i,\qquad h_i=\frac{H_i}{T_i},\quad d_i=\frac{D_i}{T_i}.
+\]
+Since $0\le h_i,d_i\le1$, we have $M_i\le h_i\le1$ and $M_i\ge-d_i\ge-1$, so
+$-1\le M_i\le1$. For the same $H_i-D_i$, more neutral sentences raise $T_i$
+and shrink $|M_i|$. The press conference of 15 June 2022 has $M=0.4853$ in
+the released file.
+
+\section{Pearson correlation, its \emph{t} statistic and the Fisher interval}\label{app:corr}
+
+Let $\pi_i$ be year-on-year CPI (or PPI) inflation in the first monthly
+reading on or after the release of minutes $i$. Then
+\[
+r=\frac{\sum_i(M_i-\bar M)(\pi_i-\bar\pi)}
+{\sqrt{\sum_i(M_i-\bar M)^2}\sqrt{\sum_i(\pi_i-\bar\pi)^2}},
+\qquad
+t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}.
+\]
+By the Cauchy-Schwarz inequality, $-1\le r\le1$. If the pairs are
+independent and jointly normal with true correlation zero, $t$ follows a $t$
+distribution with $n-2$ degrees of freedom, and the two-sided $p$-value is
+$2P(T_{n-2}>|t|)$.
+
+For the interval, the Fisher transform $z=\tfrac12\ln\frac{1+r}{1-r}$ is
+close to normal with standard error $1/\sqrt{n-3}$. The 95\% interval is
+$z\pm1.96/\sqrt{n-3}$, mapped back with $r=\tanh z$.
+
+Worked example, Powell era (our recomputation), $n=37$, $r=0.8147$. Then
+$r^2=0.6637$, $\sqrt{1-r^2}=0.5799$ and $\sqrt{35}=5.916$, so
+\[
+t=\frac{0.8147\times5.916}{0.5799}=8.31,\qquad p\approx8\times10^{-10}
+\]
+against $8.4\times10^{-10}$ in the paper. For the interval,
+$z=\tfrac12\ln(1.8147/0.1853)=1.1408$ and $1.96/\sqrt{34}=0.3361$, so $z$
+runs from $0.8047$ to $1.4770$, and $\tanh$ maps this to $0.67$ to $0.90$.
+The same steps for all minutes ($n=214$, $r=0.5408$) give $t=9.4$ and an
+interval of $0.44$ to $0.63$.
+
+\section{Ordinary least squares}\label{app:ols}
+
+For each source and maturity $T$,
+$\text{Yield}_{t,T}=\alpha_T+\beta_TM_t+\varepsilon_{t,T}$. Stack the
+observations as $y=X\theta+\varepsilon$ with $X=[\mathbf 1\;M]$ and
+$\theta=(\alpha,\beta)^\top$. Least squares minimises
+$S(\theta)=(y-X\theta)^\top(y-X\theta)$, and setting
+$\nabla_\theta S=-2X^\top y+2X^\top X\theta$ to zero gives
+\[
+\hat\theta=(X^\top X)^{-1}X^\top y,\qquad
+\hat\beta=\frac{\sum_t(M_t-\bar M)(y_t-\bar y)}{\sum_t(M_t-\bar M)^2},\qquad
+\hat\alpha=\bar y-\hat\beta\bar M .
+\]
+With $\hat\sigma^2=\frac{1}{n-2}\sum_t\hat\varepsilon_t^2$, the standard
+error is $\mathrm{se}(\hat\beta)=\sqrt{\hat\sigma^2/\sum_t(M_t-\bar M)^2}$
+and $t=\hat\beta/\mathrm{se}(\hat\beta)$. This assumes uncorrelated errors
+with equal variance, which persistent yields violate; Newey-West standard
+errors relax that assumption.
+
+Worked example: for the minutes and the one-year yield, $\hat\beta=5.23$, so
+a score higher by $0.1$ lines up with a one-year yield higher by
+\[
+5.23\times0.1=0.52\text{ percentage points}.
+\]
+
+\clearpage
+\chapter{The mathematics of RoBERTa}\label{app:roberta}
+
+This appendix derives the mathematics of RoBERTa-large, from the words of a
+sentence to the update of every weight in fine-tuning. Each step gives its
+reason on the right, in italics. Assumptions are named before they are used,
+as A1, A2 and so on within each section. The point of the whole appendix is
+fine-tuning: a sentiment model such as FinBERT keeps its own positive and
+negative output and maps it to dovish and hawkish by a fixed rule, while
+fine-tuning trains a new three-way output on Fed sentences labelled by stance
+and lets the gradient change every weight in the network.
+
+% ---------------------------------------------------------------
+\section{From text to vectors}\label{sec:embed}
+
+\paragraph{Statement.}
+\[
+x_i = E[t_i] + P[i],\qquad E\in\R^{V\times d},\; P\in\R^{514\times d}
+\]
+
+\paragraph{Plain English.} The sentence is cut into word pieces (tokens). Each
+token is looked up in a table of learned vectors, and a second learned vector
+marks its position in the sentence.
+
+\begin{itemize}
+\item[A1.] RoBERTa-large uses byte-level byte-pair encoding with a vocabulary of
+$V=50{,}265$ tokens, width $d=1024$, and at most 512 tokens per input.
+\end{itemize}
+
+\begin{enumerate}
+\item The sentence becomes token ids $t_1,\dots,t_n$, with $t_1=\texttt{<s>}$ and
+$t_n=\texttt{</s>}$. \why{tokeniser; rare words split into pieces}
+\item Token embedding: $e_i=E[t_i]$, row $t_i$ of $E$. \why{table look-up}
+\item Position embedding: $\pi_i=P[i]$. \why{attention alone ignores order (Appendix~\ref{sec:attn}, step 14 is the same for any permutation of rows)}
+\item Input vector: $x_i=\LN(e_i+\pi_i)$. \why{sum, then layer normalisation}
+\item Layer normalisation of a vector $u\in\R^d$:
+\[
+\LN(u)=\gamma\odot\frac{u-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta,\qquad
+\mu=\tfrac1d\textstyle\sum_m u_m,\quad \sigma^2=\tfrac1d\sum_m(u_m-\mu)^2 .
+\]
+\why{$\gamma,\beta\in\R^d$ learned; $\epsilon=10^{-5}$}
+\item Before $\gamma$ and $\beta$ act, the normalised vector has mean 0 and
+variance 1, whatever the raw size of $u$; the model then learns its own scale
+$\gamma$ and shift $\beta$. \why{subtract $\mu$: mean 0; divide by $\sigma$:
+variance 1 (up to $\epsilon$)}
+\item Stack the rows: $X\in\R^{n\times d}$. \why{one row per token}
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Scaled dot-product and multi-head attention}\label{sec:attn}
+
+\paragraph{Statement.}
+\[
+\mathrm{Attention}(Q,K,V)=\softmax\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
+\qquad
+\mathrm{MHA}(X)=\big[Z^{(1)}\,\cdots\,Z^{(16)}\big]\,W_O
+\]
+
+\paragraph{Plain English.} Each word asks a question (its query), every word
+offers a label (its key) and a content (its value). A word's new meaning is the
+average of all contents, weighted by how well each label answers its question.
+Sixteen heads do this in parallel, each looking for a different kind of link.
+
+\begin{itemize}
+\item[A1.] $d=1024$, $h=16$ heads, $d_k=d/h=64$.
+\end{itemize}
+
+\begin{enumerate}
+\item $q_i=x_iW_Q$, $k_j=x_jW_K$, $v_j=x_jW_V$, with
+$W_Q,W_K,W_V\in\R^{d\times d_k}$. \why{definition; the matrices are learned}
+\item Stack: $Q=XW_Q$, $K=XW_K$, $V=XW_V$, each $n\times d_k$. \why{step 1 for all $i$}
+\item Match between tokens $i$ and $j$: $s_{ij}=q_i\cdot k_j=\sum_{m=1}^{d_k}q_{im}k_{jm}$.
+\why{large when the vectors point the same way}
+\item Matrix form: $S=QK^\top\in\R^{n\times n}$. \why{entry $(i,j)$ is row $i$ of $Q$ times column $j$ of $K^\top$}
+\end{enumerate}
+
+\noindent\emph{Why divide by $\sqrt{d_k}$.}
+\begin{itemize}
+\item[A2.] At initialisation the components $q_{im}$, $k_{jm}$ are independent,
+with mean 0 and variance 1.
+\end{itemize}
+\begin{enumerate}[resume]
+\item $\E[q_{im}k_{jm}]=\E[q_{im}]\,\E[k_{jm}]=0$. \why{A2, independence}
+\item $\Var(q_{im}k_{jm})=\E[q_{im}^2]\,\E[k_{jm}^2]-0^2=1$. \why{A2; $\E[x^2]=\Var(x)+\E[x]^2=1$}
+\item $\Var(s_{ij})=\sum_{m=1}^{d_k}\Var(q_{im}k_{jm})=d_k$. \why{independent terms: variances add}
+\item So $s_{ij}$ has standard deviation $\sqrt{d_k}=8$. \why{step 7, $d_k=64$}
+\item $\Var(s_{ij}/\sqrt{d_k})=d_k/d_k=1$. \why{$\Var(cX)=c^2\Var(X)$}
+\item Without the division, scores of size $\pm8$ to $\pm16$ enter the softmax,
+which then puts almost all weight on one token; its gradient is then close to 0
+(Appendix~\ref{sec:ce}, step 6) and learning stalls. \why{steps 8 and Appendix~\ref{sec:ce}}
+\end{enumerate}
+
+\noindent\emph{Turning matches into weights.}
+\begin{enumerate}[resume]
+\item $a_{ij}=\dfrac{\exp(s_{ij}/\sqrt{d_k})}{\sum_{l=1}^n\exp(s_{il}/\sqrt{d_k})}$.
+\why{softmax over row $i$}
+\item $a_{ij}>0$ and $\sum_j a_{ij}=1$. \why{$\exp>0$; numerators sum to the denominator}
+\item New vector for token $i$: $z_i=\sum_{j=1}^n a_{ij}v_j$. \why{weighted average of values}
+\item Matrix form: $Z=AV=\softmax(QK^\top/\sqrt{d_k})\,V$. \why{steps 4, 11, 13}
+\end{enumerate}
+
+\noindent\emph{Multi-head.}
+\begin{enumerate}[resume]
+\item Head $h$ has its own $W_Q^{(h)},W_K^{(h)},W_V^{(h)}$ and gives
+$Z^{(h)}\in\R^{n\times 64}$. \why{steps 1--14 per head}
+\item Concatenate the 16 heads: $[Z^{(1)}\cdots Z^{(16)}]\in\R^{n\times1024}$.
+\why{$16\times64=1024$}
+\item Mix them: $\mathrm{MHA}(X)=[Z^{(1)}\cdots Z^{(16)}]W_O$, with
+$W_O\in\R^{1024\times1024}$. \why{learned output projection} \qed
+\end{enumerate}
+
+\paragraph{Why it matters for Fed text.} In ``inflation remains elevated, so
+further increases may be appropriate'', the word ``increases'' can attend to
+``inflation'' and become hawkish. A word list scores each word on its own and
+cannot do this.
+
+% ---------------------------------------------------------------
+\section{One transformer layer, and the size of the model}\label{sec:layer}
+
+\paragraph{Statement.}
+\[
+H=\LN\big(X+\mathrm{MHA}(X)\big),\qquad
+X'=\LN\big(H+\GELU(HW_1+b_1)W_2+b_2\big)
+\]
+
+\paragraph{Plain English.} After attention, each token's vector goes through a
+small two-layer network on its own. Both blocks add their output to their input
+(a residual connection) and normalise. RoBERTa-large stacks 24 such layers.
+
+\begin{itemize}
+\item[A1.] $W_1\in\R^{d\times4d}$, $W_2\in\R^{4d\times d}$, so the inner width is
+4096.
+\item[A2.] $\GELU(u)=u\,\Phi(u)$, with $\Phi$ the standard normal CDF, applied
+element-wise.
+\end{itemize}
+
+\begin{enumerate}
+\item Residual: $X+\mathrm{MHA}(X)$. \why{the layer learns a correction to $X$, not a replacement}
+\item The gradient through a residual is
+$\dfrac{\partial}{\partial X}\big(X+f(X)\big)=I+\dfrac{\partial f}{\partial X}$.
+\why{derivative of a sum}
+\item So even if $\partial f/\partial X$ is small, the identity $I$ carries the
+gradient back through all 24 layers without vanishing. \why{step 2}
+\end{enumerate}
+
+\noindent\emph{Counting parameters.}
+\begin{enumerate}[resume]
+\item Attention: $W_Q,W_K,W_V,W_O$ over all heads are four $d\times d$ matrices:
+$4d^2$. \why{Appendix~\ref{sec:attn}, steps 15--17}
+\item Feed-forward: $d\cdot4d+4d\cdot d=8d^2$. \why{A1}
+\item Per layer: $12d^2=12\times1024^2=12{,}582{,}912$, plus biases and
+layer-norm vectors ($13d$). \why{steps 4, 5}
+\item 24 layers: $24\times12{,}582{,}912=301{,}989{,}888$. \why{arithmetic}
+\item Embeddings: $50{,}265\times1024=51{,}471{,}360$ for tokens and
+$514\times1024=526{,}336$ for positions. \why{Appendix~\ref{sec:embed}}
+\item Total: $301.99\text{M}+51.47\text{M}+0.53\text{M}\approx354\text{M}$, plus
+biases, layer norms and the head: about 355 million parameters. \why{steps 7, 8} \qed
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Pre-training and fine-tuning}\label{sec:finetune}
+
+\paragraph{Statements.}
+\[
+\mathcal L_{\text{MLM}}=-\frac{1}{|\mathcal M|}\sum_{i\in\mathcal M}\log p_\theta(t_i\mid\tilde x),
+\qquad
+z=W_o\tanh(W_d\,h_{\texttt{<s>}}+b_d)+b_o\in\R^3
+\]
+
+\paragraph{Plain English.} The model first learns English by filling in hidden
+words in a very large amount of text (pre-training, done once by the RoBERTa
+authors). We then put a small new output on top that gives three scores,
+hawkish, dovish and neutral, and keep training the whole network on the 2,480
+labelled Fed sentences (fine-tuning).
+
+\begin{itemize}
+\item[A1.] Pre-training: about 160 GB of English text; in each input 15\% of
+tokens are chosen, the set $\mathcal M$, and masked to give $\tilde x$.
+\item[A2.] $h_{\texttt{<s>}}\in\R^{1024}$ is the last layer's vector for the
+first token.
+\item[A3.] $W_d\in\R^{1024\times1024}$, $W_o\in\R^{3\times1024}$; both are new
+and randomly initialised. Dropout (rate 0.1) is used during training and
+switched off at test time.
+\end{itemize}
+
+\noindent\emph{Pre-training.}
+\begin{enumerate}
+\item For a masked position $i$, a vocabulary-sized output gives one score per token:
+\[p_\theta(\cdot\mid\tilde x)=\softmax(W_{\text{lm}}h_i)\in\R^{V}.\]
+\item The loss is the cross-entropy of Appendix~\ref{sec:ce} with $V=50{,}265$ classes,
+averaged over $\mathcal M$. \why{Appendix~\ref{sec:ce}, step 4, per masked token}
+\item Minimising it forces $h_i$ to encode what the context says about the
+missing word. \why{the only route to a low loss}
+\item Result: weights $\theta_{\text{pre}}$ that already encode syntax and word
+meaning in context. \why{steps 1--3 over 160 GB}
+\end{enumerate}
+
+\noindent\emph{Fine-tuning.}
+\begin{enumerate}[resume]
+\item Initialise the encoder at $\theta_{\text{pre}}$; drop $W_{\text{lm}}$; add
+the head $(W_d,b_d,W_o,b_o)$. \why{A3}
+\item Head: $u=\tanh(W_d h_{\texttt{<s>}}+b_d)$, then $z=W_ou+b_o$, with
+$z=(z_D,z_H,z_N)$. \why{definition}
+\item Loss: the same cross-entropy, now with 3 classes, on the labelled Fed
+sentences. \why{Appendix~\ref{sec:ce}}
+\item Update \emph{all} parameters, encoder and head, by the gradient of that
+loss (Appendix~\ref{sec:backprop}). \why{full fine-tuning}
+\item Why it beats the old method: a sentiment model keeps a positive/negative
+head trained on other labels, and a fixed rule maps it to stance. Here the
+three outputs are trained on stance itself, and the gradient can change how
+``increase'' is read next to ``inflation'' versus ``unemployment''.
+\why{steps 6--8 versus a fixed mapping}
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Softmax and cross-entropy loss}\label{sec:ce}
+
+\paragraph{Statements.}
+\[
+p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}},\qquad
+\mathcal L=-\sum_c y_c\log p_c=-\log p_{\text{true}},\qquad
+\frac{\partial\mathcal L}{\partial z_c}=p_c-y_c
+\]
+
+\paragraph{Plain English.} The model turns three raw scores into three
+probabilities. The loss is large when it gives low probability to the right
+label. The push on each score is ``what you predicted minus what was true''.
+
+\begin{itemize}
+\item[A1.] Labels are one-hot: $y_c=1$ for the true class, 0 otherwise, so $\sum_c y_c=1$.
+\item[A2.] Classes $c\in\{D,H,N\}$.
+\end{itemize}
+
+\begin{enumerate}
+\item $p_c=e^{z_c}/S$ with $S=\sum_{c'}e^{z_{c'}}$. \why{definition of softmax}
+\item $p_c\in(0,1)$ and $\sum_cp_c=1$. \why{positive terms; numerators sum to $S$}
+\item $\mathcal L=-\sum_cy_c\log p_c$. \why{definition of cross-entropy}
+\item $\mathcal L=-\log p_t$, with $t$ the true class. \why{A1}
+\item $\log p_c=z_c-\log S$. \why{log of step 1}
+\item $\dfrac{\partial p_c}{\partial z_k}=p_c(\delta_{ck}-p_k)$, with $\delta_{ck}=1$ if $c=k$, else 0.
+\why{quotient rule; $\partial S/\partial z_k=e^{z_k}$}\\
+When one $p_c$ is near 1, every $p_c(\delta_{ck}-p_k)$ is near 0: this is why
+Appendix~\ref{sec:attn}, step 10, stalls.
+\item $\dfrac{\partial\log S}{\partial z_k}=\dfrac{e^{z_k}}{S}=p_k$. \why{chain rule}
+\item $\mathcal L=-\sum_cy_c(z_c-\log S)=-\sum_cy_cz_c+\log S$. \why{steps 3, 5 and A1}
+\item $\dfrac{\partial\mathcal L}{\partial z_k}=p_k-y_k$, i.e.\ $\nabla_z\mathcal L=p-y$.
+\why{differentiate step 8 using step 7} \qed
+\end{enumerate}
+
+\paragraph{Worked number.} A hawkish sentence, $y=(0,1,0)$, with scores
+$z=(0.2,1.5,0.1)$: $e^z=(1.221,4.482,1.105)$, $S=6.808$,
+$p=(0.179,0.658,0.162)$, $\mathcal L=-\log0.658=0.418$, and
+$p-y=(0.179,-0.342,0.162)$. Gradient descent moves $z_H$ up and $z_D$, $z_N$ down.
+
+% ---------------------------------------------------------------
+\section{Back-propagation through the head, and the optimiser}\label{sec:backprop}
+
+\paragraph{Statements.}
+\[
+\frac{\partial\mathcal L}{\partial W_o}=(p-y)\,u^\top,\qquad
+\theta\leftarrow\theta-\eta\,\frac{\hat m}{\sqrt{\hat v}+\epsilon}
+\]
+
+\paragraph{Plain English.} The error $p-y$ at the output is passed backwards,
+layer by layer, by the chain rule. Each weight learns how much it contributed
+to the error and moves the other way. The step size is the learning rate $\eta$.
+
+\begin{itemize}
+\item[A1.] Head as in Appendix~\ref{sec:finetune}, step 6: $a=W_dh+b_d$, $u=\tanh(a)$,
+$z=W_ou+b_o$, with $h=h_{\texttt{<s>}}$. Call $\delta_z=p-y\in\R^3$.
+\end{itemize}
+
+\begin{enumerate}
+\item $\dfrac{\partial\mathcal L}{\partial z}=\delta_z$. \why{Appendix~\ref{sec:ce}, step 9}
+\item $\dfrac{\partial\mathcal L}{\partial W_o}=\delta_z\,u^\top\in\R^{3\times1024}$
+and $\dfrac{\partial\mathcal L}{\partial b_o}=\delta_z$.
+\why{$z_c=\sum_m(W_o)_{cm}u_m+(b_o)_c$, so $\partial z_c/\partial(W_o)_{cm}=u_m$}
+\item $\dfrac{\partial\mathcal L}{\partial u}=W_o^\top\delta_z\in\R^{1024}$.
+\why{$\partial z_c/\partial u_m=(W_o)_{cm}$; sum over $c$}
+\item $\dfrac{d}{da}\tanh(a)=1-\tanh^2(a)$, so
+$\delta_a=\dfrac{\partial\mathcal L}{\partial a}=(W_o^\top\delta_z)\odot(1-u\odot u)$.
+\why{element-wise chain rule}
+\item $\dfrac{\partial\mathcal L}{\partial W_d}=\delta_a\,h^\top$,
+$\dfrac{\partial\mathcal L}{\partial b_d}=\delta_a$. \why{same as step 2}
+\item $\dfrac{\partial\mathcal L}{\partial h}=W_d^\top\delta_a$. \why{same as step 3}
+\item This vector enters the last encoder layer and is passed back through all
+24 layers in the same way, reaching the attention matrices
+(Appendix~\ref{sec:attn}) and the embeddings (Appendix~\ref{sec:embed}). \why{chain rule;
+residuals keep it from vanishing (Appendix~\ref{sec:layer}, step 3)}
+\end{enumerate}
+
+\noindent\emph{Mini-batches.}
+\begin{itemize}
+\item[A2.] A batch of $b$ sentences is drawn at random; their gradients
+$g_j$ are independent with mean $\bar g$ and variance $\sigma^2$.
+\end{itemize}
+\begin{enumerate}[resume]
+\item Batch loss $\mathcal L_B=\frac1b\sum_{j=1}^b\mathcal L_j$, so
+$g=\nabla\mathcal L_B=\frac1b\sum_jg_j$. \why{gradient is linear}
+\item $\E[g]=\bar g$ and $\Var(g)=\sigma^2/b$. \why{A2: mean of $b$ independent draws}
+\item So a larger batch gives a less noisy step; this is the trade-off that the
+batch-size grid $b\in\{32,16,8,4\}$ explores (Section~\ref{sec:grid}). \why{step 9}
+\end{enumerate}
+
+\noindent\emph{The Adam update.} Plain gradient descent is
+$\theta\leftarrow\theta-\eta g$. Adam rescales each coordinate by running
+averages of past gradients.
+\begin{enumerate}[resume]
+\item $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$ and $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$,
+with $m_0=v_0=0$. \why{definition; usual $\beta_1=0.9$, $\beta_2=0.999$}
+\item Unroll: $m_t=(1-\beta_1)\sum_{s=1}^t\beta_1^{t-s}g_s$. \why{induction on step 11}
+\item If $\E[g_s]=\E[g]$ for all $s$:
+$\E[m_t]=\E[g](1-\beta_1)\sum_{s=1}^t\beta_1^{t-s}=\E[g](1-\beta_1^t)$.
+\why{geometric sum $\sum_{k=0}^{t-1}\beta_1^k=\frac{1-\beta_1^t}{1-\beta_1}$}
+\item So $m_t$ is biased toward 0 early on; divide it out:
+$\hat m_t=m_t/(1-\beta_1^t)$, and likewise $\hat v_t=v_t/(1-\beta_2^t)$.
+\why{step 13 gives $\E[\hat m_t]=\E[g]$}
+\item Update: $\theta_t=\theta_{t-1}-\eta\,\hat m_t/(\sqrt{\hat v_t}+\epsilon)$.
+\why{element-wise; $\epsilon$ avoids division by 0}
+\item Each coordinate moves by about $\eta$ whatever the raw size of its
+gradient, since $\hat m/\sqrt{\hat v}$ is of order 1. That is why the learning
+rate $\eta$ is the main setting searched in Section~\ref{sec:grid}. \why{step 15} \qed
+\end{enumerate}
+
+% ---------------------------------------------------------------
+
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{Bibliography}
+\markboth{Bibliography}{Bibliography}
 {\singlespacing\small
 \begin{thebibliography}{99}
 
@@ -1189,457 +1673,5 @@ Yang, Y., Uy, M.~C.~S. and Huang, A. (2020).
 \newblock arXiv:2006.08097.
 
 \end{thebibliography}}
-
-
-% ================================================================ appendix
-\clearpage
-\appendix
-\section{The mathematics}\label{app:maths}
-
-The formulas below are given in short form. Appendix~\ref{app:roberta}
-derives the mathematics of the model itself.
-
-\subsection{The keyword rule}\label{app:rule}
-
-Let $a_1,a_2,b_1,b_2,c\in\{0,1\}$ indicate whether a sentence contains at
-least one term from panels A1, A2, B1, B2 and C of
-Table~\ref{tab:dictionary}. Then
-\[
-\text{label}=\begin{cases}
-\text{dovish} & \text{if } (a_1\wedge a_2)\vee(b_1\wedge b_2),\\
-\text{hawkish} & \text{if } (a_1\wedge b_2)\vee(a_2\wedge b_1),\\
-\text{neutral} & \text{otherwise},
-\end{cases}
-\]
-with dovish and hawkish exchanged when $c=1$.
-
-\subsection{The LSTM}\label{app:lstm}
-
-At word $t$, with input vector $x_t$ and previous output $h_{t-1}$, three
-gates with entries between 0 and 1 decide what the memory $c_t$ forgets
-($f_t$), takes in ($i_t$) and shows ($o_t$); $\sigma$ is the logistic
-function and $\odot$ multiplies entry by entry.
-\begin{align*}
-f_t&=\sigma(W_f[h_{t-1},x_t]+b_f), &
-i_t&=\sigma(W_i[h_{t-1},x_t]+b_i), &
-o_t&=\sigma(W_o[h_{t-1},x_t]+b_o),\\
-\tilde c_t&=\tanh(W_c[h_{t-1},x_t]+b_c), &
-c_t&=f_t\odot c_{t-1}+i_t\odot\tilde c_t, &
-h_t&=o_t\odot\tanh(c_t).
-\end{align*}
-The memory is updated by addition, so information can survive across a long
-sentence. The Bi-LSTM runs a second copy from right to left and joins the two
-final outputs before the three-way classifier.
-
-\subsection{Weighted F1}\label{app:f1}
-
-For label $c\in\{D,H,N\}$, with true positives $TP_c$, false positives
-$FP_c$ and false negatives $FN_c$,
-\[
-P_c=\frac{TP_c}{TP_c+FP_c},\qquad R_c=\frac{TP_c}{TP_c+FN_c},\qquad
-\mathrm{F1}_c=\frac{2P_cR_c}{P_c+R_c}.
-\]
-With $n_c$ test sentences of true label $c$ and $N=\sum_cn_c$,
-\[
-\mathrm{F1}_w=\sum_{c\in\{D,H,N\}}\frac{n_c}{N}\,\mathrm{F1}_c\in[0,1].
-\]
-
-The harmonic mean is pulled towards the smaller of the two: $P=1$ and $R=0.1$
-give 0.18, not 0.55. Worked number: with 10 test sentences, 5 neutral, 3
-hawkish and 2 dovish, and $\mathrm{F1}_N=0.8$, $\mathrm{F1}_H=0.6$,
-$\mathrm{F1}_D=0.5$, the weighted score is $0.40+0.18+0.10=0.68$.
-
-\subsection{The hawkishness score}\label{app:score}
-
-$H_i$, $D_i$ and $N_i$ are the numbers of sentences in document $i$ labelled
-hawkish, dovish and neutral by RoBERTa-large, and $T_i=H_i+D_i+N_i\ge1$.
-\[
-M_i=\frac{H_i-D_i}{T_i}=h_i-d_i,\qquad h_i=\frac{H_i}{T_i},\quad d_i=\frac{D_i}{T_i}.
-\]
-Since $0\le h_i,d_i\le1$, we have $M_i\le h_i\le1$ and $M_i\ge-d_i\ge-1$, so
-$-1\le M_i\le1$. For the same $H_i-D_i$, more neutral sentences raise $T_i$
-and shrink $|M_i|$. The press conference of 15 June 2022 has $M=0.4853$ in
-the released file.
-
-\subsection{Pearson correlation, its \emph{t} statistic and the Fisher interval}\label{app:corr}
-
-Let $\pi_i$ be year-on-year CPI (or PPI) inflation in the first monthly
-reading on or after the release of minutes $i$. Then
-\[
-r=\frac{\sum_i(M_i-\bar M)(\pi_i-\bar\pi)}
-{\sqrt{\sum_i(M_i-\bar M)^2}\sqrt{\sum_i(\pi_i-\bar\pi)^2}},
-\qquad
-t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}.
-\]
-By the Cauchy-Schwarz inequality, $-1\le r\le1$. If the pairs are
-independent and jointly normal with true correlation zero, $t$ follows a $t$
-distribution with $n-2$ degrees of freedom, and the two-sided $p$-value is
-$2P(T_{n-2}>|t|)$.
-
-For the interval, the Fisher transform $z=\tfrac12\ln\frac{1+r}{1-r}$ is
-close to normal with standard error $1/\sqrt{n-3}$. The 95\% interval is
-$z\pm1.96/\sqrt{n-3}$, mapped back with $r=\tanh z$.
-
-Worked example, Powell era (our recomputation), $n=37$, $r=0.8147$. Then
-$r^2=0.6637$, $\sqrt{1-r^2}=0.5799$ and $\sqrt{35}=5.916$, so
-\[
-t=\frac{0.8147\times5.916}{0.5799}=8.31,\qquad p\approx8\times10^{-10}
-\]
-against $8.4\times10^{-10}$ in the paper. For the interval,
-$z=\tfrac12\ln(1.8147/0.1853)=1.1408$ and $1.96/\sqrt{34}=0.3361$, so $z$
-runs from $0.8047$ to $1.4770$, and $\tanh$ maps this to $0.67$ to $0.90$.
-The same steps for all minutes ($n=214$, $r=0.5408$) give $t=9.4$ and an
-interval of $0.44$ to $0.63$.
-
-\subsection{Ordinary least squares}\label{app:ols}
-
-For each source and maturity $T$,
-$\text{Yield}_{t,T}=\alpha_T+\beta_TM_t+\varepsilon_{t,T}$. Stack the
-observations as $y=X\theta+\varepsilon$ with $X=[\mathbf 1\;M]$ and
-$\theta=(\alpha,\beta)^\top$. Least squares minimises
-$S(\theta)=(y-X\theta)^\top(y-X\theta)$, and setting
-$\nabla_\theta S=-2X^\top y+2X^\top X\theta$ to zero gives
-\[
-\hat\theta=(X^\top X)^{-1}X^\top y,\qquad
-\hat\beta=\frac{\sum_t(M_t-\bar M)(y_t-\bar y)}{\sum_t(M_t-\bar M)^2},\qquad
-\hat\alpha=\bar y-\hat\beta\bar M .
-\]
-With $\hat\sigma^2=\frac{1}{n-2}\sum_t\hat\varepsilon_t^2$, the standard
-error is $\mathrm{se}(\hat\beta)=\sqrt{\hat\sigma^2/\sum_t(M_t-\bar M)^2}$
-and $t=\hat\beta/\mathrm{se}(\hat\beta)$. This assumes uncorrelated errors
-with equal variance, which persistent yields violate; Newey-West standard
-errors relax that assumption.
-
-Worked example: for the minutes and the one-year yield, $\hat\beta=5.23$, so
-a score higher by $0.1$ lines up with a one-year yield higher by
-\[
-5.23\times0.1=0.52\text{ percentage points}.
-\]
-
-\clearpage
-\section{The mathematics of RoBERTa}\label{app:roberta}
-
-This appendix derives the mathematics of RoBERTa-large, from the words of a
-sentence to the update of every weight in fine-tuning. Each step gives its
-reason on the right, in italics. Assumptions are named before they are used,
-as A1, A2 and so on within each section. The point of the whole appendix is
-fine-tuning: a sentiment model such as FinBERT keeps its own positive and
-negative output and maps it to dovish and hawkish by a fixed rule, while
-fine-tuning trains a new three-way output on Fed sentences labelled by stance
-and lets the gradient change every weight in the network.
-
-% ---------------------------------------------------------------
-\subsection{From text to vectors}\label{sec:embed}
-
-\paragraph{Statement.}
-\[
-x_i = E[t_i] + P[i],\qquad E\in\R^{V\times d},\; P\in\R^{514\times d}
-\]
-
-\paragraph{Plain English.} The sentence is cut into word pieces (tokens). Each
-token is looked up in a table of learned vectors, and a second learned vector
-marks its position in the sentence.
-
-\begin{itemize}
-\item[A1.] RoBERTa-large uses byte-level byte-pair encoding with a vocabulary of
-$V=50{,}265$ tokens, width $d=1024$, and at most 512 tokens per input.
-\end{itemize}
-
-\begin{enumerate}
-\item The sentence becomes token ids $t_1,\dots,t_n$, with $t_1=\texttt{<s>}$ and
-$t_n=\texttt{</s>}$. \why{tokeniser; rare words split into pieces}
-\item Token embedding: $e_i=E[t_i]$, row $t_i$ of $E$. \why{table look-up}
-\item Position embedding: $\pi_i=P[i]$. \why{attention alone ignores order (Appendix~\ref{sec:attn}, step 14 is the same for any permutation of rows)}
-\item Input vector: $x_i=\LN(e_i+\pi_i)$. \why{sum, then layer normalisation}
-\item Layer normalisation of a vector $u\in\R^d$:
-\[
-\LN(u)=\gamma\odot\frac{u-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta,\qquad
-\mu=\tfrac1d\textstyle\sum_m u_m,\quad \sigma^2=\tfrac1d\sum_m(u_m-\mu)^2 .
-\]
-\why{$\gamma,\beta\in\R^d$ learned; $\epsilon=10^{-5}$}
-\item Before $\gamma$ and $\beta$ act, the normalised vector has mean 0 and
-variance 1, whatever the raw size of $u$; the model then learns its own scale
-$\gamma$ and shift $\beta$. \why{subtract $\mu$: mean 0; divide by $\sigma$:
-variance 1 (up to $\epsilon$)}
-\item Stack the rows: $X\in\R^{n\times d}$. \why{one row per token}
-\end{enumerate}
-
-% ---------------------------------------------------------------
-\subsection{Scaled dot-product and multi-head attention}\label{sec:attn}
-
-\paragraph{Statement.}
-\[
-\mathrm{Attention}(Q,K,V)=\softmax\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
-\qquad
-\mathrm{MHA}(X)=\big[Z^{(1)}\,\cdots\,Z^{(16)}\big]\,W_O
-\]
-
-\paragraph{Plain English.} Each word asks a question (its query), every word
-offers a label (its key) and a content (its value). A word's new meaning is the
-average of all contents, weighted by how well each label answers its question.
-Sixteen heads do this in parallel, each looking for a different kind of link.
-
-\begin{itemize}
-\item[A1.] $d=1024$, $h=16$ heads, $d_k=d/h=64$.
-\end{itemize}
-
-\begin{enumerate}
-\item $q_i=x_iW_Q$, $k_j=x_jW_K$, $v_j=x_jW_V$, with
-$W_Q,W_K,W_V\in\R^{d\times d_k}$. \why{definition; the matrices are learned}
-\item Stack: $Q=XW_Q$, $K=XW_K$, $V=XW_V$, each $n\times d_k$. \why{step 1 for all $i$}
-\item Match between tokens $i$ and $j$: $s_{ij}=q_i\cdot k_j=\sum_{m=1}^{d_k}q_{im}k_{jm}$.
-\why{large when the vectors point the same way}
-\item Matrix form: $S=QK^\top\in\R^{n\times n}$. \why{entry $(i,j)$ is row $i$ of $Q$ times column $j$ of $K^\top$}
-\end{enumerate}
-
-\noindent\emph{Why divide by $\sqrt{d_k}$.}
-\begin{itemize}
-\item[A2.] At initialisation the components $q_{im}$, $k_{jm}$ are independent,
-with mean 0 and variance 1.
-\end{itemize}
-\begin{enumerate}[resume]
-\item $\E[q_{im}k_{jm}]=\E[q_{im}]\,\E[k_{jm}]=0$. \why{A2, independence}
-\item $\Var(q_{im}k_{jm})=\E[q_{im}^2]\,\E[k_{jm}^2]-0^2=1$. \why{A2; $\E[x^2]=\Var(x)+\E[x]^2=1$}
-\item $\Var(s_{ij})=\sum_{m=1}^{d_k}\Var(q_{im}k_{jm})=d_k$. \why{independent terms: variances add}
-\item So $s_{ij}$ has standard deviation $\sqrt{d_k}=8$. \why{step 7, $d_k=64$}
-\item $\Var(s_{ij}/\sqrt{d_k})=d_k/d_k=1$. \why{$\Var(cX)=c^2\Var(X)$}
-\item Without the division, scores of size $\pm8$ to $\pm16$ enter the softmax,
-which then puts almost all weight on one token; its gradient is then close to 0
-(Appendix~\ref{sec:ce}, step 6) and learning stalls. \why{steps 8 and Appendix~\ref{sec:ce}}
-\end{enumerate}
-
-\noindent\emph{Turning matches into weights.}
-\begin{enumerate}[resume]
-\item $a_{ij}=\dfrac{\exp(s_{ij}/\sqrt{d_k})}{\sum_{l=1}^n\exp(s_{il}/\sqrt{d_k})}$.
-\why{softmax over row $i$}
-\item $a_{ij}>0$ and $\sum_j a_{ij}=1$. \why{$\exp>0$; numerators sum to the denominator}
-\item New vector for token $i$: $z_i=\sum_{j=1}^n a_{ij}v_j$. \why{weighted average of values}
-\item Matrix form: $Z=AV=\softmax(QK^\top/\sqrt{d_k})\,V$. \why{steps 4, 11, 13}
-\end{enumerate}
-
-\noindent\emph{Multi-head.}
-\begin{enumerate}[resume]
-\item Head $h$ has its own $W_Q^{(h)},W_K^{(h)},W_V^{(h)}$ and gives
-$Z^{(h)}\in\R^{n\times 64}$. \why{steps 1--14 per head}
-\item Concatenate the 16 heads: $[Z^{(1)}\cdots Z^{(16)}]\in\R^{n\times1024}$.
-\why{$16\times64=1024$}
-\item Mix them: $\mathrm{MHA}(X)=[Z^{(1)}\cdots Z^{(16)}]W_O$, with
-$W_O\in\R^{1024\times1024}$. \why{learned output projection} \qed
-\end{enumerate}
-
-\paragraph{Why it matters for Fed text.} In ``inflation remains elevated, so
-further increases may be appropriate'', the word ``increases'' can attend to
-``inflation'' and become hawkish. A word list scores each word on its own and
-cannot do this.
-
-% ---------------------------------------------------------------
-\subsection{One transformer layer, and the size of the model}\label{sec:layer}
-
-\paragraph{Statement.}
-\[
-H=\LN\big(X+\mathrm{MHA}(X)\big),\qquad
-X'=\LN\big(H+\GELU(HW_1+b_1)W_2+b_2\big)
-\]
-
-\paragraph{Plain English.} After attention, each token's vector goes through a
-small two-layer network on its own. Both blocks add their output to their input
-(a residual connection) and normalise. RoBERTa-large stacks 24 such layers.
-
-\begin{itemize}
-\item[A1.] $W_1\in\R^{d\times4d}$, $W_2\in\R^{4d\times d}$, so the inner width is
-4096.
-\item[A2.] $\GELU(u)=u\,\Phi(u)$, with $\Phi$ the standard normal CDF, applied
-element-wise.
-\end{itemize}
-
-\begin{enumerate}
-\item Residual: $X+\mathrm{MHA}(X)$. \why{the layer learns a correction to $X$, not a replacement}
-\item The gradient through a residual is
-$\dfrac{\partial}{\partial X}\big(X+f(X)\big)=I+\dfrac{\partial f}{\partial X}$.
-\why{derivative of a sum}
-\item So even if $\partial f/\partial X$ is small, the identity $I$ carries the
-gradient back through all 24 layers without vanishing. \why{step 2}
-\end{enumerate}
-
-\noindent\emph{Counting parameters.}
-\begin{enumerate}[resume]
-\item Attention: $W_Q,W_K,W_V,W_O$ over all heads are four $d\times d$ matrices:
-$4d^2$. \why{Appendix~\ref{sec:attn}, steps 15--17}
-\item Feed-forward: $d\cdot4d+4d\cdot d=8d^2$. \why{A1}
-\item Per layer: $12d^2=12\times1024^2=12{,}582{,}912$, plus biases and
-layer-norm vectors ($13d$). \why{steps 4, 5}
-\item 24 layers: $24\times12{,}582{,}912=301{,}989{,}888$. \why{arithmetic}
-\item Embeddings: $50{,}265\times1024=51{,}471{,}360$ for tokens and
-$514\times1024=526{,}336$ for positions. \why{Appendix~\ref{sec:embed}}
-\item Total: $301.99\text{M}+51.47\text{M}+0.53\text{M}\approx354\text{M}$, plus
-biases, layer norms and the head: about 355 million parameters. \why{steps 7, 8} \qed
-\end{enumerate}
-
-% ---------------------------------------------------------------
-\subsection{Pre-training and fine-tuning}\label{sec:finetune}
-
-\paragraph{Statements.}
-\[
-\mathcal L_{\text{MLM}}=-\frac{1}{|\mathcal M|}\sum_{i\in\mathcal M}\log p_\theta(t_i\mid\tilde x),
-\qquad
-z=W_o\tanh(W_d\,h_{\texttt{<s>}}+b_d)+b_o\in\R^3
-\]
-
-\paragraph{Plain English.} The model first learns English by filling in hidden
-words in a very large amount of text (pre-training, done once by the RoBERTa
-authors). We then put a small new output on top that gives three scores,
-hawkish, dovish and neutral, and keep training the whole network on the 2,480
-labelled Fed sentences (fine-tuning).
-
-\begin{itemize}
-\item[A1.] Pre-training: about 160 GB of English text; in each input 15\% of
-tokens are chosen, the set $\mathcal M$, and masked to give $\tilde x$.
-\item[A2.] $h_{\texttt{<s>}}\in\R^{1024}$ is the last layer's vector for the
-first token.
-\item[A3.] $W_d\in\R^{1024\times1024}$, $W_o\in\R^{3\times1024}$; both are new
-and randomly initialised. Dropout (rate 0.1) is used during training and
-switched off at test time.
-\end{itemize}
-
-\noindent\emph{Pre-training.}
-\begin{enumerate}
-\item For a masked position $i$, a vocabulary-sized output gives one score per token:
-\[p_\theta(\cdot\mid\tilde x)=\softmax(W_{\text{lm}}h_i)\in\R^{V}.\]
-\item The loss is the cross-entropy of Appendix~\ref{sec:ce} with $V=50{,}265$ classes,
-averaged over $\mathcal M$. \why{Appendix~\ref{sec:ce}, step 4, per masked token}
-\item Minimising it forces $h_i$ to encode what the context says about the
-missing word. \why{the only route to a low loss}
-\item Result: weights $\theta_{\text{pre}}$ that already encode syntax and word
-meaning in context. \why{steps 1--3 over 160 GB}
-\end{enumerate}
-
-\noindent\emph{Fine-tuning.}
-\begin{enumerate}[resume]
-\item Initialise the encoder at $\theta_{\text{pre}}$; drop $W_{\text{lm}}$; add
-the head $(W_d,b_d,W_o,b_o)$. \why{A3}
-\item Head: $u=\tanh(W_d h_{\texttt{<s>}}+b_d)$, then $z=W_ou+b_o$, with
-$z=(z_D,z_H,z_N)$. \why{definition}
-\item Loss: the same cross-entropy, now with 3 classes, on the labelled Fed
-sentences. \why{Appendix~\ref{sec:ce}}
-\item Update \emph{all} parameters, encoder and head, by the gradient of that
-loss (Appendix~\ref{sec:backprop}). \why{full fine-tuning}
-\item Why it beats the old method: a sentiment model keeps a positive/negative
-head trained on other labels, and a fixed rule maps it to stance. Here the
-three outputs are trained on stance itself, and the gradient can change how
-``increase'' is read next to ``inflation'' versus ``unemployment''.
-\why{steps 6--8 versus a fixed mapping}
-\end{enumerate}
-
-% ---------------------------------------------------------------
-\subsection{Softmax and cross-entropy loss}\label{sec:ce}
-
-\paragraph{Statements.}
-\[
-p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}},\qquad
-\mathcal L=-\sum_c y_c\log p_c=-\log p_{\text{true}},\qquad
-\frac{\partial\mathcal L}{\partial z_c}=p_c-y_c
-\]
-
-\paragraph{Plain English.} The model turns three raw scores into three
-probabilities. The loss is large when it gives low probability to the right
-label. The push on each score is ``what you predicted minus what was true''.
-
-\begin{itemize}
-\item[A1.] Labels are one-hot: $y_c=1$ for the true class, 0 otherwise, so $\sum_c y_c=1$.
-\item[A2.] Classes $c\in\{D,H,N\}$.
-\end{itemize}
-
-\begin{enumerate}
-\item $p_c=e^{z_c}/S$ with $S=\sum_{c'}e^{z_{c'}}$. \why{definition of softmax}
-\item $p_c\in(0,1)$ and $\sum_cp_c=1$. \why{positive terms; numerators sum to $S$}
-\item $\mathcal L=-\sum_cy_c\log p_c$. \why{definition of cross-entropy}
-\item $\mathcal L=-\log p_t$, with $t$ the true class. \why{A1}
-\item $\log p_c=z_c-\log S$. \why{log of step 1}
-\item $\dfrac{\partial p_c}{\partial z_k}=p_c(\delta_{ck}-p_k)$, with $\delta_{ck}=1$ if $c=k$, else 0.
-\why{quotient rule; $\partial S/\partial z_k=e^{z_k}$}\\
-When one $p_c$ is near 1, every $p_c(\delta_{ck}-p_k)$ is near 0: this is why
-Appendix~\ref{sec:attn}, step 10, stalls.
-\item $\dfrac{\partial\log S}{\partial z_k}=\dfrac{e^{z_k}}{S}=p_k$. \why{chain rule}
-\item $\mathcal L=-\sum_cy_c(z_c-\log S)=-\sum_cy_cz_c+\log S$. \why{steps 3, 5 and A1}
-\item $\dfrac{\partial\mathcal L}{\partial z_k}=p_k-y_k$, i.e.\ $\nabla_z\mathcal L=p-y$.
-\why{differentiate step 8 using step 7} \qed
-\end{enumerate}
-
-\paragraph{Worked number.} A hawkish sentence, $y=(0,1,0)$, with scores
-$z=(0.2,1.5,0.1)$: $e^z=(1.221,4.482,1.105)$, $S=6.808$,
-$p=(0.179,0.658,0.162)$, $\mathcal L=-\log0.658=0.418$, and
-$p-y=(0.179,-0.342,0.162)$. Gradient descent moves $z_H$ up and $z_D$, $z_N$ down.
-
-% ---------------------------------------------------------------
-\subsection{Back-propagation through the head, and the optimiser}\label{sec:backprop}
-
-\paragraph{Statements.}
-\[
-\frac{\partial\mathcal L}{\partial W_o}=(p-y)\,u^\top,\qquad
-\theta\leftarrow\theta-\eta\,\frac{\hat m}{\sqrt{\hat v}+\epsilon}
-\]
-
-\paragraph{Plain English.} The error $p-y$ at the output is passed backwards,
-layer by layer, by the chain rule. Each weight learns how much it contributed
-to the error and moves the other way. The step size is the learning rate $\eta$.
-
-\begin{itemize}
-\item[A1.] Head as in Appendix~\ref{sec:finetune}, step 6: $a=W_dh+b_d$, $u=\tanh(a)$,
-$z=W_ou+b_o$, with $h=h_{\texttt{<s>}}$. Call $\delta_z=p-y\in\R^3$.
-\end{itemize}
-
-\begin{enumerate}
-\item $\dfrac{\partial\mathcal L}{\partial z}=\delta_z$. \why{Appendix~\ref{sec:ce}, step 9}
-\item $\dfrac{\partial\mathcal L}{\partial W_o}=\delta_z\,u^\top\in\R^{3\times1024}$
-and $\dfrac{\partial\mathcal L}{\partial b_o}=\delta_z$.
-\why{$z_c=\sum_m(W_o)_{cm}u_m+(b_o)_c$, so $\partial z_c/\partial(W_o)_{cm}=u_m$}
-\item $\dfrac{\partial\mathcal L}{\partial u}=W_o^\top\delta_z\in\R^{1024}$.
-\why{$\partial z_c/\partial u_m=(W_o)_{cm}$; sum over $c$}
-\item $\dfrac{d}{da}\tanh(a)=1-\tanh^2(a)$, so
-$\delta_a=\dfrac{\partial\mathcal L}{\partial a}=(W_o^\top\delta_z)\odot(1-u\odot u)$.
-\why{element-wise chain rule}
-\item $\dfrac{\partial\mathcal L}{\partial W_d}=\delta_a\,h^\top$,
-$\dfrac{\partial\mathcal L}{\partial b_d}=\delta_a$. \why{same as step 2}
-\item $\dfrac{\partial\mathcal L}{\partial h}=W_d^\top\delta_a$. \why{same as step 3}
-\item This vector enters the last encoder layer and is passed back through all
-24 layers in the same way, reaching the attention matrices
-(Appendix~\ref{sec:attn}) and the embeddings (Appendix~\ref{sec:embed}). \why{chain rule;
-residuals keep it from vanishing (Appendix~\ref{sec:layer}, step 3)}
-\end{enumerate}
-
-\noindent\emph{Mini-batches.}
-\begin{itemize}
-\item[A2.] A batch of $b$ sentences is drawn at random; their gradients
-$g_j$ are independent with mean $\bar g$ and variance $\sigma^2$.
-\end{itemize}
-\begin{enumerate}[resume]
-\item Batch loss $\mathcal L_B=\frac1b\sum_{j=1}^b\mathcal L_j$, so
-$g=\nabla\mathcal L_B=\frac1b\sum_jg_j$. \why{gradient is linear}
-\item $\E[g]=\bar g$ and $\Var(g)=\sigma^2/b$. \why{A2: mean of $b$ independent draws}
-\item So a larger batch gives a less noisy step; this is the trade-off that the
-batch-size grid $b\in\{32,16,8,4\}$ explores (Section~\ref{sec:grid}). \why{step 9}
-\end{enumerate}
-
-\noindent\emph{The Adam update.} Plain gradient descent is
-$\theta\leftarrow\theta-\eta g$. Adam rescales each coordinate by running
-averages of past gradients.
-\begin{enumerate}[resume]
-\item $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$ and $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$,
-with $m_0=v_0=0$. \why{definition; usual $\beta_1=0.9$, $\beta_2=0.999$}
-\item Unroll: $m_t=(1-\beta_1)\sum_{s=1}^t\beta_1^{t-s}g_s$. \why{induction on step 11}
-\item If $\E[g_s]=\E[g]$ for all $s$:
-$\E[m_t]=\E[g](1-\beta_1)\sum_{s=1}^t\beta_1^{t-s}=\E[g](1-\beta_1^t)$.
-\why{geometric sum $\sum_{k=0}^{t-1}\beta_1^k=\frac{1-\beta_1^t}{1-\beta_1}$}
-\item So $m_t$ is biased toward 0 early on; divide it out:
-$\hat m_t=m_t/(1-\beta_1^t)$, and likewise $\hat v_t=v_t/(1-\beta_2^t)$.
-\why{step 13 gives $\E[\hat m_t]=\E[g]$}
-\item Update: $\theta_t=\theta_{t-1}-\eta\,\hat m_t/(\sqrt{\hat v_t}+\epsilon)$.
-\why{element-wise; $\epsilon$ avoids division by 0}
-\item Each coordinate moves by about $\eta$ whatever the raw size of its
-gradient, since $\hat m/\sqrt{\hat v}$ is of order 1. That is why the learning
-rate $\eta$ is the main setting searched in Section~\ref{sec:grid}. \why{step 15} \qed
-\end{enumerate}
-
-% ---------------------------------------------------------------
 
 \end{document}
