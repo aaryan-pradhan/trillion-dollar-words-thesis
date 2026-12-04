@@ -167,10 +167,9 @@
   .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
   .mm svg { width: 100%; height: 100%; }
   .mm pre { display: none; }
-  .stmt { background: var(--lav); padding: 12px 20px; font-size: 20px; margin-top: 4px; }
-  .euc { display: grid; grid-template-columns: auto 1fr auto; column-gap: 28px; row-gap: 6px; font-size: 20px; margin-top: 10px; align-items: baseline; }
-  .euc > span:nth-child(3n+1) { font-weight: 600; }
-  .euc > .why { color: var(--lav-ink); font-style: italic; }
+  .defs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; margin-top: 18px; }
+  .defs p.d { margin: 0; font-size: 20px; line-height: 1.4; }
+  .slide svg.attn { width: 100%; height: auto; margin: 14px 0 6px; }
   .slide .f1t { font-size: 18px; line-height: 1.25; margin: 0; } .slide .f1t td, .slide .f1t th { padding: 3px 8px; white-space: nowrap; }
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 12px; }
   .how p.d { margin: 0; font-size: 20px; line-height: 1.4; }
@@ -363,29 +362,51 @@
 
   <!-- 5b. Maths of the new model -->
   <section class="slide dense">
-    <h2>The mathematics of RoBERTa-large: attention</h2>
-    <div class="stmt"><b>Statement.</b> Word \(i\) gets a new meaning \(z_i\), a weighted average of every word's value:
-      <div class="eq row" style="margin-top:6px">$$z_i=\sum_j a_{ij}\,v_j,\qquad a_{ij}=\frac{e^{s_{ij}}}{\sum_l e^{s_{il}}},\qquad s_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}}$$</div>
+    <h2>The mathematics of RoBERTa-large: attention as matrices</h2>
+    <div class="defs">
+      <p class="d"><b>Sentence.</b> <i>n</i> words. Word <i>i</i> is a row of 1,024 numbers; the rows stack into <i>X</i>, size <i>n</i> × 1,024.</p>
+      <p class="d"><b>Learned matrices.</b> <i>W</i><sub>Q</sub>, <i>W</i><sub>K</sub>, <i>W</i><sub>V</sub>, each 1,024 × 64. Training sets their numbers.</p>
+      <p class="d"><b>Query, key, value.</b> For each word: what it looks for (query), what it offers (key), what it hands over (value).</p>
+      <p class="d"><b>Softmax.</b> Turns a row of scores <i>s</i> into weights <i>e</i><sup><i>s</i></sup> / sum of <i>e</i><sup><i>s</i></sup>: all positive, adding up to 1.</p>
     </div>
-    <p class="d"><b>Assume.</b> A1: word \(x_i\) is a list of \(d=1{,}024\) numbers, and \(d_k=64\). A2: at the start, the entries of \(q_i\) and \(k_j\) are independent, with mean 0 and variance 1.</p>
-    <div class="euc">
-      <span>Step 1.</span><span>\(q_i=W_Q\,x_i,\quad k_j=W_K\,x_j,\quad v_j=W_V\,x_j\)</span><span class="why">three learned matrices: query, key, value</span>
-      <span>Step 2.</span><span>\(q_i\cdot k_j=\sum_{m=1}^{64} q_{im}\,k_{jm}\)</span><span class="why">large when \(j\) answers what \(i\) looks for</span>
-      <span>Step 3.</span><span>\(\mathrm{Var}(q_i\cdot k_j)=64\), so its spread is 8</span><span class="why">A2: 64 independent terms, variances add</span>
-      <span>Step 4.</span><span>\(\mathrm{Var}(s_{ij})=64/64=1\)</span><span class="why">\(\mathrm{Var}(cX)=c^2\,\mathrm{Var}(X)\)</span>
-      <span>Step 5.</span><span>\(a_{ij}&gt;0\) and \(\sum_j a_{ij}=1\)</span><span class="why">\(e^s&gt;0\); the tops add up to the bottom</span>
-      <span>Step 6.</span><span>\(z_i=\sum_j a_{ij}\,v_j\) is a weighted average of the values \(\;\blacksquare\)</span><span class="why">Steps 1, 4, 5</span>
+    <svg class="attn" viewBox="0 0 1200 270" role="img" aria-label="X times three matrices gives Q, K, V; Q times K transpose gives S; divide by 8 and softmax each row gives A; A times V gives Z">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a1a1a"/></marker></defs>
+      <g fill="none" stroke="#1a1a1a" stroke-width="2">
+        <rect x="20" y="70" width="160" height="150" fill="#fff"/>
+        <rect x="305" y="70" width="40" height="150" fill="#fff"/><rect x="355" y="70" width="40" height="150" fill="#fff"/><rect x="405" y="70" width="40" height="150" fill="#fff"/>
+        <rect x="545" y="70" width="150" height="150" fill="#fff"/>
+        <rect x="875" y="70" width="150" height="150" fill="#d8ccf3"/>
+        <rect x="1115" y="70" width="40" height="150" fill="#d8ccf3"/>
+        <line x1="190" y1="145" x2="295" y2="145" marker-end="url(#ah)"/>
+        <line x1="455" y1="145" x2="535" y2="145" marker-end="url(#ah)"/>
+        <line x1="705" y1="145" x2="865" y2="145" marker-end="url(#ah)"/>
+        <line x1="1035" y1="145" x2="1105" y2="145" marker-end="url(#ah)"/>
+      </g>
+      <rect x="876" y="122" width="148" height="22" fill="#4b3f6b" opacity="0.35"/>
+      <g font-family="Source Sans 3" font-size="20" fill="#1a1a1a" text-anchor="middle">
+        <g font-size="28" font-style="italic" font-weight="600"><text x="100" y="155">X</text><text x="325" y="155">Q</text><text x="375" y="155">K</text><text x="425" y="155">V</text><text x="620" y="155">S</text><text x="950" y="113">A</text><text x="1135" y="155">Z</text></g>
+        <text x="100" y="55">the words</text><text x="375" y="55">query, key, value</text><text x="620" y="55">match scores</text><text x="950" y="55">weights</text><text x="1135" y="55">new meaning</text>
+        <text x="100" y="250"><tspan font-style="italic">n</tspan> × 1,024</text><text x="375" y="250">each <tspan font-style="italic">n</tspan> × 64</text><text x="620" y="250"><tspan font-style="italic">n</tspan> × <tspan font-style="italic">n</tspan></text><text x="950" y="250">rows add up to 1</text><text x="1135" y="250"><tspan font-style="italic">n</tspan> × 64</text>
+        <text x="242" y="132">× <tspan font-style="italic">W</tspan><tspan font-size="14" dy="5">Q</tspan><tspan dy="-5">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="14" dy="5">K</tspan><tspan dy="-5">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="14" dy="5">V</tspan></text>
+        <text x="495" y="132"><tspan font-style="italic">Q K</tspan><tspan font-size="14" dy="-8">T</tspan></text>
+        <text x="785" y="132">÷ 8, then softmax</text><text x="785" y="172">on each row</text>
+        <text x="1070" y="132">× <tspan font-style="italic">V</tspan></text>
+        <text x="950" y="138" font-size="16" fill="#1a1a1a">row “increases”</text>
+      </g>
+    </svg>
+    <div class="how" style="grid-template-columns:repeat(4,1fr);gap:24px;margin-top:4px">
+      <p class="d"><b>1. Project.</b> <i>Q</i> = <i>XW</i><sub>Q</sub>, <i>K</i> = <i>XW</i><sub>K</sub>, <i>V</i> = <i>XW</i><sub>V</sub>. Row <i>i</i> of each belongs to word <i>i</i>.</p>
+      <p class="d"><b>2. Match.</b> <i>S</i> = <i>QK</i><sup>T</sup>. Entry (<i>i</i>, <i>j</i>) is query <i>i</i> times key <i>j</i>: large when word <i>j</i> answers word <i>i</i>.</p>
+      <p class="d"><b>3. Weigh.</b> Divide by 8 = √64 so scores stay near size 1, then softmax each row: <i>A</i> = softmax(<i>S</i> / 8).</p>
+      <p class="d"><b>4. Mix.</b> <i>Z</i> = <i>AV</i>. Row “increases” puts 0.45 on “inflation”, so it reads as a rate rise: hawkish.</p>
     </div>
-    <p class="d"><b>Example.</b> In “inflation remains high, so further increases may be appropriate”, “increases” puts 0.45 on “inflation”: it reads as a rate rise, hawkish.</p>
     <p class="src">Vaswani et al. (2017); Liu et al. (2019). Weights for illustration. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Full derivation: Appendix D2</a></p>
     <aside class="script">
-      Here is the maths inside RoBERTa-large. The statement: each word gets a new meaning, z i, which is a weighted average of every word's value.
-      We assume each word is a list of 1,024 numbers, and at the start the entries are independent with mean 0 and variance 1.
-      Step 1: three learned matrices turn each word into a query, what it looks for, a key, what it offers, and a value, what it hands over.
-      Step 2: the match between two words is the dot product of a query and a key, a sum of 64 products.
-      Steps 3 and 4: that sum has variance 64, so we divide by the square root of 64 to bring it back to variance 1. Otherwise one word takes all the weight and learning stalls.
-      Step 5: softmax turns the scores into weights that are positive and add up to one. Step 6: the new meaning is the values mixed by those weights.
-      So increases puts most weight on inflation and reads as a rate rise, which is hawkish.
+      Here is the maths inside RoBERTa-large, written as matrices. First the terms. A sentence has n words, and each word is a row of 1,024 numbers, so the sentence is a matrix X with n rows. The model has three learned matrices, W Q, W K and W V, each 1,024 by 64.
+      Step one: multiply X by each of them. That gives Q, K and V, each n by 64. Row i is word i's query, what it looks for; its key, what it offers; and its value, what it hands over.
+      Step two: Q times K transpose gives S, an n by n table. Entry i j is large when word j answers what word i is looking for.
+      Step three: divide by 8, the square root of 64, so the scores stay near size one; otherwise one word takes all the weight and learning stalls. Then softmax each row, so each row of A is positive and adds up to one.
+      Step four: A times V gives Z, the new meaning of every word. In our sentence, the row for increases puts 0.45 on inflation, so increases reads as a rate rise, which is hawkish.
     </aside>
   </section>
 
