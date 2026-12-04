@@ -167,12 +167,10 @@
   .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
   .mm svg { width: 100%; height: 100%; }
   .mm pre { display: none; }
-  .flow { display: grid; grid-template-columns: 1fr 36px 1fr; row-gap: 22px; margin: 26px -40px 0; }
-  .flow .st { border: 2px solid var(--ink); padding: 12px 16px; display: grid; grid-template-columns: 270px 1fr; gap: 18px; align-items: center; font-size: 22px; line-height: 1.35; }
-  .flow .st p { margin: 0 0 6px; }
-  .flow .st p.h { font-weight: 600; }
-  .flow .ar { align-self: center; text-align: center; font-size: 28px; }
-  .flow svg { display: block; width: 100%; height: auto; }
+  .att { margin: 44px -20px 0 -26px; }
+  .att svg { display: block; width: 100%; height: auto; }
+  .att .cap { display: grid; grid-template-columns: 340fr 450fr 350fr; gap: 40px; margin: 28px 0 0 26px; font-size: 22px; line-height: 1.4; }
+  .att .cap p { margin: 0; }
   .defs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; margin-top: 18px; }
   .defs p.d { margin: 0; font-size: 20px; line-height: 1.4; }
   .slide .f1t { font-size: 18px; line-height: 1.25; margin: 0; } .slide .f1t td, .slide .f1t th { padding: 3px 8px; white-space: nowrap; }
@@ -367,61 +365,45 @@
 
   <!-- 5b. Maths of the new model -->
   <section class="slide dense">
-    <h2>How RoBERTa-large reads a word: attention in 4 steps</h2>
-    <div class="flow">
-      <div class="st">
-        <svg viewBox="0 28 270 132"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a1a1a"/></marker></defs>
-          <g stroke="#1a1a1a" stroke-width="1.5" fill="#fff"><rect x="20" y="35" width="100" height="90"/><rect x="170" y="35" width="22" height="90"/><rect x="202" y="35" width="22" height="90"/><rect x="234" y="35" width="22" height="90"/><line x1="128" y1="80" x2="162" y2="80" marker-end="url(#ah2)"/></g>
-          <g fill="#4b3f6b" opacity=".45"><rect x="20" y="73" width="100" height="14"/><rect x="170" y="73" width="22" height="14"/><rect x="202" y="73" width="22" height="14"/><rect x="234" y="73" width="22" height="14"/></g>
-          <g font-family="Source Sans 3" fill="#1a1a1a" text-anchor="middle" font-size="24" font-style="italic" font-weight="600"><text x="70" y="152">X</text><text x="181" y="152">Q</text><text x="213" y="152">K</text><text x="245" y="152">V</text></g></svg>
-        <div>
-        <p class="h">1. Words to numbers</p>
-        <p><i>X</i> has one row per word, 1,024 numbers each.</p>
-        <p>Three learned tables turn each row into a query, a key and a value.</p>
-        </div>
-      </div>
-      <div class="ar">→</div>
-      <div class="st">
-        <svg viewBox="0 28 270 132"><g stroke="#1a1a1a" stroke-width="1.5" fill="#fff"><rect x="18" y="35" width="26" height="90"/><rect x="68" y="67" width="80" height="26"/><rect x="174" y="40" width="80" height="80"/></g>
-          <g fill="#4b3f6b" opacity=".45"><rect x="18" y="73" width="26" height="14"/><rect x="110" y="67" width="14" height="26"/></g><rect x="216" y="73" width="14" height="14" fill="#4b3f6b"/>
-          <g font-family="Source Sans 3" fill="#1a1a1a" text-anchor="middle"><g font-size="22"><text x="56" y="88">×</text><text x="161" y="88">=</text></g>
-          <g font-size="24" font-style="italic" font-weight="600"><text x="31" y="152">Q</text><text x="108" y="152">K<tspan font-size="14" dy="-10" font-style="normal">T</tspan></text><text x="214" y="152">S</text></g></g></svg>
-        <div>
-        <p class="h">2. Score every pair</p>
-        <p>Query of word <i>i</i> times key of word <i>j</i> gives one score.</p>
-        <p>Done for every pair, this fills the table <i>S</i>.</p>
-        </div>
-      </div>
-      <div class="st">
-        <svg viewBox="0 28 270 132"><g stroke="#1a1a1a" stroke-width="1.5"><rect x="10" y="40" width="80" height="80" fill="#fff"/><rect x="150" y="40" width="80" height="80" fill="#d8ccf3"/><line x1="98" y1="80" x2="140" y2="80" marker-end="url(#ah2)"/></g>
-          <g fill="#4b3f6b" opacity=".45"><rect x="10" y="73" width="80" height="14"/><rect x="150" y="73" width="80" height="14"/></g>
-          <g font-family="Source Sans 3" fill="#1a1a1a" text-anchor="middle"><text x="236" y="85" font-size="16" text-anchor="start">= 1</text>
-          <g font-size="24" font-style="italic" font-weight="600"><text x="50" y="152">S</text><text x="190" y="152">A</text></g></g></svg>
-        <div>
-        <p class="h">3. Scores to weights</p>
-        <p>Divide by 8, then softmax each row.</p>
-        <p>Each row of <i>A</i> is now weights that add up to 1.</p>
-        </div>
-      </div>
-      <div class="ar">→</div>
-      <div class="st">
-        <svg viewBox="0 28 270 132"><g stroke="#1a1a1a" stroke-width="1.5"><rect x="15" y="40" width="80" height="80" fill="#d8ccf3"/><rect x="120" y="35" width="26" height="90" fill="#fff"/><rect x="175" y="35" width="26" height="90" fill="#fff"/></g>
-          <g fill="#4b3f6b" opacity=".45"><rect x="15" y="73" width="80" height="14"/><rect x="175" y="73" width="26" height="14"/></g>
-          <g font-family="Source Sans 3" fill="#1a1a1a" text-anchor="middle"><g font-size="22"><text x="108" y="88">×</text><text x="161" y="88">=</text></g>
-          <g font-size="24" font-style="italic" font-weight="600"><text x="55" y="152">A</text><text x="133" y="152">V</text><text x="188" y="152">Z</text></g></g></svg>
-        <div>
-        <p class="h">4. Mix the values</p>
-        <p>Word <i>i</i>'s new meaning is the values mixed by its weights.</p>
-        <p>“Increases” takes 0.45 from “inflation”.</p>
-        </div>
+    <h2>How RoBERTa-large reads a word in context</h2>
+    <div class="att">
+      <svg viewBox="-26 30 1166 262">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a1a1a"/></marker></defs>
+        <g fill="#d8ccf3">
+          <rect x="0" y="130" width="160" height="20"/>
+          <rect x="222" y="130" width="26" height="20"/><rect x="258" y="130" width="26" height="20"/><rect x="294" y="130" width="26" height="20"/>
+          <rect x="382" y="130" width="26" height="20"/><rect x="505" y="127" width="20" height="26"/><rect x="698" y="130" width="20" height="20"/>
+          <rect x="860" y="130" width="180" height="20"/><rect x="1102" y="130" width="26" height="20"/>
+        </g>
+        <g stroke="#1a1a1a" stroke-width="2" fill="none">
+          <rect x="0" y="50" width="160" height="180"/>
+          <rect x="222" y="50" width="26" height="180"/><rect x="258" y="50" width="26" height="180"/><rect x="294" y="50" width="26" height="180"/>
+          <rect x="382" y="50" width="26" height="180"/><rect x="442" y="127" width="146" height="26"/><rect x="618" y="50" width="180" height="180"/>
+          <rect x="860" y="50" width="180" height="180"/><rect x="1102" y="50" width="26" height="180"/>
+          <line x1="172" y1="140" x2="212" y2="140" marker-end="url(#ah3)"/><line x1="332" y1="140" x2="372" y2="140" marker-end="url(#ah3)"/>
+          <line x1="810" y1="140" x2="850" y2="140" marker-end="url(#ah3)"/><line x1="1052" y1="140" x2="1092" y2="140" marker-end="url(#ah3)"/>
+        </g>
+        <g font-family="Source Sans 3" fill="#1a1a1a" text-anchor="middle" font-size="22">
+          <text x="425" y="148">×</text><text x="603" y="148">=</text><text x="1072" y="122">× <tspan font-style="italic">V</tspan></text>
+          <text x="-14" y="147" font-style="italic">i</text><text x="515" y="117" font-style="italic">j</text>
+          <g font-size="30" font-style="italic" font-weight="500">
+            <text x="80" y="275">X</text><text x="235" y="275">Q</text><text x="271" y="275">K</text><text x="307" y="275">V</text>
+            <text x="395" y="275">Q</text><text x="515" y="275">K<tspan font-size="18" dx="3" dy="-14" font-style="normal">T</tspan></text><text x="708" y="275">S</text>
+            <text x="950" y="275">A</text><text x="1115" y="275">Z</text>
+          </g>
+        </g>
+      </svg>
+      <div class="cap">
+        <p>Each word is a row of 1,024 numbers. Learned tables turn it into a query, a key and a value.</p>
+        <p>The query of word <i>i</i> times the key of word <i>j</i> is their score. Every pair gets one.</p>
+        <p>Softmax turns each row of scores into weights that add to 1. The weights mix the values.</p>
       </div>
     </div>
     <p class="src">Vaswani et al. (2017); Liu et al. (2019). Weights for illustration. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Full derivation: Appendix D2</a></p>
     <aside class="script">
-      This is how RoBERTa-large reads one word. Step 1: X has one row per word, 1,024 numbers each. Three learned tables turn each row into a query, a key and a value.
-      Step 2: the query of word i times the key of word j gives one score. We do this for every pair of words, so we get a table S of scores.
-      Step 3: we divide by 8 and apply softmax to each row. Now each row is a set of weights that add up to one.
-      Step 4: the new meaning of word i is the values of all the words, mixed by those weights. For increases, 0.45 of the weight goes to inflation, so it reads as a rate rise: hawkish.
+      This is how RoBERTa-large reads a word in the context of its sentence. Each word starts as a row of 1,024 numbers. Learned tables turn that row into three shorter rows: a query, a key and a value.
+      To score word i against word j, we multiply the query of i by the key of j. We do this for every pair of words, which fills the table S.
+      We divide the scores by 8, then softmax turns each row into weights that add up to one. Word i's new meaning is the values of all the words, mixed by those weights. For increases, 0.45 of the weight goes to inflation, so it reads as a rate rise: hawkish.
     </aside>
   </section>
 
