@@ -165,8 +165,10 @@
   }
   /* Pipeline slide: the labelling loop drawn by Mermaid */
   .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
-  .mm svg { width: 100%; height: auto; max-height: 540px; }
+  .mm svg { width: 100%; height: 100%; }
   .mm pre { display: none; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 12px; }
+  .how p.d { margin: 0; font-size: 20px; line-height: 1.4; }
   .mm .edgeLabel text { paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
 </style>
 </head>
@@ -271,7 +273,7 @@
 
   <!-- 5a. Our labelling pipeline -->
   <section class="slide">
-    <h2>Our labelling pipeline: agents label, people check</h2>
+    <h2>Pipeline to minimize time!<br></h2>
     <div class="mm"><pre class="mermaid-src">
 flowchart LR
   H["`**Guide**
@@ -305,10 +307,15 @@ flowchart LR
   a person checks
   5% + every
   judge call`"]
-  Q -- "fail: fix the guide, relabel" --> H
+  Q -- "fail: fix the guide" --> H
   classDef ag fill:#d8ccf3
   class W1,W2,W3,J ag
 </pre></div>
+    <div class="how">
+      <p class="d"><b>1. Prepare.</b> Fed text 2023–2026, policy sentences, split at “but”. Guide with examples from the 2,480 human labels.</p>
+      <p class="d"><b>2. Label.</b> Three agents label each sentence alone, with a reason. If they split, a judge reads the reasons and decides.</p>
+      <p class="d"><b>3. Check.</b> On the 2,480, agents must match people 90.7% of the time, as two people do. A person checks 5% + judge calls.</p>
+    </div>
     <aside class="script">
       This is the labelling pipeline we built, so that new Fed text can be labelled without a person reading every sentence. First we prepare. We take the Fed's minutes, press conferences and speeches from 2023 to 2026, keep the policy sentences, and split two-signal sentences at but, the same way the paper does. We write a labelling guide with examples taken from the paper's 2,480 human labels.
       Then the agents label. Three worker agents read each sentence on their own and each gives a label with a reason. If all three agree, that is the label. If not, a judge agent reads the three reasons and decides.
