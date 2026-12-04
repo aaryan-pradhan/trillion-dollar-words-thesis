@@ -17,7 +17,7 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
 \usepgfplotslibrary{dateplot}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \usepackage[round,sort]{natbib}
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
@@ -72,7 +72,6 @@ Individual part\par}
 \vspace{0.5cm}
 {\large Joint thesis with Suhani Singh\par}
 \vspace{0.8cm}
-{\large Panel: Prof.\ C.S. Mishra and Prof.\ N.C. Nayak\par}
 \vfill
 {\large December 2026\par}
 \end{titlepage}
@@ -379,6 +378,134 @@ Two trained people reading the same guide disagree on almost one sentence in
 ten. A model trained on their labels cannot be expected to agree with them
 much more often than they agree with each other, so the ceiling for any
 classifier lies well below a perfect score.
+
+\section{An agent pipeline to cut labelling time}\label{sec:agents}
+
+Hand labelling is the slowest step of the whole method. Every sentence in
+Table~\ref{tab:labels} was read by two trained people, and the 2023--2026
+extension in Section~\ref{sec:plan} adds three more years of minutes, press
+conferences and speeches. To label the new text without a person reading every
+sentence, we built a pipeline of language-model agents, shown in
+Figure~\ref{fig:agents}. People still set the rules, set the pass mark and
+check the output, but they read only a small share of the sentences.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=ink,thick,align=center,minimum width=2.6cm,minimum height=1.2cm,font=\small},
+  ag/.style={box,fill=lav},
+  dec/.style={draw=ink,thick,align=center,font=\small,diamond,aspect=1.6,inner sep=1pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,draw=ink},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt}]
+\node[box] (g) {Guide\\rules + examples};
+\node[box,below=0.8cm of g] (n) {New Fed text\\2023--2026};
+\node[ag,right=1.1cm of g,yshift=0.9cm] (w1) {Worker 1\\label + reason};
+\node[ag,below=0.35cm of w1] (w2) {Worker 2\\label + reason};
+\node[ag,below=0.35cm of w2] (w3) {Worker 3\\label + reason};
+\node[dec,right=0.9cm of w2] (v) {All three\\agree?};
+\node[ag,below=1.0cm of v] (j) {Judge agent\\picks one label};
+\node[dec,right=0.9cm of v] (q) {Match people\\$\ge$ 90.68\%?};
+\node[box,below=1.0cm of q] (d) {New dataset\\+ 5\% audit};
+\foreach \w in {w1,w2,w3} {\draw[arr] (g.east) -- (\w.west); \draw[arr] (n.east) -- (\w.west); \draw[arr] (\w.east) -- (v);}
+\draw[arr] (v) -- node[lab,right] {no} (j);
+\draw[arr] (v) -- node[lab,above] {yes} (q);
+\draw[arr] (j.east) -- (q.south west);
+\draw[arr] (q) -- node[lab,right] {pass} (d);
+\draw[arr,dashed] (q.north) |- node[lab,pos=0.75,above] {fail: fix the guide} ([yshift=1.25cm]g.north) -- (g.north);
+\end{tikzpicture}
+\caption[The agent labelling pipeline]{The agent labelling pipeline. Shaded
+boxes are language-model agents. A label enters the new dataset only after the
+agents have matched the human labels on the paper's sentences at least as
+often as two people match each other.}
+\label{fig:agents}
+\end{figure}
+
+\subsection{Step 1: prepare the text}
+
+The new documents go through the same steps as the original data
+(Figure~\ref{fig:pipeline}): the speech title filter, the keyword filter of
+Section~\ref{sec:keywordfilter}, and the split of two-signal sentences at
+``but''. The agents therefore see the same kind of sentence that the people
+labelled, and their labels can be compared with the human ones directly.
+
+\subsection{Step 2: write the guide}
+
+The guide is what the agents read before every sentence. It holds the
+authors' annotation rules: for each economic subject (prices, employment,
+growth, the dollar, energy and house prices, money supply and others), which
+direction of change is hawkish and which is dovish, and when a sentence is
+neutral. Under each rule we add worked examples taken from the paper's 2,480
+human labels, each with its label and a one-line reason. The sentences used as
+examples are then removed from the check in Step~5, so that the agents are
+never marked on a sentence they were shown.
+
+\subsection{Step 3: three workers label each sentence}
+
+Three worker agents read each sentence separately. Each one returns a label
+(hawkish, dovish or neutral) and a short reason that names the subject and the
+direction it found, for example ``inflation, rising: hawkish''. No worker sees
+another worker's answer. If one worker misreads a sentence, the other two are
+likely to read it correctly, so independent workers catch each other's slips.
+
+\subsection{Step 4: a judge settles disagreements}
+
+If all three workers give the same label, that label is kept. If they differ,
+a fourth agent, the judge, reads the sentence, the guide, the three labels and
+the three reasons, picks one label and writes down why. The reasons make the
+judge's job easier: it can see, for instance, that one worker treated
+``unemployment fell'' as dovish when the guide says it is hawkish. Every
+judge decision is flagged for a person to read in Step~6.
+
+\subsection{Step 5: check the agents against people}
+
+Before any new label is trusted, the whole pipeline runs on the paper's
+human-labelled sentences (minus the guide examples), and we count how often
+its label matches the human label. The pass mark is 90.68\%, the rate at which
+the paper's two annotators agree with each other (Table~\ref{tab:labels}). An
+agent that agrees with people as often as people agree with one another is as
+good a labeller as a second person. If the pipeline falls short, we read the
+sentences it got wrong, add the missing rule or example to the guide, and run
+the check again. We also report the match rate for each source and each class,
+so that a weak spot, such as dovish speeches, does not hide behind a good
+total.
+
+\subsection{Step 6: a person audits the output}
+
+Once the pipeline passes, it labels the new text. A person then reads a random
+5\% of the sentences on which the three workers agreed, and every sentence the
+judge decided. If the audit finds more errors than the check in Step~5
+suggests, the guide is fixed and the new text labelled again. Each label in the
+final dataset records how it was made: by all three workers, by the judge, or
+corrected by a person.
+
+\subsection{Where the time is saved}
+
+Without the pipeline, a person reads every new sentence, and the paper's
+method uses two people. With it, a person reads 5\% of the unanimous sentences
+and all of the judge's sentences. As an illustration, if one sentence in five
+went to the judge, a person would read $0.05\times0.8+0.2=0.24$ of the
+sentences, about a quarter, once instead of twice. The real share depends on
+how often the workers disagree, and we will report it.
+
+\subsection{How we use the labels}
+
+The agent labels are used only for training. The new dataset is the paper's
+2,480 human labels plus the agent labels for 2023--2026, and RoBERTa-large is
+fine-tuned on it with the same protocol as before (Section~\ref{sec:grid}).
+The test set stays human: a sample of new sentences that we label by hand,
+which the agents never label. A model trained on agent labels is therefore
+always marked against people, so any error the agents add shows up in the
+test score.
+
+\subsection{Limits}
+
+Three workers built on the same language model can share the same blind spot,
+and then they agree on a wrong label and the judge never sees it. Using
+different models for the workers, and the 5\% audit of unanimous sentences,
+are the two guards against this. The check in Step~5 also uses sentences from
+1996--2022, while the new text comes from a period with a pause and an easing
+cycle, so a pass on the old sentences does not prove the same accuracy on the
+new ones. The hand-labelled test sample measures that directly.
 
 \section{Datasets and splits}\label{sec:splits}
 
@@ -901,9 +1028,10 @@ We will extend the corpus from October 2022 to the end of 2026. The period
 covers the end of the tightening cycle in 2023, the long pause and the easing
 cycle from September 2024. We will collect minutes, press-conference
 transcripts and speeches from the Federal Reserve website, apply the same
-title filter, keyword filter and sampling rule, and label a sample of new
-sentences by hand. Both of us will label independently, following the
-authors' guide, and we will compare our agreement with their 90.68\%. Every
+title filter, keyword filter and sampling rule, and label the new sentences
+with the agent pipeline of Section~\ref{sec:agents}. We will label a separate
+test sample by hand, both of us independently, and compare our agreement with
+the authors' 90.68\%. Every
 test in this report used data the authors had seen, so the new period is a
 true out-of-sample test of the classifier, the score, the threshold and the
 trade. It also contains a turn from tightening to easing, which the trade has
@@ -950,7 +1078,7 @@ Table~\ref{tab:timeline} sets out the schedule for the joint work.
 Month & Work \\
 \midrule
 January & Collect 2023--2026 documents; apply the filters; draw the sample. \\
-February & Label the new sample independently; measure agreement; reproduce RoBERTa-large fine-tuning. \\
+February & Pass the agent check on the 2,480; label the new text; audit 5\% and every judge call; hand-label the test sample; reproduce RoBERTa-large fine-tuning. \\
 March & Fine-tune newer encoders; run few-shot language models; score all documents. \\
 April & Partial correlations; release-day yield regressions with Newey and West errors; running index. \\
 May & Out-of-sample trading test with costs and risk measures; write the final thesis. \\
@@ -958,9 +1086,9 @@ May & Out-of-sample trading test with costs and risk measures; write the final t
 \end{tabularx}
 \end{table}
 
-Two risks could delay the plan. Hand-labelling is slow, and our agreement may
-fall below the authors'. We will limit the new sample to about 500 sentences
-and resolve disagreements against the guide, as they did. Fine-tuning a
+Two risks could delay the plan. The agents may not reach the 90.68\% pass
+mark; then we fix the guide and, if that fails, label a smaller sample of about
+500 sentences by hand, as the authors did. Fine-tuning a
 large model also needs a GPU. We will use the institute's computing
 facilities, and if access is limited, the few-shot strand needs no training
 at all.
