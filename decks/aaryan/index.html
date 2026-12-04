@@ -167,6 +167,7 @@
   .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
   .mm svg { width: 100%; height: 100%; }
   .mm pre { display: none; }
+  .slide .f1t { font-size: 18px; line-height: 1.25; margin: 0; } .slide .f1t td, .slide .f1t th { padding: 3px 8px; white-space: nowrap; }
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 12px; }
   .how p.d { margin: 0; font-size: 20px; line-height: 1.4; }
   .mm .edgeLabel text { paint-order: stroke; stroke: #fff; stroke-width: 8px; stroke-linejoin: round; }
@@ -273,9 +274,8 @@
 
   <!-- 5a. Our labelling pipeline -->
   <section class="slide">
-    <h2>Pipeline to minimize time!<br></h2>
-    <div class="mm"><pre class="mermaid-src">
-flowchart LR
+    <h2>Novel Agentic Pipeline to minimize time!<br></h2>
+    <div class="mm"><pre class="mermaid-src">flowchart LR
   H["`**Guide**
   rules + examples
   from the paper's
@@ -284,37 +284,37 @@ flowchart LR
   2023–2026, policy
   sentences only,
   split at “but”`"]
-  H & N --> W1["`**Worker 1**
+  H &amp; N --&gt; W1["`**Worker 1**
   label + reason`"]
-  H & N --> W2["`**Worker 2**
+  H &amp; N --&gt; W2["`**Worker 2**
   label + reason`"]
-  H & N --> W3["`**Worker 3**
+  H &amp; N --&gt; W3["`**Worker 3**
   label + reason`"]
-  W1 & W2 & W3 --> V{"`All three
+  W1 &amp; W2 &amp; W3 --&gt; V{"`All three
   agree?`"}
-  V -- "no" --> J["`**Judge agent**
+  V -- "no" --&gt; J["`**Judge agent**
   reads the three
   reasons, picks
   one label`"]
-  V -- "yes: keep the label" --> Q
-  J --> Q{"`Agents agree
+  V -- "yes: keep the label" --&gt; Q
+  J --&gt; Q{"`Agents agree
   with people
   on the 2,480
   ≥ 90.7%?`"}
-  Q -- "pass" --> D["`**New dataset**
+  Q -- "pass" --&gt; D["`**New dataset**
   paper's 2,480 +
   agent labels;
   a person checks
   5% + every
   judge call`"]
-  Q -- "fail: fix the guide" --> H
+  Q -- "fail: fix the guide" --&gt; H
   classDef ag fill:#d8ccf3
   class W1,W2,W3,J ag
 </pre></div>
     <div class="how">
       <p class="d"><b>1. Prepare.</b> Fed text 2023–2026, policy sentences, split at “but”. Guide with examples from the 2,480 human labels.</p>
       <p class="d"><b>2. Label.</b> Three agents label each sentence alone, with a reason. If they split, a judge reads the reasons and decides.</p>
-      <p class="d"><b>3. Check.</b> On the 2,480, agents must match people 90.7% of the time, as two people do. A person checks 5% + judge calls.</p>
+      <p class="d"><b>3. Check.</b> On the 2,480, agents must match people 90.7% of the time, as two people do. A person checks 5% + judge calls. That is the most crucial time saver!</p>
     </div>
     <aside class="script">
       This is the labelling pipeline we built, so that new Fed text can be labelled without a person reading every sentence. First we prepare. We take the Fed's minutes, press conferences and speeches from 2023 to 2026, keep the policy sentences, and split two-signal sentences at but, the same way the paper does. We write a labelling guide with examples taken from the paper's 2,480 human labels.
@@ -356,32 +356,33 @@ flowchart LR
   <!-- 6. Model and results -->
   <section class="slide dense">
     <h2>RoBERTa-large reads the Fed best, at a weighted F1 of 0.72</h2>
-    <div class="cols" style="grid-template-columns:1fr 1fr">
+    <div class="cols" style="grid-template-columns:1fr 1.15fr">
       <div>
         <p class="d" style="margin-top:0"><b>The model.</b> RoBERTa-large is a language model pre-trained on 160 GB of English text. It reads a whole sentence at once: each word weighs every other word, so “increases” next to “inflation” reads as a rate rise.</p>
         <p class="d"><b>Training.</b> Add a dovish, hawkish or neutral output and fine-tune on the labels: 64% to learn, 16% to tune, 20% to test.</p>
         <p class="d"><b>A fair contest.</b> Every model gets the same 48 runs per dataset; the score is the mean of 3 random seeds.</p>
         <p class="d"><b>No look-ahead.</b> Trained on 1996–2019 only and tested on 2020–2022, it still scores 0.71.</p>
       </div>
-      <div class="hbars" style="margin-top:0;grid-template-columns:200px 1fr 56px;row-gap:4px">
-        <span class="lab">LSTM</span><div class="track"><div class="fill" style="width:49.17%"></div></div><span class="val">0.49</span>
-        <span class="lab">Word list</span><div class="track"><div class="fill" style="width:49.66%"></div></div><span class="val">0.50</span>
-        <span class="lab">Bi-LSTM</span><div class="track"><div class="fill" style="width:53.87%"></div></div><span class="val">0.54</span>
-        <span class="lab">ChatGPT, untrained</span><div class="track"><div class="fill" style="width:58.72%"></div></div><span class="val">0.59</span>
-        <span class="lab">FLANG-BERT</span><div class="track"><div class="fill" style="width:63.07%"></div></div><span class="val">0.63</span>
-        <span class="lab">BERT-base</span><div class="track"><div class="fill" style="width:63.10%"></div></div><span class="val">0.63</span>
-        <span class="lab">FinBERT</span><div class="track"><div class="fill" style="width:63.25%"></div></div><span class="val">0.63</span>
-        <span class="lab">BERT-large</span><div class="track"><div class="fill" style="width:65.79%"></div></div><span class="val">0.66</span>
-        <span class="lab">FLANG-RoBERTa</span><div class="track"><div class="fill" style="width:66.18%"></div></div><span class="val">0.66</span>
-        <span class="lab">RoBERTa-base</span><div class="track"><div class="fill" style="width:67.55%"></div></div><span class="val">0.68</span>
-        <span class="lab hi">RoBERTa-large</span><div class="track"><div class="fill hi" style="width:71.71%"></div></div><span class="val hi">0.72</span>
-      </div>
+      <table class="f1t">
+        <tbody><tr><th class="l">Model</th><th>Minutes</th><th>Press</th><th>Speeches</th><th>All</th><th>±</th></tr>
+        <tr><td>LSTM</td><td>0.50</td><td>0.34</td><td>0.48</td><td>0.49</td><td>0.03</td></tr>
+        <tr><td>Word list</td><td>0.52</td><td>0.49</td><td>0.54</td><td>0.50</td><td>0.00</td></tr>
+        <tr><td>Bi-LSTM</td><td>0.49</td><td>0.33</td><td>0.53</td><td>0.54</td><td>0.02</td></tr>
+        <tr><td>ChatGPT (no training)</td><td>0.57</td><td>0.49</td><td>0.64</td><td>0.59</td><td>0.02</td></tr>
+        <tr><td>FLANG-BERT</td><td>0.63</td><td>0.46</td><td>0.64</td><td>0.63</td><td>0.02</td></tr>
+        <tr><td>BERT-base</td><td>0.59</td><td>0.47</td><td>0.62</td><td>0.63</td><td>0.01</td></tr>
+        <tr><td>FinBERT</td><td>0.62</td><td>0.46</td><td>0.66</td><td>0.63</td><td>0.02</td></tr>
+        <tr><td>BERT-large</td><td>0.68</td><td>0.40</td><td>0.62</td><td>0.66</td><td>0.02</td></tr>
+        <tr><td>FLANG-RoBERTa</td><td>0.64</td><td>0.50</td><td>0.67</td><td>0.66</td><td>0.01</td></tr>
+        <tr><td>RoBERTa-base</td><td>0.67</td><td>0.54</td><td>0.69</td><td>0.68</td><td>0.03</td></tr>
+        <tr class="hi"><td>RoBERTa-large</td><td>0.72</td><td>0.55</td><td>0.72</td><td>0.72</td><td>0.02</td></tr>
+      </tbody></table>
     </div>
-    <p class="src">Weighted F1, all documents. Source: Shah et al. (2023), Table 5. Maths: backup B2–B4</p>
+    <p class="src">Weighted F1 on the test set, mean of 3 seeds; ± is the spread across seeds. Taken from Suhani's analysis of Shah et al. (2023), Table 5. Maths: backup B2–B4</p>
     <aside class="script">
       The paper then trains a model to label new sentences. The best one is RoBERTa-large, a language model pre-trained on 160 gigabytes of English text. It reads a whole sentence at once, and each word weighs every other word, so increases next to inflation reads as a rate rise.
       The paper adds a three-way output and fine-tunes it on the labelled sentences: 64 percent to learn, 16 to pick the setting, 20 to test once.
-      Every model gets the same 48 runs, so the contest is fair. Simple models score about 0.5, ChatGPT with no training 0.59, and RoBERTa-large 0.72.
+      Every model gets the same 48 runs, so the contest is fair. This table is from Suhani's analysis. Simple models score about 0.5, ChatGPT with no training 0.59, and RoBERTa-large 0.72, best on minutes, press conferences and speeches alike. Press conferences are hardest for every model.
       And it is not looking ahead: trained only up to 2019, it still scores 0.71 on 2020 to 2022.
     </aside>
   </section>
