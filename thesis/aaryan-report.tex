@@ -223,7 +223,7 @@ economy.
 Economists can read Fed text by hand, which is accurate but slow. Keyword
 dictionaries are fast but see words without context
 \citep{loughran2011,gorodnichenko2023}. A third shortcut is to reuse a
-financial sentiment model, and it fails for a simple reason. Sentiment asks
+financial sentiment model, and it fails for one reason. Sentiment asks
 whether news is good or bad. Stance asks which way policy is likely to move.
 Rising inflation is hawkish and rising unemployment is dovish, yet both are
 bad news, so a sentiment model gives them the same label and gets one of the
@@ -242,10 +242,8 @@ inflation, to Treasury yields and to equity returns.
 
 \subsection{Fed communication and asset prices}
 
-Our work rests on a long line of studies showing that what the Fed says moves
-markets, often more than what it does on the day.
-
-\textbf{Key findings:}
+This work builds on many studies showing that what the Fed says moves
+markets, often more than what it does on the day. They found the following.
 \begin{itemize}
     \item \textbf{\citet{bernanke2005}}: an unexpected cut of 25 basis points
     in the federal funds rate target goes with a rise of about 1\% in broad
@@ -271,8 +269,6 @@ markets, often more than what it does on the day.
 
 If words move markets, the next step is to measure the words. Three
 approaches came before \citet{shah2023}.
-
-\textbf{Key findings:}
 \begin{itemize}
     \item \textbf{Word lists.} \citet{loughran2011} show that general word
     lists misread finance: almost three quarters of the words the Harvard
@@ -301,7 +297,7 @@ FOMC sentences for policy stance. Without one, models could not be trained
 for the task or compared on it, and most measures either counted words or
 borrowed a sentiment model.
 
-\textbf{New approach \citep{shah2023}:}
+The new approach of \citet{shah2023} has four parts.
 \begin{itemize}
     \item Label stance directly: a sentence is hawkish, dovish or neutral
     according to the direction of future policy it points to.
@@ -339,7 +335,7 @@ about policy. Fed sentences are long and often balanced.
 ``\emph{Inflation has come down, but the labour market remains very tight}''
 (our example) has a dovish clause and a hawkish clause.
 
-A dictionary cannot tell which direction word belongs to which subject, and
+A dictionary cannot tell which subject a word belongs to, and
 a recurrent network such as the LSTM \citep{hochreiter1997} must learn all of
 English from a few thousand labelled sentences. A transformer \citep{vaswani2017}
 lets every word build its meaning from all the other words through
@@ -362,7 +358,7 @@ first semester by agreement with our supervisor, Prof.\ Abhijeet Chandra, so all
 reported by \citet{shah2023}. The trading numbers are our own reproduction
 from the authors' released scores and public prices.
 
-Beyond a plain account of the method, my own work this semester is an exact
+My own work this semester is an exact
 reproduction of the paper's trading result, a correction of its units (the
 paper's ``673.29\%'' is the value of \$100 at the end, a cumulative return of
 573.29\%), and five checks of the result that the paper does not report.
@@ -372,12 +368,12 @@ paper's ``673.29\%'' is the value of \$100 at the end, a cumulative return of
 
 Every model and every market test in this report depends on one data set:
 sentences from FOMC minutes, press conferences and speeches, labelled by hand
-as hawkish, dovish or neutral. This section follows the data from 1,303
+as hawkish, dovish or neutral. This chapter follows the data from 1,303
 documents published between 1996 and 2022 to 38,169 policy sentences and
 2,480 labelled ones. It explains each filter, the sampling rule, the split of
 two-signal sentences and the agreement between the annotators (90.68\%). It
-then describes the agent pipeline we built to label new Fed text while a
-person reads only a small share of it, and closes with the datasets and
+then describes the agent pipeline we built to label new Fed text, where a
+person reads only a small share of it. It ends with the datasets and
 splits used for training and testing.
 
 Figure~\ref{fig:pipeline} shows how \citet{shah2023} go from raw documents to
@@ -445,8 +441,8 @@ kept only if it contains at least one term from panel A1 (price-related
 terms) or panel B1 (activity-related terms). This removes sentences about
 procedure, attendance and regulation and leaves 38,169 sentences
 (Table~\ref{tab:corpus}). All five panels together, with the negations of
-panel C, also define the rule-based baseline. One oddity is that \emph{tighten} sits in A2, the panel of words of
-decline.
+panel C, also define the rule-based baseline. One oddity is that \emph{tighten} sits in A2, the panel of
+words about decline.
 
 \begin{table}[!htbp]
 \centering
@@ -489,16 +485,16 @@ Total & & 478 & & & 38,169 & \\
 \end{tabular}}
 \end{table}
 
-Two facts in Table~\ref{tab:corpus} matter later. The minutes supply more
+Two facts in Table~\ref{tab:corpus} matter later. First, the minutes supply more
 than half of all filtered sentences, so an index built from the whole corpus
-is dominated by them. And Fed sentences are long, 31.6 to 37.6 words on
+is dominated by them. Second, Fed sentences are long, 31.6 to 37.6 words on
 average after filtering, against 15 to 20 words for a typical English
 sentence \citep{cutts2020}. A long sentence is more likely to carry two
 stances.
 
 \section{Sampling and sentence splitting}
 
-Labelling 38,169 sentences by hand is not feasible, so five filtered sentences
+Labelling 38,169 sentences by hand takes too long, so five filtered sentences
 are drawn at random from each of the 478 documents, or all of them if a
 document has fewer. This gives $214\times5=1{,}070$ sentences from the
 minutes, $63\times5=315$ from press conferences and 994 from speeches (some
@@ -543,8 +539,8 @@ Total & 2,379 & 2,480 & 90.68\% \\
 
 Two trained people reading the same guide disagree on almost one sentence in
 ten. A model trained on their labels cannot be expected to agree with them
-much more often than they agree with each other, so the ceiling for any
-classifier lies well below a perfect score.
+much more often than they agree with each other, so no classifier can
+be expected to get a perfect score.
 
 \section{An agent pipeline to cut labelling time}\label{sec:agents}
 
@@ -597,7 +593,7 @@ labelled, and their labels can be compared with the human ones directly.
 
 \subsection{Step 2: write the guide}
 
-The guide is what the agents read before every sentence. It holds the
+The agents read the guide before every sentence. It holds the
 authors' annotation rules: for each economic subject (prices, employment,
 growth, the dollar, energy and house prices, money supply and others), which
 direction of change is hawkish and which is dovish, and when a sentence is
@@ -612,14 +608,14 @@ Three worker agents read each sentence separately. Each one returns a label
 (hawkish, dovish or neutral) and a short reason that names the subject and the
 direction it found, for example ``inflation, rising: hawkish''. No worker sees
 another worker's answer. If one worker misreads a sentence, the other two are
-likely to read it correctly, so independent workers catch each other's slips.
+likely to read it correctly, so independent workers catch each other's mistakes.
 
 \subsection{Step 4: a judge settles disagreements}
 
 If all three workers give the same label, that label is kept. If they differ,
 a fourth agent, the judge, reads the sentence, the guide, the three labels and
-the three reasons, picks one label and writes down why. The reasons make the
-judge's job easier: it can see, for instance, that one worker treated
+the three reasons, picks one label and writes down why. The reasons help the
+judge. For instance, it can see that one worker treated
 ``unemployment fell'' as dovish when the guide says it is hawkish. Every
 judge decision is flagged for a person to read in Step~6.
 
@@ -633,7 +629,7 @@ agent that agrees with people as often as people agree with one another is as
 good a labeller as a second person. If the pipeline falls short, we read the
 sentences it got wrong, add the missing rule or example to the guide, and run
 the check again. We also report the match rate for each source and each class,
-so that a weak spot, such as dovish speeches, does not hide behind a good
+so that a weak spot, such as dovish speeches, is not hidden by a good
 total.
 
 \subsection{Step 6: a person audits the output}
@@ -667,9 +663,9 @@ test score.
 \subsection{Limits}
 
 Three workers built on the same language model can share the same blind spot,
-and then they agree on a wrong label and the judge never sees it. Using
-different models for the workers, and the 5\% audit of unanimous sentences,
-are the two guards against this. The check in Step~5 also uses sentences from
+and then they agree on a wrong label and the judge never sees it. We guard
+against this by using different models for the workers and by auditing 5\%
+of the unanimous sentences. The check in Step~5 also uses sentences from
 1996--2022, while the new text comes from a period with a pause and an easing
 cycle, so a pass on the old sentences does not prove the same accuracy on the
 new ones. The hand-labelled test sample measures that directly.
@@ -688,7 +684,7 @@ all our recomputations start from these files.
 % ================================================================ 4
 \chapter{Models and fine-tuning}\label{ch:models}
 
-This section describes the transformer models compared on the labelled data,
+This chapter describes the transformer models compared on the labelled data,
 with the focus on RoBERTa-large: what it is, how it is pre-trained and how
 fine-tuning adapts it to the three stance labels. It sets out the training
 protocol of \citet{shah2023}, four learning rates crossed with four batch
@@ -761,7 +757,7 @@ hawkish sentence to which the model gives probabilities 0.18, 0.66 and 0.16
 two are pushed down by 0.18 and 0.16, and the loss is $-\log 0.66\approx
 0.42$. This error is passed back through the head and all 24 layers, and
 every weight in the network, including the attention matrices, is updated
-with the Adam optimiser. Appendix~\ref{sec:ce} derives them step by step.
+with the Adam optimiser. Appendix~\ref{sec:ce} derives these steps one by one.
 
 This is where fine-tuning differs from reusing a sentiment model. A
 sentiment model keeps its own output (positive, negative, neutral), which a
@@ -799,7 +795,7 @@ of the test set. It runs from 0 to 1 (Appendix~\ref{app:f1}).
 Fine-tuned RoBERTa-large classifies FOMC sentences best, with a weighted F1
 of 0.7171 on the combined data, against 0.4966 for the keyword dictionary
 and 0.4254 for a financial sentiment model used as a stance classifier. This
-section gives the full ranking, explains what drives it, and reports the
+chapter gives the full ranking and explains what drives it. It also reports
 checks of stability across seeds, of look-ahead bias under a time split, and
 of transfer between sources.
 
@@ -814,9 +810,9 @@ dictionary 0.4966 and the Bi-LSTM 0.5387. Zero-shot ChatGPT reaches 0.5872.
 It knows what hawkish and dovish mean in general, but it has never seen where
 the annotators drew the line between hawkish and neutral. Every fine-tuned
 transformer scores between 0.63 and 0.72 and beats every model in the first
-two tiers. Both ingredients are needed: the LSTMs have the labels without
-prior knowledge of English, ChatGPT has the knowledge without the labels, and
-only the fine-tuned transformers have both. RoBERTa-large is best at 0.7171
+two tiers. A model needs both labels and knowledge of English. The LSTMs have
+the labels but no prior knowledge of English, ChatGPT has the knowledge but
+no labels, and only the fine-tuned transformers have both. RoBERTa-large is best at 0.7171
 and wins every column of Table~\ref{tab:f1full} except PC-S.
 
 \begin{table}[!htbp]
@@ -889,9 +885,9 @@ elsewhere, because a test set holds only about 64 sentences.
 \section{Stability, look-ahead and transfer}
 
 Across seeds the results are stable: the standard deviation of RoBERTa-large
-on Combined is 0.0164, so the gaps between tiers are not an artefact of one
-split. Table~\ref{tab:otherchecks} collects the further checks reported by
-the authors. The most important for the market tests concerns look-ahead
+on Combined is 0.0164, so the gaps between tiers do not come from one
+lucky split. Table~\ref{tab:otherchecks} collects the further checks reported by
+the authors. The one that matters most for the market tests is look-ahead
 bias. The scores come from a model trained on sentences from the whole of
 1996--2022. Trained only on 1996--2019 and tested on 2020--2022, RoBERTa-large
 scores 0.7114 on Combined-S, the same as with random splits (0.7113). The check
@@ -952,7 +948,7 @@ press conference of 15 June 2022, when the FOMC raised its target range by
 75 basis points, the largest single increase since 1994, scores $+0.49$.
 
 The score is easy to read: $M_i=0.2$ means that hawkish sentences outnumber
-dovish ones by one fifth of the document. Being a share, it is comparable
+dovish ones by one fifth of the document. Because it is a share, it can be compared
 across documents of different length. Its main weakness is that it weights
 every sentence equally, so a passing hawkish remark counts as much as the
 sentence that announces the decision.
@@ -1072,8 +1068,8 @@ Conference & Score & Position & QQQ return & Strategy & Buy and hold \\
 
 Five of the six shorts were right, and the strategy went from \$200 behind to
 \$163 ahead. The last period, from 27 July to 21 September 2022, contains the
-Jackson Hole speech of 26 August 2022. The result of the whole test is in
-substance the result of 2022, a year in which the Fed raised rates faster than
+Jackson Hole speech of 26 August 2022. The result of the whole test comes
+mostly from 2022, a year in which the Fed raised rates faster than
 at any time in four decades and technology stocks fell by about a third.
 
 \section{Checks of the result}\label{sec:checks}
@@ -1154,16 +1150,16 @@ is among the most liquid funds in the market.
 The rule turns \$100 into \$673.29 over 2011--2022 against \$509.89 for buy
 and hold, with a smaller drawdown and with short signals placed far better
 than chance. The score therefore carries information an investor could use.
-The evidence is also narrow. The gain comes almost entirely from 2022, the
+The evidence is also thin. The gain comes almost entirely from 2022, the
 strategy is right less often than the benchmark, and one data choice moves
 the result by \$367. The threshold, the asset and the holding period were
-chosen with the whole sample in view, so a test on new data with every choice
-fixed in advance is the next step.
+chosen with the whole sample in view, so a fair test needs new data with
+every choice fixed in advance.
 
 % ================================================================ 8
 \chapter{Weaknesses}\label{ch:next}
 
-This section lists the limits of this report: the ceiling set by
+This chapter lists the limits of this report: the limit set by
 the agreement of the annotators, a score that weights every sentence
 equally, F1 scores taken from the paper rather than retrained, trading
 choices made with the whole sample in view, a small sample of trades, a
@@ -1171,7 +1167,7 @@ possible common cause in inflation, and data that end in October 2022.
 
 \section{Weaknesses of this report}\label{sec:weak}
 
-\paragraph{Labels and their ceiling.} The annotators agree on 90.68\% of
+\paragraph{Labels and their limit.} The annotators agree on 90.68\% of
 sentences. With about one sentence in ten in dispute, differences of one or
 two points of F1 between models are within the noise of the labels. Many
 sentences labelled hawkish describe data (``\emph{Inflation remained
@@ -1216,12 +1212,12 @@ began in 2024, and a model trained earlier may label new phrases poorly.
 A RoBERTa-large model, pre-trained on a large general corpus and fine-tuned
 on 2,480 labelled sentences, classifies the stance of FOMC sentences with a
 weighted F1 of 0.72, against 0.50 for a keyword dictionary and 0.59 for
-zero-shot ChatGPT. Prior knowledge of English and exposure to the task's
-labels are both needed. Turned into a document score, the labels drive a QQQ
+zero-shot ChatGPT. The model needs both prior knowledge of English and the task's
+labels. Turned into a document score, the labels drive a QQQ
 rule that grows \$100 to \$673.29 against \$509.89 for buy and hold, a result
 we reproduce to the cent.
 
-Our checks limit how much weight the trading result can bear. The strategy
+Our checks show that the trading result cannot be trusted too far. The strategy
 was \$200 behind on 15 December 2021 and earned its whole margin in 2022. It
 is right in fewer periods than buy and hold, and filling one gap in the data
 moves its value from \$673.29 to \$1,040.21. Its shorts are still placed far
@@ -1309,7 +1305,7 @@ dependence between neighbouring returns.
 This appendix derives the mathematics of RoBERTa-large, from the words of a
 sentence to the update of every weight in fine-tuning. Each step gives its
 reason on the right, in italics. Assumptions are named before they are used,
-as A1, A2 and so on within each section. The point of the whole appendix is
+as A1, A2 and so on within each section. The appendix is about
 fine-tuning: a sentiment model such as FinBERT keeps its own positive and
 negative output and maps it to dovish and hawkish by a fixed rule, while
 fine-tuning trains a new three-way output on Fed sentences labelled by stance
