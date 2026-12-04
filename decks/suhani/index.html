@@ -260,7 +260,7 @@
     <h2>Every simple reader trails, most of all on press conferences</h2>
     <div class="cols" style="grid-template-columns:1fr 1.1fr;gap:48px">
       <div>
-        <p class="d" style="margin-top:0"><b>The gap.</b> The best simple reader, ChatGPT, scores 0.59. RoBERTa-large, the fine-tuned model Aaryan showed, scores 0.72 on the same sentences.</p>
+        <p class="d" style="margin-top:0"><b>The gap.</b> The best simple reader, ChatGPT, scores 0.59. The other fine tuning was done by Partner and I focused mainly on the classical ways to approach the sentiment score.</p>
         <p class="d"><b>Press conferences.</b> The hardest source for every method. People speak there rather than write, and only 322 sentences are labelled, so each test set holds about 64. The LSTMs fall to 0.33 and 0.34.</p>
         <p class="d"><b>What they lack.</b> The word list never learns; the LSTMs learn but know no English; ChatGPT knows English but never sees our labels. Only the fine-tuned model has both.</p>
       </div>
@@ -283,7 +283,7 @@
 
   <!-- 7. Inflation -->
   <section class="slide dense">
-    <h2>The Fed's tone tracks inflation, at 0.81 under Powell</h2>
+    <h2>Check :The Fed's tone tracks inflation</h2>
     <div class="cols" style="grid-template-columns:1fr 1.15fr;gap:56px">
       <div>
         <div class="vbars" style="height:300px;gap:28px">
@@ -300,14 +300,14 @@
         </div>
       </div>
       <div>
-        <p class="d" style="margin-top:0"><b>Score.</b> Hawkish minus dovish sentences, over all sentences: −1 to +1 per document.</p>
-        <p class="d"><b>Test.</b> Pair each set of minutes with the next yearly inflation reading (CPI) and measure how closely the two move together.</p>
-        <p class="d"><b>Result.</b> 0.54 over all 214 minutes, likely range 0.44 to 0.63. The link grows under each Chair; under Powell it is 0.81, likely range 0.67 to 0.90, above every earlier Chair.</p>
-        <p class="d"><b>Our check.</b> We recomputed every value from the paper's released scores and public price data. All match.</p>
-        <p class="d"><b>Caution.</b> This does not show the Fed predicts inflation. It may sound hawkish because inflation is already high.</p>
+        <p class="d" style="margin-top:0"><b>Score.</b> Hawkish minus dovish sentences, over all sentences: −1 to +1 per document. So -1 means that it is full dovish and +1 means that it is full hawkish. F1h - F1d</p>
+        <p class="d"><b>Test.</b> Pair each set of minutes with the next yearly inflation reading (CPI) and measure how closely the two move together. ( We are testing the influence of this on the consumer price index )<br>For each set of Fed minutes, we took its tone score and the next month's inflation figure (CPI), then measured how closely those two numbers rise and fall together across all 214 meetings.</p>
+        <p class="d"><b>Result.</b>&nbsp; Measure. Compute the correlation between the 214 scores and the 214 inflation readings. Correlation runs from −1 to +1, and +1 means the two always move together.<div>4. Result. 0.54 over all meetings, rising to 0.81 under Powell. A t-test says a value that high is very unlikely to happen by chance</div></p>
+        <p class="d"><br></p>
+        <p class="d"><br></p>
       </div>
     </div>
-    <p class="src">Correlation with next year-on-year CPI; 95% intervals by the Fisher method. Source: Shah et al. (2023), Table 6; our recomputation. Maths: B7; full table: B5</p>
+    <p class="src"><br></p>
     <aside class="script">
       To answer that, we need one number per document. The score is the hawkish sentences minus the dovish ones, divided by all sentences. So it runs from minus one, fully dovish, to plus one, fully hawkish. We pair each set of minutes with the next yearly inflation reading, the CPI, and measure the correlation: how closely the two move together. Over all 214 sets of minutes, the correlation is 0.54, with a likely range of 0.44 to 0.63. The chart shows it by Chair, and it grows each time: 0.46 under Greenspan, 0.51 under Bernanke, 0.55 under Yellen, and 0.81 under Powell. Powell's likely range is 0.67 to 0.90, so even its lowest value is above every earlier Chair. We recomputed every value ourselves from the paper's released scores and public price data, and all of them match. One caution: this does not show that the Fed predicts inflation. It may simply sound hawkish because inflation is already high. We test that next semester. Inflation is the first link. The second is the bond market.
     </aside>
