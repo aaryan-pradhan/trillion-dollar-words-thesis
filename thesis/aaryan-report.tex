@@ -25,6 +25,12 @@
 \usepackage{ragged2e}
 
 \DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\LN}{LN}
+\DeclareMathOperator{\GELU}{GELU}
+\newcommand{\why}[1]{\hfill{\small\itshape #1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
 \definecolor{ink}{HTML}{1A1A1A}
 \definecolor{lavink}{HTML}{4B3F6B}
 \definecolor{lav}{HTML}{D8CCF3}
@@ -715,7 +721,7 @@ hawkish sentence to which the model gives probabilities 0.18, 0.66 and 0.16
 two are pushed down by 0.18 and 0.16, and the loss is $-\log 0.66\approx
 0.42$. This error is passed back through the head and all 24 layers, and
 every weight in the network, including the attention matrices, is updated
-with the Adam optimiser. Appendix~\ref{app:ce} gives the formulas.
+with the Adam optimiser. Appendix~\ref{sec:ce} derives them step by step.
 
 This is where fine-tuning differs from reusing a sentiment model. A
 sentiment model keeps its own output (positive, negative, neutral), which a
@@ -1279,6 +1285,7 @@ Yang, Y., Uy, M.~C.~S. and Huang, A. (2020).
 \setcounter{chapter}{0}
 \renewcommand{\thechapter}{\Alph{chapter}}
 \renewcommand{\thesection}{\thechapter.\arabic{section}}
+\renewcommand{\theHsection}{\thechapter.\arabic{section}}
 \chapter{The mathematics}\label{app:maths}
 
 The formulas are taken from the derivations of the joint report, in the same
@@ -1312,22 +1319,6 @@ The harmonic mean is pulled towards the smaller of $P_c$ and $R_c$: $P=1$
 and $R=0.1$ give $0.18$, not $0.55$. Worked example: ten test sentences, 5
 neutral, 3 hawkish, 2 dovish, with $\mathrm{F1}_N=0.8$, $\mathrm{F1}_H=0.6$,
 $\mathrm{F1}_D=0.5$, give $\mathrm{F1}_w=0.40+0.18+0.10=0.68$.
-
-\section{Softmax and cross-entropy}\label{app:ce}
-
-The head gives scores $z_c$ for $c\in\{D,H,N\}$, and $y_c$ is 1 for the true
-label and 0 otherwise.
-\[
-p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}},\qquad
-\mathcal L=-\sum_c y_c\log p_c=-\log p_{\text{true}},\qquad
-\frac{\partial\mathcal L}{\partial z_c}=p_c-y_c .
-\]
-The gradient follows from $\log p_c=z_c-\log S$ with $S=\sum_{c'}e^{z_{c'}}$
-and $\partial\log S/\partial z_k=p_k$. Worked example: a hawkish sentence,
-$y=(0,1,0)$, with $z=(0.2,1.5,0.1)$ gives $p=(0.179,0.658,0.162)$,
-$\mathcal L=-\log0.658=0.418$ and $p-y=(0.179,-0.342,0.162)$, so gradient
-descent moves $z_H$ up and $z_D$, $z_N$ down.
-
 
 \section{The trading rule and its returns}\label{app:qqq}
 
@@ -1363,5 +1354,331 @@ the share of draws that do at least as well as the strategy:
 \]
 The draws treat the periods as exchangeable, which ignores runs and the
 dependence between neighbouring returns.
+
+\setcounter{section}{0}
+\chapter{The mathematics of RoBERTa}\label{app:roberta}
+
+This appendix derives the mathematics of RoBERTa-large, from the words of a
+sentence to the update of every weight in fine-tuning. Each step gives its
+reason on the right, in italics. Assumptions are named before they are used,
+as A1, A2 and so on within each section. The point of the whole appendix is
+fine-tuning: a sentiment model such as FinBERT keeps its own positive and
+negative output and maps it to dovish and hawkish by a fixed rule, while
+fine-tuning trains a new three-way output on Fed sentences labelled by stance
+and lets the gradient change every weight in the network.
+
+% ---------------------------------------------------------------
+\section{From text to vectors}\label{sec:embed}
+
+\paragraph{Statement.}
+\[
+x_i = E[t_i] + P[i],\qquad E\in\R^{V\times d},\; P\in\R^{514\times d}
+\]
+
+\paragraph{Plain English.} The sentence is cut into word pieces (tokens). Each
+token is looked up in a table of learned vectors, and a second learned vector
+marks its position in the sentence.
+
+\begin{itemize}
+\item[A1.] RoBERTa-large uses byte-level byte-pair encoding with a vocabulary of
+$V=50{,}265$ tokens, width $d=1024$, and at most 512 tokens per input.
+\end{itemize}
+
+\begin{enumerate}
+\item The sentence becomes token ids $t_1,\dots,t_n$, with $t_1=\texttt{<s>}$ and
+$t_n=\texttt{</s>}$. \why{tokeniser; rare words split into pieces}
+\item Token embedding: $e_i=E[t_i]$, row $t_i$ of $E$. \why{table look-up}
+\item Position embedding: $\pi_i=P[i]$. \why{attention alone ignores order (Appendix~\ref{sec:attn}, step 14 is the same for any permutation of rows)}
+\item Input vector: $x_i=\LN(e_i+\pi_i)$. \why{sum, then layer normalisation}
+\item Layer normalisation of a vector $u\in\R^d$:
+\[
+\LN(u)=\gamma\odot\frac{u-\mu}{\sqrt{\sigma^2+\epsilon}}+\beta,\qquad
+\mu=\tfrac1d\textstyle\sum_m u_m,\quad \sigma^2=\tfrac1d\sum_m(u_m-\mu)^2 .
+\]
+\why{$\gamma,\beta\in\R^d$ learned; $\epsilon=10^{-5}$}
+\item Before $\gamma$ and $\beta$ act, the normalised vector has mean 0 and
+variance 1, whatever the raw size of $u$; the model then learns its own scale
+$\gamma$ and shift $\beta$. \why{subtract $\mu$: mean 0; divide by $\sigma$:
+variance 1 (up to $\epsilon$)}
+\item Stack the rows: $X\in\R^{n\times d}$. \why{one row per token}
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Scaled dot-product and multi-head attention}\label{sec:attn}
+
+\paragraph{Statement.}
+\[
+\mathrm{Attention}(Q,K,V)=\softmax\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
+\qquad
+\mathrm{MHA}(X)=\big[Z^{(1)}\,\cdots\,Z^{(16)}\big]\,W_O
+\]
+
+\paragraph{Plain English.} Each word asks a question (its query), every word
+offers a label (its key) and a content (its value). A word's new meaning is the
+average of all contents, weighted by how well each label answers its question.
+Sixteen heads do this in parallel, each looking for a different kind of link.
+
+\begin{itemize}
+\item[A1.] $d=1024$, $h=16$ heads, $d_k=d/h=64$.
+\end{itemize}
+
+\begin{enumerate}
+\item $q_i=x_iW_Q$, $k_j=x_jW_K$, $v_j=x_jW_V$, with
+$W_Q,W_K,W_V\in\R^{d\times d_k}$. \why{definition; the matrices are learned}
+\item Stack: $Q=XW_Q$, $K=XW_K$, $V=XW_V$, each $n\times d_k$. \why{step 1 for all $i$}
+\item Match between tokens $i$ and $j$: $s_{ij}=q_i\cdot k_j=\sum_{m=1}^{d_k}q_{im}k_{jm}$.
+\why{large when the vectors point the same way}
+\item Matrix form: $S=QK^\top\in\R^{n\times n}$. \why{entry $(i,j)$ is row $i$ of $Q$ times column $j$ of $K^\top$}
+\end{enumerate}
+
+\noindent\emph{Why divide by $\sqrt{d_k}$.}
+\begin{itemize}
+\item[A2.] At initialisation the components $q_{im}$, $k_{jm}$ are independent,
+with mean 0 and variance 1.
+\end{itemize}
+\begin{enumerate}[resume]
+\item $\E[q_{im}k_{jm}]=\E[q_{im}]\,\E[k_{jm}]=0$. \why{A2, independence}
+\item $\Var(q_{im}k_{jm})=\E[q_{im}^2]\,\E[k_{jm}^2]-0^2=1$. \why{A2; $\E[x^2]=\Var(x)+\E[x]^2=1$}
+\item $\Var(s_{ij})=\sum_{m=1}^{d_k}\Var(q_{im}k_{jm})=d_k$. \why{independent terms: variances add}
+\item So $s_{ij}$ has standard deviation $\sqrt{d_k}=8$. \why{step 7, $d_k=64$}
+\item $\Var(s_{ij}/\sqrt{d_k})=d_k/d_k=1$. \why{$\Var(cX)=c^2\Var(X)$}
+\item Without the division, scores of size $\pm8$ to $\pm16$ enter the softmax,
+which then puts almost all weight on one token; its gradient is then close to 0
+(Appendix~\ref{sec:ce}, step 6) and learning stalls. \why{steps 8 and Appendix~\ref{sec:ce}}
+\end{enumerate}
+
+\noindent\emph{Turning matches into weights.}
+\begin{enumerate}[resume]
+\item $a_{ij}=\dfrac{\exp(s_{ij}/\sqrt{d_k})}{\sum_{l=1}^n\exp(s_{il}/\sqrt{d_k})}$.
+\why{softmax over row $i$}
+\item $a_{ij}>0$ and $\sum_j a_{ij}=1$. \why{$\exp>0$; numerators sum to the denominator}
+\item New vector for token $i$: $z_i=\sum_{j=1}^n a_{ij}v_j$. \why{weighted average of values}
+\item Matrix form: $Z=AV=\softmax(QK^\top/\sqrt{d_k})\,V$. \why{steps 4, 11, 13}
+\end{enumerate}
+
+\noindent\emph{Multi-head.}
+\begin{enumerate}[resume]
+\item Head $h$ has its own $W_Q^{(h)},W_K^{(h)},W_V^{(h)}$ and gives
+$Z^{(h)}\in\R^{n\times 64}$. \why{steps 1--14 per head}
+\item Concatenate the 16 heads: $[Z^{(1)}\cdots Z^{(16)}]\in\R^{n\times1024}$.
+\why{$16\times64=1024$}
+\item Mix them: $\mathrm{MHA}(X)=[Z^{(1)}\cdots Z^{(16)}]W_O$, with
+$W_O\in\R^{1024\times1024}$. \why{learned output projection} \qed
+\end{enumerate}
+
+\paragraph{Why it matters for Fed text.} In ``inflation remains elevated, so
+further increases may be appropriate'', the word ``increases'' can attend to
+``inflation'' and become hawkish. A word list scores each word on its own and
+cannot do this.
+
+% ---------------------------------------------------------------
+\section{One transformer layer, and the size of the model}\label{sec:layer}
+
+\paragraph{Statement.}
+\[
+H=\LN\big(X+\mathrm{MHA}(X)\big),\qquad
+X'=\LN\big(H+\GELU(HW_1+b_1)W_2+b_2\big)
+\]
+
+\paragraph{Plain English.} After attention, each token's vector goes through a
+small two-layer network on its own. Both blocks add their output to their input
+(a residual connection) and normalise. RoBERTa-large stacks 24 such layers.
+
+\begin{itemize}
+\item[A1.] $W_1\in\R^{d\times4d}$, $W_2\in\R^{4d\times d}$, so the inner width is
+4096.
+\item[A2.] $\GELU(u)=u\,\Phi(u)$, with $\Phi$ the standard normal CDF, applied
+element-wise.
+\end{itemize}
+
+\begin{enumerate}
+\item Residual: $X+\mathrm{MHA}(X)$. \why{the layer learns a correction to $X$, not a replacement}
+\item The gradient through a residual is
+$\dfrac{\partial}{\partial X}\big(X+f(X)\big)=I+\dfrac{\partial f}{\partial X}$.
+\why{derivative of a sum}
+\item So even if $\partial f/\partial X$ is small, the identity $I$ carries the
+gradient back through all 24 layers without vanishing. \why{step 2}
+\end{enumerate}
+
+\noindent\emph{Counting parameters.}
+\begin{enumerate}[resume]
+\item Attention: $W_Q,W_K,W_V,W_O$ over all heads are four $d\times d$ matrices:
+$4d^2$. \why{Appendix~\ref{sec:attn}, steps 15--17}
+\item Feed-forward: $d\cdot4d+4d\cdot d=8d^2$. \why{A1}
+\item Per layer: $12d^2=12\times1024^2=12{,}582{,}912$, plus biases and
+layer-norm vectors ($13d$). \why{steps 4, 5}
+\item 24 layers: $24\times12{,}582{,}912=301{,}989{,}888$. \why{arithmetic}
+\item Embeddings: $50{,}265\times1024=51{,}471{,}360$ for tokens and
+$514\times1024=526{,}336$ for positions. \why{Appendix~\ref{sec:embed}}
+\item Total: $301.99\text{M}+51.47\text{M}+0.53\text{M}\approx354\text{M}$, plus
+biases, layer norms and the head: about 355 million parameters. \why{steps 7, 8} \qed
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Pre-training and fine-tuning}\label{sec:finetune}
+
+\paragraph{Statements.}
+\[
+\mathcal L_{\text{MLM}}=-\frac{1}{|\mathcal M|}\sum_{i\in\mathcal M}\log p_\theta(t_i\mid\tilde x),
+\qquad
+z=W_o\tanh(W_d\,h_{\texttt{<s>}}+b_d)+b_o\in\R^3
+\]
+
+\paragraph{Plain English.} The model first learns English by filling in hidden
+words in a very large amount of text (pre-training, done once by the RoBERTa
+authors). We then put a small new output on top that gives three scores,
+hawkish, dovish and neutral, and keep training the whole network on the 2,480
+labelled Fed sentences (fine-tuning).
+
+\begin{itemize}
+\item[A1.] Pre-training: about 160 GB of English text; in each input 15\% of
+tokens are chosen, the set $\mathcal M$, and masked to give $\tilde x$.
+\item[A2.] $h_{\texttt{<s>}}\in\R^{1024}$ is the last layer's vector for the
+first token.
+\item[A3.] $W_d\in\R^{1024\times1024}$, $W_o\in\R^{3\times1024}$; both are new
+and randomly initialised. Dropout (rate 0.1) is used during training and
+switched off at test time.
+\end{itemize}
+
+\noindent\emph{Pre-training.}
+\begin{enumerate}
+\item For a masked position $i$, a vocabulary-sized output gives one score per token:
+\[p_\theta(\cdot\mid\tilde x)=\softmax(W_{\text{lm}}h_i)\in\R^{V}.\]
+\item The loss is the cross-entropy of Appendix~\ref{sec:ce} with $V=50{,}265$ classes,
+averaged over $\mathcal M$. \why{Appendix~\ref{sec:ce}, step 4, per masked token}
+\item Minimising it forces $h_i$ to encode what the context says about the
+missing word. \why{the only route to a low loss}
+\item Result: weights $\theta_{\text{pre}}$ that already encode syntax and word
+meaning in context. \why{steps 1--3 over 160 GB}
+\end{enumerate}
+
+\noindent\emph{Fine-tuning.}
+\begin{enumerate}[resume]
+\item Initialise the encoder at $\theta_{\text{pre}}$; drop $W_{\text{lm}}$; add
+the head $(W_d,b_d,W_o,b_o)$. \why{A3}
+\item Head: $u=\tanh(W_d h_{\texttt{<s>}}+b_d)$, then $z=W_ou+b_o$, with
+$z=(z_D,z_H,z_N)$. \why{definition}
+\item Loss: the same cross-entropy, now with 3 classes, on the labelled Fed
+sentences. \why{Appendix~\ref{sec:ce}}
+\item Update \emph{all} parameters, encoder and head, by the gradient of that
+loss (Appendix~\ref{sec:backprop}). \why{full fine-tuning}
+\item Why it beats the old method: a sentiment model keeps a positive/negative
+head trained on other labels, and a fixed rule maps it to stance. Here the
+three outputs are trained on stance itself, and the gradient can change how
+``increase'' is read next to ``inflation'' versus ``unemployment''.
+\why{steps 6--8 versus a fixed mapping}
+\end{enumerate}
+
+% ---------------------------------------------------------------
+\section{Softmax and cross-entropy loss}\label{sec:ce}
+
+\paragraph{Statements.}
+\[
+p_c=\frac{e^{z_c}}{\sum_{c'}e^{z_{c'}}},\qquad
+\mathcal L=-\sum_c y_c\log p_c=-\log p_{\text{true}},\qquad
+\frac{\partial\mathcal L}{\partial z_c}=p_c-y_c
+\]
+
+\paragraph{Plain English.} The model turns three raw scores into three
+probabilities. The loss is large when it gives low probability to the right
+label. The push on each score is ``what you predicted minus what was true''.
+
+\begin{itemize}
+\item[A1.] Labels are one-hot: $y_c=1$ for the true class, 0 otherwise, so $\sum_c y_c=1$.
+\item[A2.] Classes $c\in\{D,H,N\}$.
+\end{itemize}
+
+\begin{enumerate}
+\item $p_c=e^{z_c}/S$ with $S=\sum_{c'}e^{z_{c'}}$. \why{definition of softmax}
+\item $p_c\in(0,1)$ and $\sum_cp_c=1$. \why{positive terms; numerators sum to $S$}
+\item $\mathcal L=-\sum_cy_c\log p_c$. \why{definition of cross-entropy}
+\item $\mathcal L=-\log p_t$, with $t$ the true class. \why{A1}
+\item $\log p_c=z_c-\log S$. \why{log of step 1}
+\item $\dfrac{\partial p_c}{\partial z_k}=p_c(\delta_{ck}-p_k)$, with $\delta_{ck}=1$ if $c=k$, else 0.
+\why{quotient rule; $\partial S/\partial z_k=e^{z_k}$}\\
+When one $p_c$ is near 1, every $p_c(\delta_{ck}-p_k)$ is near 0: this is why
+Appendix~\ref{sec:attn}, step 10, stalls.
+\item $\dfrac{\partial\log S}{\partial z_k}=\dfrac{e^{z_k}}{S}=p_k$. \why{chain rule}
+\item $\mathcal L=-\sum_cy_c(z_c-\log S)=-\sum_cy_cz_c+\log S$. \why{steps 3, 5 and A1}
+\item $\dfrac{\partial\mathcal L}{\partial z_k}=p_k-y_k$, i.e.\ $\nabla_z\mathcal L=p-y$.
+\why{differentiate step 8 using step 7} \qed
+\end{enumerate}
+
+\paragraph{Worked number.} A hawkish sentence, $y=(0,1,0)$, with scores
+$z=(0.2,1.5,0.1)$: $e^z=(1.221,4.482,1.105)$, $S=6.808$,
+$p=(0.179,0.658,0.162)$, $\mathcal L=-\log0.658=0.418$, and
+$p-y=(0.179,-0.342,0.162)$. Gradient descent moves $z_H$ up and $z_D$, $z_N$ down.
+
+% ---------------------------------------------------------------
+\section{Back-propagation through the head, and the optimiser}\label{sec:backprop}
+
+\paragraph{Statements.}
+\[
+\frac{\partial\mathcal L}{\partial W_o}=(p-y)\,u^\top,\qquad
+\theta\leftarrow\theta-\eta\,\frac{\hat m}{\sqrt{\hat v}+\epsilon}
+\]
+
+\paragraph{Plain English.} The error $p-y$ at the output is passed backwards,
+layer by layer, by the chain rule. Each weight learns how much it contributed
+to the error and moves the other way. The step size is the learning rate $\eta$.
+
+\begin{itemize}
+\item[A1.] Head as in Appendix~\ref{sec:finetune}, step 6: $a=W_dh+b_d$, $u=\tanh(a)$,
+$z=W_ou+b_o$, with $h=h_{\texttt{<s>}}$. Call $\delta_z=p-y\in\R^3$.
+\end{itemize}
+
+\begin{enumerate}
+\item $\dfrac{\partial\mathcal L}{\partial z}=\delta_z$. \why{Appendix~\ref{sec:ce}, step 9}
+\item $\dfrac{\partial\mathcal L}{\partial W_o}=\delta_z\,u^\top\in\R^{3\times1024}$
+and $\dfrac{\partial\mathcal L}{\partial b_o}=\delta_z$.
+\why{$z_c=\sum_m(W_o)_{cm}u_m+(b_o)_c$, so $\partial z_c/\partial(W_o)_{cm}=u_m$}
+\item $\dfrac{\partial\mathcal L}{\partial u}=W_o^\top\delta_z\in\R^{1024}$.
+\why{$\partial z_c/\partial u_m=(W_o)_{cm}$; sum over $c$}
+\item $\dfrac{d}{da}\tanh(a)=1-\tanh^2(a)$, so
+$\delta_a=\dfrac{\partial\mathcal L}{\partial a}=(W_o^\top\delta_z)\odot(1-u\odot u)$.
+\why{element-wise chain rule}
+\item $\dfrac{\partial\mathcal L}{\partial W_d}=\delta_a\,h^\top$,
+$\dfrac{\partial\mathcal L}{\partial b_d}=\delta_a$. \why{same as step 2}
+\item $\dfrac{\partial\mathcal L}{\partial h}=W_d^\top\delta_a$. \why{same as step 3}
+\item This vector enters the last encoder layer and is passed back through all
+24 layers in the same way, reaching the attention matrices
+(Appendix~\ref{sec:attn}) and the embeddings (Appendix~\ref{sec:embed}). \why{chain rule;
+residuals keep it from vanishing (Appendix~\ref{sec:layer}, step 3)}
+\end{enumerate}
+
+\noindent\emph{Mini-batches.}
+\begin{itemize}
+\item[A2.] A batch of $b$ sentences is drawn at random; their gradients
+$g_j$ are independent with mean $\bar g$ and variance $\sigma^2$.
+\end{itemize}
+\begin{enumerate}[resume]
+\item Batch loss $\mathcal L_B=\frac1b\sum_{j=1}^b\mathcal L_j$, so
+$g=\nabla\mathcal L_B=\frac1b\sum_jg_j$. \why{gradient is linear}
+\item $\E[g]=\bar g$ and $\Var(g)=\sigma^2/b$. \why{A2: mean of $b$ independent draws}
+\item So a larger batch gives a less noisy step; this is the trade-off that the
+batch-size grid $b\in\{32,16,8,4\}$ explores (Section~\ref{sec:grid}). \why{step 9}
+\end{enumerate}
+
+\noindent\emph{The Adam update.} Plain gradient descent is
+$\theta\leftarrow\theta-\eta g$. Adam rescales each coordinate by running
+averages of past gradients.
+\begin{enumerate}[resume]
+\item $m_t=\beta_1m_{t-1}+(1-\beta_1)g_t$ and $v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2$,
+with $m_0=v_0=0$. \why{definition; usual $\beta_1=0.9$, $\beta_2=0.999$}
+\item Unroll: $m_t=(1-\beta_1)\sum_{s=1}^t\beta_1^{t-s}g_s$. \why{induction on step 11}
+\item If $\E[g_s]=\E[g]$ for all $s$:
+$\E[m_t]=\E[g](1-\beta_1)\sum_{s=1}^t\beta_1^{t-s}=\E[g](1-\beta_1^t)$.
+\why{geometric sum $\sum_{k=0}^{t-1}\beta_1^k=\frac{1-\beta_1^t}{1-\beta_1}$}
+\item So $m_t$ is biased toward 0 early on; divide it out:
+$\hat m_t=m_t/(1-\beta_1^t)$, and likewise $\hat v_t=v_t/(1-\beta_2^t)$.
+\why{step 13 gives $\E[\hat m_t]=\E[g]$}
+\item Update: $\theta_t=\theta_{t-1}-\eta\,\hat m_t/(\sqrt{\hat v_t}+\epsilon)$.
+\why{element-wise; $\epsilon$ avoids division by 0}
+\item Each coordinate moves by about $\eta$ whatever the raw size of its
+gradient, since $\hat m/\sqrt{\hat v}$ is of order 1. That is why the learning
+rate $\eta$ is the main setting searched in Section~\ref{sec:grid}. \why{step 15} \qed
+\end{enumerate}
+
+% ---------------------------------------------------------------
 
 \end{document}
