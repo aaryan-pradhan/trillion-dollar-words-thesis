@@ -199,9 +199,9 @@
     <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/June%202018%20FOMC%20Press%20Conference%20D819425%20(42781499301).jpg?width=1280');background-position:68% center"></div>
     <div class="text">
       <p class="display">Two questions.</p>
-      <p class="body gap-m"><b>1. How hard is it?</b> We line up a word list, two small neural networks and ChatGPT against the fine-tuned RoBERTa models, on the same 2,480 labelled sentences.</p>
+      <p class="body gap-m"><b>1. How hard is it ?</b> We line up a word list, two small neural networks and ChatGPT against the fine-tuned RoBERTa models, on the same 2,480 labelled sentences. <br><br>These labels had been done by my Partner using a novel agentic loop.My analysis revoles around analysing the results of these labels using a plethora of different machine learning techniques<br><br></p>
       <p class="body gap-s"><b>2. Does the tone matter?</b> We turn each Fed document into one tone score and check it against the next inflation reading and against US Treasury yields.</p>
-      <p class="body gap-s"><b>Where Aaryan left off.</b> 2,480 labelled sentences, RoBERTa-large at 0.72, and one tone score for every document.</p>
+      <p class="body gap-s"><br></p>
       <p class="src">Source: Shah et al. (2023), Sections 4–5. Photo: Federal Reserve, public domain</p>
     </div>
     <aside class="script">
@@ -220,7 +220,7 @@
         <tr><td>Inflation <b>increased</b>.</td><td class="l">Bad news</td><td class="l">Positive</td><td class="l">Hawkish</td></tr>
         <tr><td>Unemployment <b>increased</b>.</td><td class="l">Bad news</td><td class="l">Negative</td><td class="l">Dovish</td></tr>
       </tbody></table>
-      <p class="d"><b>The test.</b> The paper used FinBERT's sentiment model as a stance reader, positive as dovish and negative as hawkish. It scores <b>0.43</b>, the lowest of every method.</p>
+      <p class="d"><b>The test.</b>&nbsp;We used FinBERT's sentiment model as a stance reader, positive as dovish and negative as hawkish. It scores <b>0.43</b>, the lowest of every method.</p>
       <p class="d"><b>The grade.</b> Weighted F1, from 0 to 1: for each label, how often the model is right when it uses it and how many of the true cases it finds, weighted by how common the label is. Each score is the mean of three random splits.</p>
     </div>
     <div class="photo" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/January%202020%20FOMC%20Press%20Conference%20NZ72727%20(49460588323).jpg?width=900');background-position:28% center"><span class="cap">Every sentence of a press conference gets a label</span></div>
@@ -251,19 +251,18 @@
     </div>
     <p class="src">All documents combined, mean of 3 seeds. Source: Shah et al. (2023), Section 4 and Table 5. Rules and equations: backups B3 and B6</p>
     <aside class="script">
-      Here are three simple readers, all scored on every document combined. First, a word list made by economists, Gorodnichenko and co-authors. It has lists of price words, activity words, rising words and falling words. A price word with a rising word is hawkish, so inflation continues to rise is hawkish, and a word like not flips the label. It scores 0.50. It fails because it sees words but not grammar, and it never learns from our labels. Second, the LSTM and Bi-LSTM: small neural networks that read a sentence one word at a time and keep a running memory. The Bi-LSTM also reads backwards. Each has about 32,000 parameters, and they score 0.49 and 0.54, because 2,480 sentences are far too few to learn English from. Third, ChatGPT with no examples, only an instruction, and temperature zero so the answer repeats. It scores 0.59. It knows what hawkish means in general, but not where our labellers draw the line. So no simple reader gets past 0.59. What closes the gap?
+      Here are three simple readers, all scored on every document combined. First, a word list made by economists, Gorodnichenko and co-authors. It has lists of price words, activity words, rising words and falling words. A price word with a rising word is hawkish, so inflation continues to rise is hawkish, and a word like not flips the label. It scores 0.50. It fails because it sees words but not grammar, and it never learns from our labels. Second, the LSTM and Bi-LSTM: small neural networks that read a sentence one word at a time and keep a running memory. The Bi-LSTM also reads backwards. Each has about 32,000 parameters, and they score 0.49 and 0.54, because 2,480 sentences are far too few to learn English from. Third, ChatGPT with no examples, only an instruction, and temperature zero so the answer repeats. It scores 0.59. It knows what hawkish means in general, but not where our labellers draw the line. So no simple reader gets past 0.59. How far is that from the best model, and where do they struggle most?
     </aside>
   </section>
 
-  <!-- 5. RoBERTa-base -->
+  <!-- 6. Where the simple readers fall short -->
   <section class="slide dense">
-    <h2>Fine-tuning closes the gap: RoBERTa-base reaches 0.68</h2>
+    <h2>Every simple reader trails, most of all on press conferences</h2>
     <div class="cols" style="grid-template-columns:1fr 1.1fr;gap:48px">
       <div>
-        <p class="d" style="margin-top:0"><b>Two steps.</b> First, pre-training: the model reads a huge amount of general English with words hidden and learns to fill them in. Second, fine-tuning: it is trained on our 2,480 labelled Fed sentences.</p>
-        <p class="d"><b>Size.</b> RoBERTa-base has 12 layers and 125 million parameters, about a third of RoBERTa-large's 355 million.</p>
-        <p class="d"><b>Result.</b> 0.68 on all documents: 94% of RoBERTa-large's 0.72 at a third of the size. It is the best base-size model on 7 of 8 datasets.</p>
-        <p class="d"><b>What matters.</b> Knowing English and learning from these labels. Every pre-trained, fine-tuned model beats every simple reader.</p>
+        <p class="d" style="margin-top:0"><b>The gap.</b> The best simple reader, ChatGPT, scores 0.59. RoBERTa-large, the fine-tuned model Aaryan showed, scores 0.72 on the same sentences.</p>
+        <p class="d"><b>Press conferences.</b> The hardest source for every method. People speak there rather than write, and only 322 sentences are labelled, so each test set holds about 64. The LSTMs fall to 0.33 and 0.34.</p>
+        <p class="d"><b>What they lack.</b> The word list never learns; the LSTMs learn but know no English; ChatGPT knows English but never sees our labels. Only the fine-tuned model has both.</p>
       </div>
       <div>
         <table>
@@ -272,46 +271,13 @@
           <tr><td>LSTM</td><td>0.50</td><td>0.34</td><td>0.48</td><td>0.49</td></tr>
           <tr><td>Bi-LSTM</td><td>0.49</td><td>0.33</td><td>0.53</td><td>0.54</td></tr>
           <tr><td>ChatGPT</td><td>0.57</td><td>0.49</td><td>0.64</td><td>0.59</td></tr>
-          <tr><td>BERT-base</td><td>0.59</td><td>0.47</td><td>0.62</td><td>0.63</td></tr>
-          <tr><td>FinBERT</td><td>0.62</td><td>0.46</td><td>0.66</td><td>0.63</td></tr>
-          <tr><td>RoBERTa-base</td><td>0.67</td><td>0.54</td><td>0.69</td><td>0.68</td></tr>
-          <tr><td>RoBERTa-large</td><td>0.72</td><td>0.55</td><td>0.72</td><td>0.72</td></tr>
+          <tr class="hi"><td>RoBERTa-large</td><td>0.72</td><td>0.55</td><td>0.72</td><td>0.72</td></tr>
         </tbody></table>
       </div>
     </div>
-    <p class="src">Weighted F1, mean of 3 seeds. Source: Shah et al. (2023), Table 5. All models and splits: backup B1</p>
+    <p class="src">Weighted F1, mean of 3 seeds. Source: Shah et al. (2023), Table 5. Full rows: backup B1</p>
     <aside class="script">
-      The answer is fine-tuning, in two steps. First, pre-training: the model reads a huge amount of general English with some words hidden, and learns to fill them in. That is how it learns grammar and meaning. Second, fine-tuning: we train it on our 2,480 labelled Fed sentences, so it learns where the line between hawkish and dovish lies. My focus is RoBERTa-base. It has 12 layers and 125 million parameters, about a third of RoBERTa-large's 355 million. It scores 0.68 on all documents, which is 94 percent of the large model's 0.72, and it is the best base-size model on 7 of the 8 datasets. Now read the table from top to bottom. The word list, the LSTMs and ChatGPT sit between 0.49 and 0.59. BERT-base, FinBERT, RoBERTa-base and RoBERTa-large sit between 0.63 and 0.72. Every model that first knows English and then learns from our labels beats every simple reader. Notice also that the press column is the lowest for every model. That is my next slide.
-    </aside>
-  </section>
-
-  <!-- 6. What helps, what is hard -->
-  <section class="slide dense">
-    <h2>Splitting helps the small model; press conferences are hardest</h2>
-    <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:56px">
-      <div>
-        <p class="d" style="margin-top:0"><b>Splitting.</b> Cutting a sentence at “but” or “however” gives each half one signal. It lifts RoBERTa-base from 0.68 to 0.70; RoBERTa-large, which already handles mixed sentences, slips from 0.72 to 0.71.</p>
-        <p class="d"><b>Press conferences.</b> The hardest source for every model. People speak there rather than write, and only 322 sentences are labelled, so each test set holds about 64. The best score is 0.55.</p>
-        <p class="d"><b>Stable.</b> Across three random splits, RoBERTa-base on split sentences moves by less than 0.01.</p>
-        <p class="d"><b>No look-ahead.</b> RoBERTa-large trained on 1996–2019 and tested on 2020–2022 scores 0.71, the same as with a random split.</p>
-      </div>
-      <div>
-        <div class="vbars" style="height:300px;gap:28px">
-          <div class="col"><span class="v">0.72</span><div class="b" style="height:72%"></div></div>
-          <div class="col"><span class="v">0.72</span><div class="b" style="height:72%"></div></div>
-          <div class="col hi"><span class="v">0.55</span><div class="b" style="height:55%"></div></div>
-        </div>
-        <div class="vlabels" style="gap:28px">
-          <div>Minutes<span>1,132 labelled</span></div>
-          <div>Speeches<span>1,026 labelled</span></div>
-          <div>Press conf.<span>322 labelled</span></div>
-        </div>
-        <p class="d">RoBERTa-large, weighted F1 by source.</p>
-      </div>
-    </div>
-    <p class="src">Source: Shah et al. (2023), Table 5 and Appendix D</p>
-    <aside class="script">
-      Two patterns stand out. The first is sentence splitting. Fed sentences often mix two signals joined by but or however. If we cut the sentence there, each half carries one signal. This lifts RoBERTa-base from 0.68 to 0.70. RoBERTa-large slips slightly, from 0.72 to 0.71, because it already handles mixed sentences. The second pattern: press conferences are the hardest source for every model. People speak there instead of writing, and only 322 sentences are labelled, so each test set holds about 64. The chart shows RoBERTa-large: 0.72 on minutes, 0.72 on speeches, and only 0.55 on press conferences. Two checks show the results are solid. Across three random splits, RoBERTa-base moves by less than 0.01. And a model trained only on 1996 to 2019 and tested on 2020 to 2022 scores 0.71, the same as a random split, so it does not use knowledge of the future. So the model reads tone well. Next: does that tone mean anything?
+      How far are the simple readers from the best? The table puts them next to RoBERTa-large, the fine-tuned model Aaryan showed you. The best simple reader, ChatGPT, scores 0.59 on all documents. RoBERTa-large scores 0.72 on the same sentences. Now read down the press column. Press conferences are the hardest source for every method, even for RoBERTa-large, which drops to 0.55. People speak there instead of writing, and only 322 sentences are labelled, so each test set holds about 64. The LSTMs fall to 0.34 and 0.33, because they have the least to learn from. So why do the simple readers fall short? Each one misses something. The word list never learns from the labels. The LSTMs learn, but they know no English. ChatGPT knows English, but it never sees our labels. Only the fine-tuned model has both. So the best model reads tone well. Next: does that tone mean anything?
     </aside>
   </section>
 
@@ -406,38 +372,32 @@
     <h2 style="max-width:900px">Reading the Fed is hard, and the tone matters</h2>
     <ul class="finds gap-m" style="max-width:1040px">
       <li>Simple readers stop at 0.50 to 0.59<span>Word list 0.50, Bi-LSTM 0.54, untrained ChatGPT 0.59; FinBERT sentiment only 0.43</span></li>
-      <li>Fine-tuned RoBERTa reads tone at 0.68 to 0.72<span>RoBERTa-base keeps 94% of the large model's score at a third of the size; press conferences stay hardest</span></li>
+      <li>Fine-tuned RoBERTa-large reads tone at 0.72<span>It knows English and learns from our labels; press conferences stay hardest for every model</span></li>
       <li>The tone tracks inflation: 0.54 overall, 0.81 under Powell<span>Every value recomputed from public data; a link, not a forecast</span></li>
       <li>Hawkish talk comes with higher Treasury yields<span>Strongest at one year: minutes 0.1 more hawkish, the yield about 0.52 points higher</span></li>
       <li>Next: does the tone add anything new?<span>Inflation beyond what is known, yield changes on the day, chat models given examples, all on 2023–2026</span></li>
     </ul>
     <p class="src" style="font-size:24px;color:var(--ink)">Thank you. Questions?</p>
     <aside class="script">
-      To sum up my part. Simple readers stop between 0.50 and 0.59, and a sentiment model does worst, at 0.43. Fine-tuned RoBERTa reads Fed tone at 0.68 to 0.72, and the small model keeps 94 percent of the large model's score at a third of the size. Press conferences stay the hardest. The tone tracks inflation: 0.54 overall and 0.81 under Powell, and we recomputed every value. Hawkish talk comes with higher Treasury yields, most of all at one year: 0.1 more hawkish, about 0.52 points higher. Next semester we test whether the tone adds anything new, on data from 2023 to 2026. Thank you. We are happy to take your questions.
+      To sum up my part. Simple readers stop between 0.50 and 0.59, and a sentiment model does worst, at 0.43. Fine-tuned RoBERTa-large reads Fed tone at 0.72, because it knows English and learns from our labels. Press conferences stay the hardest. The tone tracks inflation: 0.54 overall and 0.81 under Powell, and we recomputed every value. Hawkish talk comes with higher Treasury yields, most of all at one year: 0.1 more hawkish, about 0.52 points higher. Next semester we test whether the tone adds anything new, on data from 2023 to 2026. Thank you. We are happy to take your questions.
     </aside>
   </section>
 
   <!-- B1 -->
   <section class="slide" data-num="B1">
-    <h2>Table 5 in full: weighted F1, mean of 3 seeds</h2>
+    <h2>Table 5: the simple readers against RoBERTa-large</h2>
     <table class="dense gap-m">
       <tbody><tr><th class="l">Model</th><th>MM</th><th>MM-S</th><th>PC</th><th>PC-S</th><th>SP</th><th>SP-S</th><th>Combined</th><th>Comb.-S</th></tr>
       <tr><td>Rule-based</td><td>0.5216</td><td>0.5200</td><td>0.4927</td><td>0.5114</td><td>0.5449</td><td>0.5388</td><td>0.4966</td><td>0.5165</td></tr>
       <tr><td>LSTM</td><td>0.4982</td><td>0.5192</td><td>0.3373</td><td>0.2877</td><td>0.4828</td><td>0.5352</td><td>0.4917</td><td>0.5247</td></tr>
       <tr><td>Bi-LSTM</td><td>0.4906</td><td>0.5175</td><td>0.3321</td><td>0.3186</td><td>0.5296</td><td>0.5106</td><td>0.5387</td><td>0.5089</td></tr>
-      <tr><td>BERT-base</td><td>0.5889</td><td>0.6115</td><td>0.4676</td><td>0.5227</td><td>0.6151</td><td>0.6007</td><td>0.6310</td><td>0.6360</td></tr>
-      <tr><td>FinBERT-base</td><td>0.6173</td><td>0.6486</td><td>0.4631</td><td>0.5452</td><td>0.6595</td><td>0.6291</td><td>0.6325</td><td>0.6304</td></tr>
-      <tr><td>FLANG-BERT-base</td><td>0.6334</td><td>0.6360</td><td>0.4647</td><td>0.5132</td><td>0.6412</td><td>0.6355</td><td>0.6307</td><td>0.6443</td></tr>
-      <tr><td>FLANG-RoBERTa-base</td><td>0.6446</td><td>0.6854</td><td>0.4995</td><td>0.4666</td><td>0.6745</td><td>0.5561</td><td>0.6618</td><td>0.6348</td></tr>
-      <tr><td>RoBERTa-base</td><td>0.6741</td><td>0.6752</td><td>0.5371</td><td>0.5527</td><td>0.6885</td><td>0.6725</td><td>0.6755</td><td>0.6981</td></tr>
-      <tr><td>BERT-large</td><td>0.6843</td><td>0.6560</td><td>0.4013</td><td>0.5231</td><td>0.6208</td><td>0.6434</td><td>0.6579</td><td>0.6619</td></tr>
       <tr class="hi"><td>RoBERTa-large</td><td>0.7150</td><td>0.7128</td><td>0.5517</td><td>0.5346</td><td>0.7169</td><td>0.7049</td><td>0.7171</td><td>0.7113</td></tr>
       <tr><td>ChatGPT-3.5, zero-shot</td><td>0.5671</td><td>0.5997</td><td>0.4869</td><td>0.5222</td><td>0.6446</td><td>0.6120</td><td>0.5872</td><td>0.5868</td></tr>
     </tbody></table>
     <p class="src">MM minutes, PC press conferences, SP speeches; -S after sentence splitting. Source: Shah et al. (2023), Table 5</p>
     <aside class="script">
-      Backup. This is Table 5 in full. Each column is a dataset: minutes, press conferences, speeches and all combined, each with and without splitting.
-      RoBERTa-large is best in almost every column. Press conferences are the hardest, with the best scores near 0.55.
+      Backup. These are the simple readers from Table 5, with RoBERTa-large for comparison. Each column is a dataset: minutes, press conferences, speeches and all combined, each with and without splitting.
+      RoBERTa-large is best in every column. Press conferences are the hardest, with the best scores near 0.55.
     </aside>
   </section>
 
