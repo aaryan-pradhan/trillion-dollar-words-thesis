@@ -1,85 +1,124 @@
-\documentclass[12pt,a4paper,oneside]{report}
-\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
+\documentclass[12pt,a4paper]{article}
+
+% ------------------ Packages ------------------
+\usepackage[a4paper, margin=1in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage{setspace}
-\onehalfspacing
+\usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[font=small,labelfont=bf]{caption}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
-\usepackage{graphicx}
+\usepackage{float}
 \usepackage{xcolor}
-\usepackage{caption}
-\captionsetup{font=small,labelfont=bf,width=0.92\textwidth}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
 \usepgfplotslibrary{dateplot}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 \usepackage[round,sort]{natbib}
+\usepackage{hyperref}
 \usepackage{fancyhdr}
-\usepackage[hidelinks]{hyperref}
-\usepackage{etoolbox}
-% Chapters run on without a page break, to keep the report short.
-\makeatletter
-\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{\par\bigskip}{}{}
-\makeatother
+\usepackage{enumitem}
+\usepackage{ragged2e}
 
 \DeclareMathOperator{\softmax}{softmax}
-\setlist[enumerate]{itemsep=2pt}
-\setlist[itemize]{itemsep=2pt}
-
 \definecolor{ink}{HTML}{1A1A1A}
 \definecolor{lavink}{HTML}{4B3F6B}
 \definecolor{lav}{HTML}{D8CCF3}
+\hypersetup{hidelinks}
 
+% ------------------ Formatting ------------------
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+
+% Section heading styles: section bold Large, subsection bold normalsize
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
+
+% Chapters: a centred heading, as in the B.Tech report
+\newcounter{chapter}
+\newcommand{\chaptername}{Chapter}
+\renewcommand{\theHchapter}{\chaptername\arabic{chapter}}
+\newcommand{\chapter}[1]{%
+  \ifnum\value{chapter}>0 \par\noindent\rule{\textwidth}{0.4pt}\fi
+  \newpage
+  \refstepcounter{chapter}%
+  \addcontentsline{toc}{section}{\protect\textbf{\chaptername\ \thechapter: #1}}%
+  \begin{center}
+    {\LARGE \textbf{\chaptername\ \thechapter:\\ #1}}\\[1em]
+  \end{center}}
+
+% ------------------ TOC tweaks ------------------
+\setcounter{tocdepth}{2}
+% section entries in normal weight, 4pt apart, no dots
+\renewcommand*\l@section[2]{%
+  \addpenalty{\@secpenalty}\addvspace{4pt}%
+  \setlength\@tempdima{2.3em}%
+  \begingroup\parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth
+  \leavevmode\advance\leftskip\@tempdima\hskip-\leftskip
+  #1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss #2}\par\endgroup}
+\makeatother
+\renewcommand{\contentsname}{\centering\Large\textbf{Table of Contents}}
+
+% ------------------ Header and footer ------------------
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\nouppercase{\leftmark}}
-\fancyhead[R]{\small\thepage}
+\rhead{\thepage}
+\lhead{Aaryan Pradhan (22CH3FP25)}
+\cfoot{}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
-\setlength{\headheight}{15pt}
+\setlength{\headheight}{14.5pt}
+
+% ------------------ Misc ------------------
+\raggedbottom
+\setlist[itemize]{topsep=0.5ex, partopsep=0.5ex, parsep=0pt, itemsep=0.5ex}
+\setlist[enumerate]{topsep=0.5ex, partopsep=0.5ex, parsep=0pt, itemsep=0.5ex, leftmargin=*}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.8}
 
+% ------------------ Document begins ------------------
 \begin{document}
 
-% title page
-\pagenumbering{alph}
-\begin{titlepage}
-\centering
-\vspace*{1.5cm}
-{\Large\scshape Vinod Gupta School of Management\\[2pt]
-Indian Institute of Technology Kharagpur\par}
-\vspace{1.6cm}
-{\LARGE\bfseries Reading the Federal Reserve:\\[6pt]
-Fine-Tuned Language Models for Monetary Policy Stance\\[6pt]
-and a Trading Test\par}
-\vspace{1.2cm}
-{\large A study built on \emph{Trillion Dollar Words}\\
-(Shah, Paturi and Chava, ACL 2023)\par}
-\vspace{1.4cm}
-{\large Master's thesis: first-semester report\\[2pt]
-Individual part\par}
-\vspace{1.2cm}
-{\large\bfseries Aaryan Pradhan\par}
-{\large 22CH3FP25\par}
-\vspace{0.5cm}
-{\large Joint thesis with Suhani Singh\par}
-\vspace{0.8cm}
-\vfill
-{\large December 2026\par}
-\end{titlepage}
+{\centering
+\Large\textbf{Reading the Federal Reserve: Fine-Tuned Language Models for Monetary Policy Stance and a Trading Test}\\[0.8cm]
+\normalsize\textbf{Master's thesis (first-semester) report submitted to}\\[0.4cm]
+\textbf{Vinod Gupta School of Management}\\[0.2cm]
+\textbf{Indian Institute of Technology Kharagpur}\\[0.3cm]
+in partial fulfilment for the award of the degree of\\[0.4cm]
+\textbf{Dual Degree (B.Tech.\ and M.Tech.)}\\[0.3cm]
+\textbf{Chemical Engineering, with Vinod Gupta School of Management}\\[1.2cm]
 
-% front matter
-\pagenumbering{roman}
+\vspace{6mm}
+A study built on \emph{Trillion Dollar Words}\\
+(Shah, Paturi and Chava, ACL 2023)\\[1.0cm]
+\textbf{by}\\[0.4cm]
+\textbf{Aaryan Amol Pradhan}\\
+Roll No: \textbf{22CH3FP25}\\[0.4cm]
+Joint thesis with Suhani Singh\\[1.2cm]
+Vinod Gupta School of Management\\
+Indian Institute of Technology Kharagpur\\[1.2cm]
+\textbf{Autumn Semester, 2026--27}\\
+}
 
-\chapter*{Abstract}
+\newpage
+
+% ------------------ TABLE OF CONTENTS ------------------
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+
+% ================================================================ 1
+\chapter{Introduction}\label{ch:intro}
+
+% ------------------ Abstract ------------------
+\section*{Abstract}
 The Federal Reserve moves markets with words. \citet{shah2023} label
 sentences of Federal Open Market Committee (FOMC) communication as hawkish,
 dovish or neutral and train language models to do the same. This report
@@ -97,21 +136,11 @@ behind in December 2021 and earned its whole margin in 2022. Its sign is
 right in fewer periods than buy and hold (45 of 60 against 47), filling one
 gap in the data moves it to \$1,040.21, random placement of its 16 shorts
 does as well in only 0.25\% of draws, and costs of 10 basis points leave it
-at \$663.92. The plan for the next semester adds 2023--2026 data, newer
-fine-tuned encoders, a running stance level and a trading test with every
-choice fixed in advance.
+at \$663.92. We also describe an agent pipeline that we built to
+label new Fed text while a person reads only a small share of it.
 
-\clearpage
-\setcounter{tocdepth}{1}
-{\singlespacing\small\tableofcontents}
-
-\cleardoublepage
-\pagenumbering{arabic}
-
-% ================================================================ 1
-\chapter{Introduction}\label{ch:intro}
-
-\section{Why read the Fed}
+% ------------------ Motivation ------------------
+\section{Motivation}
 
 On 26 August 2022 the Chair of the Federal Reserve, Jerome Powell, spoke for
 about eight minutes at the Jackson Hole Economic Policy Symposium. He
@@ -132,7 +161,7 @@ measure that reads the direction of Fed language accurately and at scale is
 useful to investors and to researchers who study how policy reaches the
 economy.
 
-\section{Sentiment is not stance}
+\section{Sentiment is not stance}\label{sec:stance}
 
 Economists can read Fed text by hand, which is accurate but slow. Keyword
 dictionaries are fast but see words without context
@@ -151,7 +180,88 @@ range of models on the labels, and use the best model, a fine-tuned
 RoBERTa-large, to score every document. They then relate the score to
 inflation, to Treasury yields and to equity returns.
 
-\section{Background in brief}
+% ------------------ Literature Review ------------------
+\section{Literature Review}
+
+\subsection{Fed communication and asset prices}
+
+Our work rests on a long line of studies showing that what the Fed says moves
+markets, often more than what it does on the day.
+
+\textbf{Key findings:}
+\begin{itemize}
+    \item \textbf{\citet{bernanke2005}}: an unexpected cut of 25 basis points
+    in the federal funds rate target goes with a rise of about 1\% in broad
+    US stock indexes on the day. Equity prices respond to policy surprises,
+    so a better reading of the next move has value.
+    \item \textbf{\citet{gurkaynak2005}}: one number is not enough to describe
+    an FOMC surprise. Market moves around announcements need two factors: a
+    surprise in the current target and a surprise in the expected
+    \emph{path} of future policy. The path factor comes mostly from the
+    wording of the statement, and it moves long-term Treasury yields far
+    more than the target factor does.
+    \item \textbf{\citet{lucca2015}}: since 1994, US stocks have risen on
+    average by about 49 basis points in the 24 hours before scheduled FOMC
+    announcements. This drift accounts for a large share of the equity
+    premium over the period, so FOMC days matter for equity investors.
+    \item \textbf{\citet{blinder2008}}: a survey of the theory and evidence
+    on central bank communication. Communication has become a policy tool in
+    its own right. It moves financial markets and makes policy decisions
+    easier to predict.
+\end{itemize}
+
+\subsection{Reading central bank text}
+
+If words move markets, the next step is to measure the words. Three
+approaches came before \citet{shah2023}.
+
+\textbf{Key findings:}
+\begin{itemize}
+    \item \textbf{Word lists.} \citet{loughran2011} show that general word
+    lists misread finance: almost three quarters of the words the Harvard
+    dictionary marks as negative are not negative in a financial setting.
+    They build lists for finance instead. \citet{gorodnichenko2023} use a
+    hawkish and dovish word list for Fed text, and also find that the tone of
+    the Chair's voice at press conferences moves stock prices beyond what the
+    words say. Word lists are cheap and easy to audit, but they see words
+    without context.
+    \item \textbf{Financial sentiment models.} FinBERT \citep{yang2020}
+    continues BERT's pre-training on financial text and is fine-tuned to
+    label sentiment as positive, negative or neutral. FLANG \citep{shah2022}
+    pre-trains further with masking that favours financial words and
+    phrases. Both read context, but sentiment is a different question from
+    policy stance (Section~\ref{sec:stance}).
+    \item \textbf{Large language models.} Instruction-tuned models such as
+    ChatGPT \citep{ouyang2022} can label a sentence from a prompt alone, with
+    no training data. They never see where a particular group of annotators
+    drew the line between hawkish, dovish and neutral.
+\end{itemize}
+
+\subsection{Research gap}
+
+Before \citet{shah2023} there was no large, public, hand-labelled set of
+FOMC sentences for policy stance. Without one, models could not be trained
+for the task or compared on it, and most measures either counted words or
+borrowed a sentiment model.
+
+\textbf{New approach \citep{shah2023}:}
+\begin{itemize}
+    \item Label stance directly: a sentence is hawkish, dovish or neutral
+    according to the direction of future policy it points to.
+    \item Split sentences that carry two signals at the word ``but'', so each
+    part gets one label.
+    \item Fine-tune pre-trained transformers on the labels and keep the best
+    one, RoBERTa-large.
+    \item Turn sentence labels into a score for each document and test the
+    score against inflation, Treasury yields and equity returns.
+\end{itemize}
+
+This report reproduces that work, checks how far its trading result can be
+trusted, and adds an agent pipeline that extends the labelled data with
+less human reading (Section~\ref{sec:agents}).
+
+% ------------------ Theoretical Background ------------------
+\section{Theoretical Background}
 
 Monetary policy in the United States is set by the FOMC, which has twelve
 voting members and meets eight times a year. The Fed's mandate from Congress
@@ -181,10 +291,7 @@ text by asking it to recover hidden words, then fine-tunes the whole network
 on a small labelled set. RoBERTa \citep{liu2019} keeps BERT's architecture
 and pre-trains on about ten times more text (roughly 160 GB), for longer,
 with a fresh choice of hidden words each time and without the next-sentence
-objective. FinBERT \citep{yang2020} and FLANG \citep{shah2022} continue
-pre-training on financial text. Large language models such as ChatGPT
-\citep{ouyang2022} classify from an instruction alone and never see where a
-particular group of annotators drew the line between categories.
+objective.
 
 \section{Division of work}
 
@@ -211,6 +318,18 @@ paper's ``673.29\%'' is the value of \$100 at the end, a cumulative return of
 
 % ================================================================ 3
 \chapter{Data}\label{ch:data}
+
+% ------------------ Abstract ------------------
+\section*{Abstract}
+Every model and every market test in this report depends on one data set:
+sentences from FOMC minutes, press conferences and speeches, labelled by hand
+as hawkish, dovish or neutral. This chapter follows the data from 1,303
+documents published between 1996 and 2022 to 38,169 policy sentences and
+2,480 labelled ones. It explains each filter, the sampling rule, the split of
+two-signal sentences and the agreement between the annotators (90.68\%). It
+then describes the agent pipeline we built to label new Fed text while a
+person reads only a small share of it, and closes with the datasets and
+splits used for training and testing.
 
 Figure~\ref{fig:pipeline} shows how \citet{shah2023} go from raw documents to
 the 2,480 labelled sentences on which every model is trained and tested.
@@ -383,7 +502,7 @@ classifier lies well below a perfect score.
 
 Hand labelling is the slowest step of the whole method. Every sentence in
 Table~\ref{tab:labels} was read by two trained people, and the 2023--2026
-extension in Section~\ref{sec:plan} adds three more years of minutes, press
+extension of the corpus adds three more years of minutes, press
 conferences and speeches. To label the new text without a person reading every
 sentence, we built a pipeline of language-model agents, shown in
 Figure~\ref{fig:agents}. People still set the rules, set the pass mark and
@@ -521,6 +640,15 @@ all our recomputations start from these files.
 % ================================================================ 4
 \chapter{Models and fine-tuning}\label{ch:models}
 
+% ------------------ Abstract ------------------
+\section*{Abstract}
+This chapter describes the transformer models compared on the labelled data,
+with the focus on RoBERTa-large: what it is, how it is pre-trained and how
+fine-tuning adapts it to the three stance labels. It sets out the training
+protocol of \citet{shah2023}, four learning rates crossed with four batch
+sizes and three random seeds, so 48 runs per model and dataset, and the
+weighted F1 score used to rank the models.
+
 \citet{shah2023} compare eleven classifiers: the keyword rule, an LSTM and a
 Bi-LSTM, eight pre-trained transformers fine-tuned on the labels, and
 zero-shot ChatGPT (\texttt{gpt-3.5-turbo}, queried on 3 and 4 May 2023 at
@@ -621,6 +749,15 @@ of the test set. It runs from 0 to 1 (Appendix~\ref{app:f1}).
 
 % ================================================================ 5
 \chapter{Classification results}\label{ch:results}
+
+% ------------------ Abstract ------------------
+\section*{Abstract}
+Fine-tuned RoBERTa-large classifies FOMC sentences best, with a weighted F1
+of 0.7171 on the combined data, against 0.4966 for the keyword dictionary
+and 0.4254 for a financial sentiment model used as a stance classifier. This
+chapter gives the full ranking, explains what drives it, and reports the
+checks of stability across seeds, of look-ahead bias under a time split, and
+of transfer between sources.
 
 \section{The ranking}
 
@@ -742,6 +879,18 @@ across sources, and in-domain labels are worth about five points of F1.
 
 % ================================================================ 7
 \chapter{The hawkishness score and the trading test}\label{ch:trading}
+
+% ------------------ Abstract ------------------
+\section*{Abstract}
+The sentence labels give each document a hawkishness score. A rule that holds
+the Nasdaq-100 fund QQQ long after a dovish press conference and short after
+a hawkish one turns \$100 into \$673.29 over 2011--2022, against \$509.89 for
+buy and hold. We reproduce this result to the cent from the authors' released
+scores and public prices, and correct its units: \$673.29 is the final value,
+a total return of 573.29\%. We then test the result. The whole margin comes
+from 2022, filling one gap in the price data moves the final value to
+\$1,040.21, random placement of the 16 shorts does as well in only 0.25\% of
+draws, and costs of 10 basis points a trade leave \$663.92.
 
 \section{The document score}\label{sec:score}
 
@@ -971,7 +1120,15 @@ chosen with the whole sample in view, so a test on new data with every choice
 fixed in advance is the next step.
 
 % ================================================================ 8
-\chapter{Weaknesses and next steps}\label{ch:next}
+\chapter{Weaknesses}\label{ch:next}
+
+% ------------------ Abstract ------------------
+\section*{Abstract}
+This chapter lists the limits of my part of the thesis: the ceiling set by
+the agreement of the annotators, a score that weights every sentence
+equally, F1 scores taken from the paper rather than retrained, trading
+choices made with the whole sample in view, a small sample of trades, a
+possible common cause in inflation, and data that end in October 2022.
 
 \section{Weaknesses of this part}\label{sec:weak}
 
@@ -990,8 +1147,7 @@ documents with the same score can signal very different policy paths.
 \paragraph{We did not retrain the classifier.} The F1 scores in
 Chapter~\ref{ch:results} are the paper's. Every downstream number we checked
 reproduces exactly, which supports the released scores, but the fine-tuning
-itself is not yet verified by us. This is the first task of the next
-semester.
+itself is not yet verified by us.
 
 \paragraph{Choices made with the whole sample in view.} The zero threshold,
 the choice of QQQ and the holding period from one conference to the next
@@ -1015,84 +1171,6 @@ carries information beyond the words \citep{gorodnichenko2023}. The data
 cover one central bank and end in October 2022, before the easing cycle that
 began in 2024, and a model trained earlier may label new phrases poorly.
 
-\section{Plan for the next semester}\label{sec:plan}
-
-The second semester turns each weakness above into a test. The joint plan has four strands. Strand A is shared. I lead the
-fine-tuning work in Strand B, the running stance level in Strand C and the
-whole of Strand D. Suhani leads the few-shot language models, the inflation
-tests and the bond-market regressions.
-
-\subsection{Strand A: new data, 2023--2026 (shared)}
-
-We will extend the corpus from October 2022 to the end of 2026. The period
-covers the end of the tightening cycle in 2023, the long pause and the easing
-cycle from September 2024. We will collect minutes, press-conference
-transcripts and speeches from the Federal Reserve website, apply the same
-title filter, keyword filter and sampling rule, and label the new sentences
-with the agent pipeline of Section~\ref{sec:agents}. We will label a separate
-test sample by hand, both of us independently, and compare our agreement with
-the authors' 90.68\%. Every
-test in this report used data the authors had seen, so the new period is a
-true out-of-sample test of the classifier, the score, the threshold and the
-trade. It also contains a turn from tightening to easing, which the trade has
-not yet faced.
-
-\subsection{Strand B: fine-tuning newer encoders}
-
-I will first fine-tune RoBERTa-large on the authors' labels with their
-protocol (the same splits, seeds and 48-run grid), to confirm that we can
-reproduce a weighted F1 of about 0.72. I will then fine-tune newer open
-encoder models with the same protocol on the same test splits, so the
-numbers are directly comparable with Table~\ref{tab:f1full}. The aim is to
-learn whether the score can be measured more accurately.
-
-\subsection{Strand C: a running stance level}
-
-Each document's score measures that document alone. I will build a running
-index that updates with every new document, sentence by sentence, so that a
-speech between meetings can move it. I will test whether the running index
-predicts yield changes and equity returns better than the per-document
-score.
-
-\subsection{Strand D: a fair trading test}
-
-I will re-run the QQQ test on 2023--2026 with every choice fixed in advance:
-the zero threshold, the asset, the holding period and the treatment of
-conferences that fall on non-trading days. The report will give returns net
-of costs, the Sharpe ratio and the maximum drawdown alongside the final
-value. The permutation test will be repeated with blocks of consecutive
-periods, so that it respects their dependence. As a second asset I will test
-a two-year Treasury note fund, which on the evidence of the yield analysis
-should respond most directly to the Committee's stance.
-
-\subsection{Timeline and risks}
-
-Table~\ref{tab:timeline} sets out the schedule for the joint work.
-
-\begin{table}[!htbp]
-\centering
-\caption[Timeline for the next semester]{Timeline for the next semester.}
-\label{tab:timeline}
-\begin{tabularx}{\textwidth}{lX}
-\toprule
-Month & Work \\
-\midrule
-January & Collect 2023--2026 documents; apply the filters; draw the sample. \\
-February & Pass the agent check on the 2,480; label the new text; audit 5\% and every judge call; hand-label the test sample; reproduce RoBERTa-large fine-tuning. \\
-March & Fine-tune newer encoders; run few-shot language models; score all documents. \\
-April & Partial correlations; release-day yield regressions with Newey and West errors; running index. \\
-May & Out-of-sample trading test with costs and risk measures; write the final thesis. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Two risks could delay the plan. The agents may not reach the 90.68\% pass
-mark; then we fix the guide and, if that fails, label a smaller sample of about
-500 sentences by hand, as the authors did. Fine-tuning a
-large model also needs a GPU. We will use the institute's computing
-facilities, and if access is limited, the few-shot strand needs no training
-at all.
-
 % ================================================================ 10
 \chapter{Conclusion}\label{ch:conclusion}
 
@@ -1109,13 +1187,12 @@ was \$200 behind on 15 December 2021 and earned its whole margin in 2022. It
 is right in fewer periods than buy and hold, and filling one gap in the data
 moves its value from \$673.29 to \$1,040.21. Its shorts are still placed far
 better than chance ($p=0.0025$), and costs of 10 basis points leave it at
-\$663.92. The next semester tests all of this on 2023--2026 data with every
-choice fixed in advance, with newer fine-tuned encoders and a running stance
-level.
+\$663.92.
 
+\newpage
+\addcontentsline{toc}{section}{\textbf{References}}
 {\singlespacing\small
 \begin{thebibliography}{99}
-\addcontentsline{toc}{chapter}{References}
 
 \bibitem[{Bernanke and Kuttner(2005)}]{bernanke2005}
 Bernanke, B.~S. and Kuttner, K.~N. (2005).
@@ -1197,9 +1274,11 @@ Yang, Y., Uy, M.~C.~S. and Huang, A. (2020).
 
 
 % ================================================================ appendix
-\clearpage
-\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
 \appendix
+\renewcommand{\chaptername}{Appendix}
+\setcounter{chapter}{0}
+\renewcommand{\thechapter}{\Alph{chapter}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
 \chapter{The mathematics}\label{app:maths}
 
 The formulas are taken from the derivations of the joint report, in the same
