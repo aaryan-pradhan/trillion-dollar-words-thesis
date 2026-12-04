@@ -163,6 +163,10 @@
     .stage { transform: none !important; width: 1280px; height: auto; }
     .slide { display: flex !important; position: relative; width: 1280px; height: 720px; box-shadow: none; break-after: page; }
   }
+  /* Pipeline slide: the labelling loop drawn by Mermaid */
+  .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
+  .mm svg { width: 100%; height: auto; max-height: 540px; }
+  .mm pre { display: none; }
 </style>
 </head>
 <body>
@@ -261,6 +265,53 @@
       Most speeches are not about policy, so it keeps only the 201 whose title is. Then it keeps a sentence only if it has a policy keyword, like inflation or unemployment. That leaves 38,169 sentences, more than half from the minutes.
       From each document it draws five sentences at random. Some sentences carry two signals, like this one: inflation has come down, but the labour market remains very tight. The first half is dovish, the second hawkish, so the paper cuts it at the word but.
       That gives 2,480 sentences. Two people label each one, and they agree on 90.68 percent.
+    </aside>
+  </section>
+
+  <!-- 5a. Our labelling pipeline -->
+  <section class="slide">
+    <h2>Our labelling pipeline: agents label, people check</h2>
+    <div class="mm"><pre class="mermaid-src">
+flowchart LR
+  H["`**Guide**
+  rules + examples
+  from the paper's
+  2,480 human labels`"]
+  N["`**New Fed text**
+  2023–2026, policy
+  sentences only,
+  split at “but”`"]
+  H & N --> W1["`**Worker 1**
+  label + reason`"]
+  H & N --> W2["`**Worker 2**
+  label + reason`"]
+  H & N --> W3["`**Worker 3**
+  label + reason`"]
+  W1 & W2 & W3 --> V{"`All three
+  agree?`"}
+  V -- no --> J["`**Judge agent**
+  reads the three
+  reasons, picks
+  one label`"]
+  V -- yes --> Q
+  J --> Q{"`Agents agree
+  with people
+  on the 2,480
+  ≥ 90.7%?`"}
+  Q -- yes --> D["`**New dataset**
+  paper's 2,480 +
+  agent labels;
+  a person checks
+  5% + every
+  judge call`"]
+  Q -- "no: fix the guide, label again" --> H
+  classDef ag fill:#d8ccf3
+  class W1,W2,W3,J ag
+</pre></div>
+    <aside class="script">
+      This is the labelling pipeline we built, so that new Fed text can be labelled without a person reading every sentence. First we prepare. We take the Fed's minutes, press conferences and speeches from 2023 to 2026, keep the policy sentences, and split two-signal sentences at but, the same way the paper does. We write a labelling guide with examples taken from the paper's 2,480 human labels.
+      Then the agents label. Three worker agents read each sentence on their own and each gives a label with a reason. If all three agree, that is the label. If not, a judge agent reads the three reasons and decides.
+      Then we check against people. Before trusting the agents, we run them on the paper's 2,480 sentences and compare with the human labels. Two people agree 90.7 percent of the time, so that is the bar. If the agents fall short, we fix the guide and label again. Once they pass, a person checks a random five percent and every sentence the judge decided. The result is the paper's labels plus our new ones, and we fine-tune RoBERTa on all of it.
     </aside>
   </section>
 
@@ -711,6 +762,19 @@
   </section>
 
 </div>
+<script type="module">
+  // Mermaid renders into a hidden scratch node, so diagrams on hidden slides still get measured
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: false, theme: 'base', htmlLabels: false,
+    flowchart: { htmlLabels: false, curve: 'basis', nodeSpacing: 40, rankSpacing: 26, padding: 12 },
+    themeVariables: { fontFamily: '"Source Sans 3", Helvetica, Arial, sans-serif', fontSize: '20px',
+      primaryColor: '#ffffff', primaryBorderColor: '#1a1a1a', primaryTextColor: '#1a1a1a',
+      lineColor: '#1a1a1a', edgeLabelBackground: '#ffffff' } });
+  for (const [i, pre] of [...document.querySelectorAll('pre.mermaid-src')].entries()) {
+    const { svg } = await mermaid.render('mm' + i, pre.textContent);
+    pre.insertAdjacentHTML('afterend', svg);
+  }
+</script>
 <script src="/studio.js"></script>
 
 
