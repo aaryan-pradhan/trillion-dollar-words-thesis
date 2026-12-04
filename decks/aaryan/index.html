@@ -167,6 +167,10 @@
   .mm { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 0; margin: 8px -48px 0; }
   .mm svg { width: 100%; height: 100%; }
   .mm pre { display: none; }
+  .stmt { background: var(--lav); padding: 12px 20px; font-size: 20px; margin-top: 4px; }
+  .euc { display: grid; grid-template-columns: auto 1fr auto; column-gap: 28px; row-gap: 6px; font-size: 20px; margin-top: 10px; align-items: baseline; }
+  .euc > span:nth-child(3n+1) { font-weight: 600; }
+  .euc > .why { color: var(--lav-ink); font-style: italic; }
   .slide .f1t { font-size: 18px; line-height: 1.25; margin: 0; } .slide .f1t td, .slide .f1t th { padding: 3px 8px; white-space: nowrap; }
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 12px; }
   .how p.d { margin: 0; font-size: 20px; line-height: 1.4; }
@@ -323,36 +327,6 @@
     </aside>
   </section>
 
-  <!-- 5b. Maths of the new model -->
-  <section class="slide dense">
-    <h2>The mathematics of the new model: query, key and value</h2>
-    <div class="cols" style="grid-template-columns:1fr 1fr;gap:56px">
-      <div>
-        <p class="d" style="margin-top:0"><b>Old model.</b> A word list or FinBERT gives “increases” one fixed meaning, so a rise in rates and a rise in jobs look the same.</p>
-        <p class="d"><b>New model.</b> RoBERTa-large rebuilds each word from the words around it. Word \(x_i\), a list of 1,024 numbers, becomes three lists of 64:</p>
-        <div class="eq row" style="margin-top:12px">$$q_i=W_Q\,x_i,\qquad k_j=W_K\,x_j,\qquad v_j=W_V\,x_j$$</div>
-        <p class="d"><b>Score, weight, mix.</b> Compare word \(i\)'s query with every key, turn the scores into weights that add up to 1, and mix the values:</p>
-        <div class="eq row" style="margin-top:12px">$$s_{ij}=\frac{q_i\cdot k_j}{\sqrt{64}},\quad a_{ij}=\frac{e^{s_{ij}}}{\sum_l e^{s_{il}}},\quad z_i=\sum_j a_{ij}\,v_j$$</div>
-        <p class="d"><b>How it learns.</b> Fine-tuning on the 2,480 labels tunes the three matrices so the right label wins. 24 layers, 16 heads each.</p>
-      </div>
-      <div>
-        <p class="d" style="margin-top:0"><b>Intuition.</b> The <mark>query</mark> is what a word looks for, the <mark>key</mark> is what a word offers, and the <mark>value</mark> is what it hands over. “Increases” asks: an increase in what?</p>
-        <p class="d" style="line-height:1.9"><mark style="background:var(--lav-ink);color:#fff;padding:0 4px">Inflation</mark> remains <mark style="padding:0 4px">high</mark>, so <mark style="padding:0 4px">further</mark> <b><u>increases</u></b> may be <mark style="padding:0 4px">appropriate</mark>.</p>
-        <p class="d">Weights on “increases”: inflation 0.45, high 0.25, further 0.12, appropriate 0.10, the rest 0.08. So it reads as a rate rise: hawkish.</p>
-        <p class="d"><b>Why divide by \(\sqrt{64}\).</b> A score adds 64 products and can reach 40. Softmax of 40 against 32 gives 0.9997: one word takes everything and learning stalls.</p>
-      </div>
-    </div>
-    <p class="src">Vaswani et al. (2017); Liu et al. (2019). Weights for illustration. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Derivation: Appendix D2</a></p>
-    <aside class="script">
-      Here is the maths of the model that replaces the old one. A word list or FinBERT gives the word increases one fixed meaning. RoBERTa-large rebuilds each word from the words around it.
-      Each word is a list of 1,024 numbers. Three learned matrices turn it into three lists of 64: a query, what the word looks for; a key, what it offers; and a value, what it hands over.
-      For the word increases, we multiply its query with every other word's key and add up the 64 products. That is the score. Softmax turns the scores into weights that add up to one, and the new meaning of increases is the values mixed by those weights.
-      Here inflation gets 0.45 and high 0.25, so increases now means a rate rise, which is hawkish.
-      We divide by the square root of 64 because a sum of 64 products can reach 40, and softmax of 40 against 32 gives almost all the weight to one word, so learning stalls.
-      Fine-tuning on our 2,480 labels adjusts the three matrices so that the weights that predict the right label grow. The model repeats this in 24 layers with 16 heads each.
-    </aside>
-  </section>
-
   <!-- 6. Model and results -->
   <section class="slide dense">
     <h2>RoBERTa-large reads the Fed best, at a weighted F1 of 0.72</h2>
@@ -384,6 +358,34 @@
       The paper adds a three-way output and fine-tunes it on the labelled sentences: 64 percent to learn, 16 to pick the setting, 20 to test once.
       Every model gets the same 48 runs, so the contest is fair. This table is from Suhani's analysis. Simple models score about 0.5, ChatGPT with no training 0.59, and RoBERTa-large 0.72, best on minutes, press conferences and speeches alike. Press conferences are hardest for every model.
       And it is not looking ahead: trained only up to 2019, it still scores 0.71 on 2020 to 2022.
+    </aside>
+  </section>
+
+  <!-- 5b. Maths of the new model -->
+  <section class="slide dense">
+    <h2>The mathematics of RoBERTa-large: attention</h2>
+    <div class="stmt"><b>Statement.</b> Word \(i\) gets a new meaning \(z_i\), a weighted average of every word's value:
+      <div class="eq row" style="margin-top:6px">$$z_i=\sum_j a_{ij}\,v_j,\qquad a_{ij}=\frac{e^{s_{ij}}}{\sum_l e^{s_{il}}},\qquad s_{ij}=\frac{q_i\cdot k_j}{\sqrt{d_k}}$$</div>
+    </div>
+    <p class="d"><b>Assume.</b> A1: word \(x_i\) is a list of \(d=1{,}024\) numbers, and \(d_k=64\). A2: at the start, the entries of \(q_i\) and \(k_j\) are independent, with mean 0 and variance 1.</p>
+    <div class="euc">
+      <span>Step 1.</span><span>\(q_i=W_Q\,x_i,\quad k_j=W_K\,x_j,\quad v_j=W_V\,x_j\)</span><span class="why">three learned matrices: query, key, value</span>
+      <span>Step 2.</span><span>\(q_i\cdot k_j=\sum_{m=1}^{64} q_{im}\,k_{jm}\)</span><span class="why">large when \(j\) answers what \(i\) looks for</span>
+      <span>Step 3.</span><span>\(\mathrm{Var}(q_i\cdot k_j)=64\), so its spread is 8</span><span class="why">A2: 64 independent terms, variances add</span>
+      <span>Step 4.</span><span>\(\mathrm{Var}(s_{ij})=64/64=1\)</span><span class="why">\(\mathrm{Var}(cX)=c^2\,\mathrm{Var}(X)\)</span>
+      <span>Step 5.</span><span>\(a_{ij}&gt;0\) and \(\sum_j a_{ij}=1\)</span><span class="why">\(e^s&gt;0\); the tops add up to the bottom</span>
+      <span>Step 6.</span><span>\(z_i=\sum_j a_{ij}\,v_j\) is a weighted average of the values \(\;\blacksquare\)</span><span class="why">Steps 1, 4, 5</span>
+    </div>
+    <p class="d"><b>Example.</b> In “inflation remains high, so further increases may be appropriate”, “increases” puts 0.45 on “inflation”: it reads as a rate rise, hawkish.</p>
+    <p class="src">Vaswani et al. (2017); Liu et al. (2019). Weights for illustration. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Full derivation: Appendix D2</a></p>
+    <aside class="script">
+      Here is the maths inside RoBERTa-large. The statement: each word gets a new meaning, z i, which is a weighted average of every word's value.
+      We assume each word is a list of 1,024 numbers, and at the start the entries are independent with mean 0 and variance 1.
+      Step 1: three learned matrices turn each word into a query, what it looks for, a key, what it offers, and a value, what it hands over.
+      Step 2: the match between two words is the dot product of a query and a key, a sum of 64 products.
+      Steps 3 and 4: that sum has variance 64, so we divide by the square root of 64 to bring it back to variance 1. Otherwise one word takes all the weight and learning stalls.
+      Step 5: softmax turns the scores into weights that are positive and add up to one. Step 6: the new meaning is the values mixed by those weights.
+      So increases puts most weight on inflation and reads as a rate rise, which is hawkish.
     </aside>
   </section>
 
