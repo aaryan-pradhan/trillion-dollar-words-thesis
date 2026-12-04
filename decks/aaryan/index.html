@@ -169,8 +169,6 @@
   .mm pre { display: none; }
   .defs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 40px; margin-top: 18px; }
   .defs p.d { margin: 0; font-size: 20px; line-height: 1.4; }
-  .slide svg.attn { width: 100%; height: auto; margin: 14px 0 6px; }
-  .slide p.d.formula { font-size: 30px; text-align: center; margin: 4px 0 8px; }
   .slide .f1t { font-size: 18px; line-height: 1.25; margin: 0; } .slide .f1t td, .slide .f1t th { padding: 3px 8px; white-space: nowrap; }
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 12px; }
   .how p.d { margin: 0; font-size: 20px; line-height: 1.4; }
@@ -364,32 +362,34 @@
   <!-- 5b. Maths of the new model -->
   <section class="slide dense">
     <h2>The mathematics of RoBERTa-large: attention as matrices</h2>
-    <p class="d" style="margin-top:16px"><i>X</i> is the sentence, one row of 1,024 numbers per word. Three learned matrices <i>W</i><sub>Q</sub>, <i>W</i><sub>K</sub>, <i>W</i><sub>V</sub> turn each word into a query (what it looks for), a key (what it offers) and a value (what it hands over). Softmax makes a row of numbers positive, adding up to 1.</p>
-    <svg class="attn" viewBox="0 0 1200 270" role="img" aria-label="X times three matrices gives Q, K, V; Q times K transpose gives S; divide by 8 and softmax each row gives A; A times V gives Z">
+    <div class="mm"><svg class="attn" viewBox="0 0 1300 290" role="img" aria-label="X times three matrices gives Q, K, V; Q times K transpose gives S; divide by 8 and softmax each row gives A; A times V gives Z">
       <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a1a1a"/></marker></defs>
       <g fill="none" stroke="#1a1a1a" stroke-width="2">
-        <rect x="20" y="70" width="160" height="150" fill="#fff"/>
-        <rect x="305" y="70" width="40" height="150" fill="#fff"/><rect x="355" y="70" width="40" height="150" fill="#fff"/><rect x="405" y="70" width="40" height="150" fill="#fff"/>
-        <rect x="545" y="70" width="150" height="150" fill="#fff"/>
-        <rect x="875" y="70" width="150" height="150" fill="#d8ccf3"/>
-        <rect x="1115" y="70" width="40" height="150" fill="#d8ccf3"/>
-        <line x1="190" y1="145" x2="295" y2="145" marker-end="url(#ah)"/>
-        <line x1="455" y1="145" x2="535" y2="145" marker-end="url(#ah)"/>
-        <line x1="705" y1="145" x2="865" y2="145" marker-end="url(#ah)"/>
-        <line x1="1035" y1="145" x2="1105" y2="145" marker-end="url(#ah)"/>
+        <rect x="10" y="60" width="160" height="180" fill="#fff"/>
+        <rect x="340" y="60" width="40" height="180" fill="#fff"/><rect x="388" y="60" width="40" height="180" fill="#fff"/><rect x="436" y="60" width="40" height="180" fill="#fff"/>
+        <rect x="576" y="60" width="180" height="180" fill="#fff"/>
+        <rect x="940" y="60" width="180" height="180" fill="#d8ccf3"/>
+        <rect x="1208" y="60" width="40" height="180" fill="#d8ccf3"/>
+        <line x1="180" y1="150" x2="330" y2="150" marker-end="url(#ah)"/>
+        <line x1="486" y1="150" x2="566" y2="150" marker-end="url(#ah)"/>
+        <line x1="766" y1="150" x2="930" y2="150" marker-end="url(#ah)"/>
+        <line x1="1128" y1="150" x2="1198" y2="150" marker-end="url(#ah)"/>
       </g>
-      <g font-family="Source Sans 3" font-size="20" fill="#1a1a1a" text-anchor="middle">
-        <g font-size="28" font-style="italic" font-weight="600"><text x="100" y="155">X</text><text x="325" y="155">Q</text><text x="375" y="155">K</text><text x="425" y="155">V</text><text x="620" y="155">S</text><text x="950" y="155">A</text><text x="1135" y="155">Z</text></g>
-        <text x="100" y="55">the words</text><text x="375" y="55">query, key, value</text><text x="620" y="55">match scores</text><text x="950" y="55">weights</text><text x="1135" y="55">new meaning</text>
-        <text x="100" y="250"><tspan font-style="italic">n</tspan> × 1,024</text><text x="375" y="250">each <tspan font-style="italic">n</tspan> × 64</text><text x="620" y="250"><tspan font-style="italic">n</tspan> × <tspan font-style="italic">n</tspan></text><text x="950" y="250">rows add up to 1</text><text x="1135" y="250"><tspan font-style="italic">n</tspan> × 64</text>
-        <text x="242" y="132">× <tspan font-style="italic">W</tspan><tspan font-size="14" dy="5">Q</tspan><tspan dy="-5">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="14" dy="5">K</tspan><tspan dy="-5">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="14" dy="5">V</tspan></text>
-        <text x="495" y="132"><tspan font-style="italic">Q K</tspan><tspan font-size="14" dy="-8">T</tspan></text>
-        <text x="785" y="132">÷ 8, then softmax</text><text x="785" y="172">on each row</text>
-        <text x="1070" y="132">× <tspan font-style="italic">V</tspan></text>
+      <g font-family="Source Sans 3" font-size="24" fill="#1a1a1a" text-anchor="middle">
+        <g font-size="34" font-style="italic" font-weight="600"><text x="90" y="162">X</text><text x="360" y="162">Q</text><text x="408" y="162">K</text><text x="456" y="162">V</text><text x="666" y="162">S</text><text x="1030" y="162">A</text><text x="1228" y="162">Z</text></g>
+        <text x="90" y="42">the words</text><text x="408" y="42">query, key, value</text><text x="666" y="42">match scores</text><text x="1030" y="42">weights</text><text x="1228" y="42">new meaning</text>
+        <text x="90" y="275"><tspan font-style="italic">n</tspan> × 1,024</text><text x="408" y="275">each <tspan font-style="italic">n</tspan> × 64</text><text x="666" y="275"><tspan font-style="italic">n</tspan> × <tspan font-style="italic">n</tspan></text><text x="1030" y="275">rows add up to 1</text><text x="1228" y="275"><tspan font-style="italic">n</tspan> × 64</text>
+        <text x="255" y="136">× <tspan font-style="italic">W</tspan><tspan font-size="16" dy="6">Q</tspan><tspan dy="-6">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="16" dy="6">K</tspan><tspan dy="-6">, </tspan><tspan font-style="italic">W</tspan><tspan font-size="16" dy="6">V</tspan></text>
+        <text x="526" y="136"><tspan font-style="italic">QK</tspan><tspan font-size="16" dy="-10">T</tspan></text>
+        <text x="848" y="136">÷ 8, softmax</text><text x="848" y="180">each row</text>
+        <text x="1163" y="136">× <tspan font-style="italic">V</tspan></text>
       </g>
-    </svg>
-    <p class="d formula"><i>Z</i> = softmax(<i>QK</i><sup>T</sup> / 8) <i>V</i></p>
-    <p class="d">We divide by 8, the square root of 64, so one word cannot take all the weight. In “inflation remains high, so further increases may be appropriate”, “increases” puts 0.45 of its weight on “inflation” and reads as a rate rise: hawkish.</p>
+    </svg></div>
+    <div class="how">
+      <p class="d"><b>1. Words in.</b> <i>X</i> has one row of 1,024 numbers per word. Three learned matrices turn each word into a query (what it looks for), a key (what it offers) and a value (what it hands over).</p>
+      <p class="d"><b>2. Match and weigh.</b> <i>QK</i><sup>T</sup> scores every pair of words. Dividing by 8 = √64 stops one word taking all the weight; softmax makes each row positive, adding up to 1.</p>
+      <p class="d"><b>3. Mix.</b> <i>Z</i> = softmax(<i>QK</i><sup>T</sup> / 8) <i>V</i> is each word's new meaning. “Increases” puts 0.45 on “inflation”: a rate rise, so hawkish.</p>
+    </div>
     <p class="src">Vaswani et al. (2017); Liu et al. (2019). Weights for illustration. <a class="appx" href="https://github.com/aaryan-pradhan/trillion-dollar-words-thesis/blob/main/thesis/appendix.pdf" target="_blank">Full derivation: Appendix D2</a></p>
     <aside class="script">
       Here is the maths inside RoBERTa-large. X is the sentence, one row of 1,024 numbers per word. Three learned matrices turn each word into a query, what it looks for, a key, what it offers, and a value, what it hands over.
